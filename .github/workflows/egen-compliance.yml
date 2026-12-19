@@ -1,0 +1,36 @@
+# Copyright (c) 2026 CIVITAS. Tous droits réservés.
+#
+# Contrôles propres au fork EGEN Agent Studio (workflow distinct de ci.yml pour ne pas modifier le fichier amont).
+name: EGEN compliance
+
+on:
+  push:
+    branches: [main, 'egen/**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  license-integrity:
+    name: Licence et attribution
+    runs-on: ubuntu-latest
+    steps:
+      # L'historique complet et les étiquettes sont nécessaires pour comparer à la base amont figée.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Récupérer les étiquettes
+        run: git fetch --tags --force origin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Auto-test du contrôle
+        run: python scripts/egen/check_license_integrity.py --self-test
+      - name: Contrôle de la licence et de l'attribution
+        run: python scripts/egen/check_license_integrity.py

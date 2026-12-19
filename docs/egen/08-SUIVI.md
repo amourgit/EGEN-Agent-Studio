@@ -15,7 +15,7 @@
 
 ## Prochaine tâche
 
-**T0.2 — Conformité de licence et attribution**
+**T0.3 — Conventions de dépôt**
 
 ## Avancement par phase
 
@@ -24,7 +24,7 @@
 
 - [x] **T0.0** — Dossier documentaire initial
 - [x] **T0.1** — Figer la base amont
-- [ ] **T0.2** — Conformité de licence et attribution
+- [x] **T0.2** — Conformité de licence et attribution
 - [ ] **T0.3** — Conventions de dépôt
 - [ ] **T0.4** — Fichier de suivi vivant
 - [ ] **T0.5** — Reproduire la base de référence
@@ -175,9 +175,14 @@
 - [ ] **T10.10** — Version 1.0.0
 
 
+## Branche de travail
+
+Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P0), jamais directement sur `main`. La fusion dans `main` se fait sur décision du responsable.
+
 ## Journal d'avancement
 
 | Date | Tâche | Résultat | Commit |
 |---|---|---|---|
 | 2026-12-18 | T0.0 | Dossier documentaire initial rédigé (documents 00 à 10, plan, suivi) ; exception `.gitignore` pour `docs/egen/` | `69730ae` |
-| 2026-12-18 | T0.1 | Étiquette `upstream-eb786cf` créée et poussée ; remote `upstream` déclaré ; l'amont n'a pas de commit plus récent ; procédure initiale écrite | voir l'historique |
+| 2026-12-18 | T0.1 | Étiquette `upstream-eb786cf` créée et poussée ; remote `upstream` déclaré ; l'amont n'a pas de commit plus récent ; procédure initiale écrite | `7a3c9b9` |
+| 2026-12-18 | T0.2 | `NOTICE` créé ; règles et gabarits d'en-têtes (`operations/licence-et-en-tetes.md`) ; ADR-021 ; contrôle automatique `scripts/egen/check_license_integrity.py` avec auto-test (521 en-têtes amont vérifiés) et workflow `egen-compliance.yml` | branche `egen/p0-cadrage-socle` |

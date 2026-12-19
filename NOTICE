@@ -1,0 +1,75 @@
+EGEN Agent Studio
+Copyright (c) 2026 CIVITAS. Tous droits réservés sur les développements ajoutés (voir ci-dessous).
+
+================================================================================
+1. Origine du logiciel / Origin of this software
+================================================================================
+
+EGEN Agent Studio est dérivé de LangConfig.
+EGEN Agent Studio is derived from LangConfig.
+
+    LangConfig
+    Copyright (c) 2025 Cade Russell (Ghost Peony)
+    Licence : MIT (texte complet dans le fichier LICENSE à la racine)
+    Source  : https://github.com/LangConfig/langconfig
+    Base    : commit eb786cf8efe0b6cc9e45d07362e66da6ec465424
+              (étiquette Git « upstream-eb786cf »)
+
+Conformément à la licence MIT, la mention de droits d'auteur ci-dessus et le
+texte de la licence (fichier LICENSE) accompagnent toute copie ou partie
+substantielle de LangConfig contenue dans ce dépôt, dans les paquets et dans les
+images de conteneurs qui en sont issus. Les en-têtes de droits d'auteur des
+fichiers issus de LangConfig ne doivent jamais être supprimés ni modifiés.
+
+In accordance with the MIT License, the copyright notice above and the license
+text (the LICENSE file) accompany all copies or substantial portions of
+LangConfig contained in this repository and in any package or container image
+built from it. Copyright headers of files originating from LangConfig must never
+be removed or altered.
+
+================================================================================
+2. Portée de la licence MIT / Scope of the MIT License
+================================================================================
+
+Le fichier LICENSE (MIT) s'applique à LangConfig et à ses parties reprises dans
+ce dépôt. Il ne s'applique pas aux développements ajoutés par CIVITAS, marqués
+par un en-tête « Copyright (c) <année> CIVITAS » (notamment dans backend/egen/,
+src/egen/, scripts/egen/, sdk/, deploy/ et docs/egen/), pour lesquels aucune
+licence n'est accordée sauf mention contraire écrite.
+
+The LICENSE file (MIT) applies to LangConfig and to the portions of it reused in
+this repository. It does not apply to the additions made by CIVITAS, which carry
+a "Copyright (c) <year> CIVITAS" header (notably in backend/egen/, src/egen/,
+scripts/egen/, sdk/, deploy/ and docs/egen/); no license is granted for those
+additions unless stated otherwise in writing.
+
+================================================================================
+3. Composants tiers / Third-party components
+================================================================================
+
+LangConfig et EGEN Agent Studio utilisent des bibliothèques, polices, icônes et
+modèles tiers soumis à leurs propres licences. L'inventaire complet est en cours
+d'établissement (tâches T0.6 et T0.7 du plan de travail) et sera publié dans :
+
+    docs/egen/rapports/licences-dependances.csv
+    docs/egen/rapports/ressources.md
+
+Tant que cet inventaire n'est pas terminé, ce NOTICE ne prétend pas être
+exhaustif sur les composants tiers.
+
+LangConfig and EGEN Agent Studio use third-party libraries, fonts, icons and
+models that are subject to their own licenses. The complete inventory is being
+produced (tasks T0.6 and T0.7 of the work plan). Until it is complete, this
+NOTICE does not claim to be exhaustive regarding third-party components.
+
+================================================================================
+4. Marques / Trademarks
+================================================================================
+
+« LangConfig » est le nom du projet d'origine. Le produit dérivé s'appelle
+EGEN Agent Studio. Aucune affiliation ni approbation de la part des auteurs de
+LangConfig n'est suggérée.
+
+"LangConfig" is the name of the original project. The derived product is called
+EGEN Agent Studio. No affiliation with or endorsement by the authors of
+LangConfig is implied.

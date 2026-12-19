@@ -114,6 +114,15 @@
 **Statut :** À confirmer (T5.x, T7.x)
 **Recommandation retenue :** Système de fichiers par défaut (volume), port `ArtifactStorePort` pour un stockage objet compatible S3 en option.
 
+## ADR-021 — Licence des développements ajoutés au fork
+**Statut :** Acceptée (choix de prudence, réversible)
+**Décision :** Le fichier `LICENSE` (MIT) reste inchangé et couvre LangConfig et ses parties reprises. Les développements ajoutés par CIVITAS (dossiers `backend/egen/`, `src/egen/`, `scripts/egen/`, `sdk/`, `deploy/`, `docs/egen/`) portent l'en-tête « Copyright (c) <année> CIVITAS. Tous droits réservés. » : **aucune licence n'est accordée** sur eux tant que le responsable n'en décide pas autrement par écrit. `NOTICE` l'explique.
+**Raisons :** L'objectif exprimé est un produit propriétaire. Ne pas accorder de licence est réversible (on peut en accorder une plus tard) ; en accorder une est irréversible pour les copies déjà distribuées.
+**Conséquences :**
+- Le dépôt GitHub `amourgit/EGEN-Agent-Studio` est actuellement **public** (c'est un fork). Le code et la documentation y sont donc lisibles par tous, sans droit de réutilisation sur les ajouts. Si la confidentialité est voulue, il faut un dépôt privé : à ma connaissance GitHub ne permet pas de rendre privé un fork public, la solution usuelle est de dupliquer le dépôt vers un nouveau dépôt privé. **Décision de visibilité laissée au responsable.**
+- Un fichier issu de LangConfig et modifié garde son en-tête d'origine (voir `docs/egen/operations/licence-et-en-tetes.md`).
+- Cette décision est à faire valider par un juriste avant toute distribution à des tiers.
+
 ---
 
 ## Comment ajouter une décision

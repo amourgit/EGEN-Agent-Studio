@@ -21,6 +21,7 @@ include = [
     "backend/services/hermes_service.py",
     "backend/services/triggers/file_watcher.py",
     "backend/tests/test_hermes_service.py",
+    "scripts/egen/check_license_integrity.py",
 ]
 
 [lint]
