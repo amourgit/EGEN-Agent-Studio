@@ -15,7 +15,7 @@
 | Routes HTTP | **295** couples (méthode, chemin) sur **239 chemins** |
 | Dont en écriture (POST, PUT, PATCH, DELETE) | 146 |
 | Dont **avec authentification** | **0** |
-| Dont utilisées par l'interface web (recherche des chemins dans `src/`, **indicatif**) | 185 ; 110 non repérées |
+| Dont appelées par un écran de l'interface (rattachement via le client `api-client.ts`, voir [frontend.md](frontend.md)) | 162 ; 133 non repérées |
 | Tables de base de données | 36 (37 avec la table de version Alembic) |
 | Migrations | 26 fichiers, de `dbbae99c3f1c` (initiale) à `026_subagent_jobs` |
 | Services | 33 fichiers dans `backend/services/` |
@@ -43,17 +43,17 @@ Matrice mesurée des importations (détail dans l'inventaire) :
 
 ### 3.1 Répartition (voir [routes.csv](routes.csv) pour le détail)
 
-| Module | Routes | Écriture | Utilisées par l'UI |
+| Module | Routes | Écriture | Appelées par un écran |
 |---|---:|---:|---:|
-| `api.workspace.routes` (fichiers de travail) | 33 | 11 | 21 |
-| `api.workflows.routes` | 22 | 11 | 17 |
+| `api.workspace.routes (fichiers de travail)` | 33 | 11 | 20 |
+| `api.workflows.routes` | 22 | 11 | 16 |
 | `api.chat.routes` | 19 | 12 | 11 |
-| `api.system.settings` | 18 | 8 | 16 |
+| `api.system.settings` | 18 | 8 | 14 |
 | `api.skills.routes` | 16 | 10 | 7 |
-| `api.tools.routes` (outils personnalisés) | 11 | 7 | 11 |
-| `api.workflows.execution` (orchestration) | 11 | 3 | 6 |
+| `api.tools.routes (outils personnalisés)` | 11 | 7 | 11 |
+| `api.workflows.execution (orchestration)` | 11 | 3 | 4 |
 | `api.agents.deep_agents` | 9 | 5 | 6 |
-| `api.knowledge.rag`, `api.triggers.routes` | 9 chacun | 5 et 6 | 9 et 9 |
+| `api.knowledge.rag`, `api.triggers.routes` | 9 chacun | 5 et 6 | 8 et 9 |
 | 28 autres modules | 1 à 8 | | |
 
 ### 3.2 Constats
@@ -69,7 +69,7 @@ Matrice mesurée des importations (détail dans l'inventaire) :
 | R7 | `POST /api/webhooks/trigger/{trigger_id}` : seule route avec contrôle de signature (HMAC), mais pas d'anti-rejeu constaté. | Moyenne | T4.12 |
 | R8 | Routes de **débogage** livrées en production (`/api/debug/...`, dont `emit-test-subagent-events`). | Moyenne | T4.3, T9.8 |
 | R9 | Routes **de santé** sous `/health/` (et non `/api/health`) : `/health/`, `/health/detailed`, `/health/metrics` ; pas de sonde « prête / vivante » séparée. | Faible | T8.4 |
-| R10 | 14 modules n'ont **aucune** route repérée dans l'interface (`api.hitl`, `api.memory`, `api.images`, `api.schemas`, `api.pii_profiles`, `api.presentations`, `api.audio`, `api.auth.google`, `api.webhooks`, `api.agents.routes`, `api.workflows.checkpoints`, `api.models.capabilities`, santé et documentation). Certaines sont des interfaces destinées à des clients externes (webhooks, approbations) : à classer (T1.2). | Information | T1.2, T1.9 |
+| R10 | 16 modules n'ont **aucune** route appelée par un écran : `api.agents.routes`, `api.audio.routes`, `api.auth.google`, `api.hitl.routes`, `api.images.routes`, `api.memory.routes`, `api.models.capabilities`, `api.pii_profiles.routes`, `api.presentations.routes`, `api.presets.actions`, `api.schemas.routes`, `api.system.health`, `api.webhooks.routes`, `api.workflows.checkpoints`, `fastapi.applications`, `main`. Certains sont des interfaces destinées à des clients externes (webhooks, approbations, OAuth) ; les autres sont des candidats à la suppression ou à la protection renforcée. Classement détaillé : T1.9. | Information | T1.9 |
 | R11 | `eval()` sur des expressions de workflow (nœuds conditionnels et boucles) avec « builtins » vides : contournable. Aussi présent dans le générateur de code (`core/codegen/langgraph.py`). | Haute | T4.8 (menace M18) |
 | R12 | **Code mort confirmé** : 8 routes sont déclarées mais **non montées** sur l'application (299 déclarations par analyse statique = 291 routes montées + 8) : 7 dans `api/mcp/config.py` (importe `api.dependencies.get_current_user`, module inexistant, le fichier ne s'importerait pas) et 1 dans `api/schemas.py`, fichier **masqué** par le paquet du même nom `api/schemas/` (Python importe le paquet en priorité : le fichier n'est jamais chargé). À supprimer ou à reprendre proprement (T1.9). | Faible | T1.9 |
 
@@ -114,11 +114,11 @@ Liste complète dans l'inventaire. Les plus volumineux : `deepagent_factory` (1 
 
 ## 8. Ce que cet audit change dans le plan
 - T4.8 : remplacement des `eval` (menace M18) ajouté.
-- T1.2 doit classer les 110 routes non repérées dans l'interface (utile, à retirer ou à protéger).
+- T1.9 doit classer les routes jamais appelées par l'interface (à retirer, à protéger ou à garder pour des clients externes).
 - T1.3 doit confirmer D2 et D3.
 - T1.6 doit vérifier D5 et passer en revue R2 à R4.
 
 ## 9. Limites de cet audit
-- Les colonnes « utilisée par l'interface » et « sensible » du CSV sont des **heuristiques** (recherche de chaînes de caractères dans `src/`, mots-clés dans le chemin). Elles orientent, elles ne prouvent pas.
+- Les colonnes `sensible` (mots-clés dans le chemin), `litteral_dans_src` et `zones_interface` (recherche de chemins et d'appels de méthodes dans `src/`) du CSV sont des **heuristiques** : elles orientent, elles ne prouvent pas (un chemin construit dynamiquement n'est pas repéré).
 - Je n'ai pas lu les 84 791 lignes : la lecture a porté sur le démarrage, les routes sensibles, l'exécuteur, la fabrique d'agents, les services de sécurité. Les autres modules sont décrits par leurs inventaires.
 - Les routes montées dynamiquement après le démarrage (s'il y en a) ne figurent pas dans l'inventaire.

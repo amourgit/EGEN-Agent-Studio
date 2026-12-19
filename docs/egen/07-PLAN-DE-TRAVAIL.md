@@ -695,7 +695,7 @@
 
 ### T9.1 — Client d'API unifié et authentifié
 - **Dépend de** : T4.3, T5.2
-- **Objet** : couche cliente unique pour l'interface ; migration progressive vers `/v1` pour les fonctions d'exploitation ; gestion des erreurs et de l'authentification.
+- **Objet** : couche cliente unique pour l'interface (audit T1.2 : migrer les 14 fichiers qui appellent `fetch` directement et les 2 usages d'`EventSource`, qui ne peuvent pas envoyer d'en-tête, vers un lecteur de flux `fetch`, ADR-023) ; migration progressive vers `/v1` pour les fonctions d'exploitation ; gestion des erreurs et de l'authentification.
 - **Livrables** : `src/egen/api/` ; adaptation de `src/lib/api-client.ts` (modification amont notée).
 - **Validation** : l'interface fonctionne avec authentification activée ; les erreurs `401` / `403` aboutissent à un écran compréhensible.
 
@@ -737,7 +737,7 @@
 
 ### T9.8 — Traitement des modules expérimentaux
 - **Dépend de** : T1.9
-- **Objet** : appliquer les décisions de l'audit : désactivation par option puis, selon décision, suppression.
+- **Objet** : retirer la dépendance inutilisée `@tanstack/react-query` (audit T1.2) ; appliquer les décisions de l'audit : désactivation par option puis, selon décision, suppression.
 - **Livrables** : options, suppressions, mise à jour de la documentation et de la liste des modifications amont.
 - **Validation** : en profil de production, aucun module expérimental n'est joignable ; la construction et les tests passent.
 

@@ -6,7 +6,8 @@
 """Inventaire de toutes les routes de l'API backend (tâche T1.1, réutilisé par T4.3).
 
 Importe l'application FastAPI (sans la démarrer) et écrit un CSV : méthode, chemin, module, fonction, étiquettes,
-authentification requise, indicateur d'écriture, indicateur de sensibilité (heuristique), utilisation par l'interface.
+authentification requise, indicateur d'écriture, indicateur de sensibilité (heuristique), présence du chemin entre guillemets dans `src/` (indicatif ; la colonne
+`zones_interface`, ajoutée par inventory_frontend.py, rattache les appels réels aux zones de l'interface).
 
 Prérequis : environnement Python du backend activé ; DATABASE_URL défini ; si `sentence-transformers` est absent,
 ajouter `scripts/egen/baseline/shim` au PYTHONPATH (voir docs/egen/rapports/baseline.md).
@@ -95,7 +96,7 @@ def collect(app) -> list[dict]:
                     "authentification": "oui" if requires_auth(route) else "non",
                     "ecriture": "oui" if method in WRITE_METHODS else "non",
                     "sensible": "oui" if any(word in lowered for word in SENSITIVE_WORDS) else "non",
-                    "utilisee_par_interface": "oui" if used else "non",
+                    "litteral_dans_src": "oui" if used else "non",
                 }
             )
     rows.sort(key=lambda r: (r["chemin"], r["methode"]))

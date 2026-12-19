@@ -129,6 +129,12 @@
 **Raisons :** Reproductibilité des installations et des images ; protection contre une version modifiée en amont ; résolution en quelques secondes sans installer les paquets (la pile d'apprentissage automatique pèse plusieurs Go) ; l'installation reste faisable avec `pip` seul.
 **Conséquences :** Un contrôle CI vérifie la synchronisation ; un second job exécute les tests depuis le verrouillage seul. Politique : `docs/egen/operations/mise-a-jour-dependances.md`.
 
+## ADR-023 — Flux d'événements authentifiés par en-tête, sans `EventSource`
+**Statut :** Acceptée
+**Décision :** L'interface et les SDK lisent les flux d'événements (SSE) avec `fetch` et un lecteur de flux, en envoyant l'en-tête `Authorization`. L'API n'accepte **pas** de jeton dans l'adresse (paramètre d'URL) et n'utilise pas de cookie pour authentifier les flux. Les deux usages d'`EventSource` de l'interface amont (`useWorkflowStream`, `HermesWorkspace`) sont migrés.
+**Raisons :** `EventSource` ne permet pas d'ajouter d'en-tête. Un jeton dans l'URL est enregistré dans les journaux des proxys et l'historique du navigateur. Le chat de l'amont utilise déjà un flux lu avec `fetch`.
+**Conséquences :** Le flux `/v1/runs/{id}/events` reste reprenable (`Last-Event-ID` envoyé comme en-tête par le client). T9.1 inclut la migration.
+
 ---
 
 ## Comment ajouter une décision
