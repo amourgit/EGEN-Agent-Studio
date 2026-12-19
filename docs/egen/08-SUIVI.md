@@ -15,7 +15,7 @@
 
 ## Prochaine tâche
 
-**T0.1 — Figer la base amont**
+**T0.2 — Conformité de licence et attribution**
 
 ## Avancement par phase
 
@@ -23,7 +23,7 @@
 ### PHASE P0 — Cadrage et socle du dépôt
 
 - [x] **T0.0** — Dossier documentaire initial
-- [ ] **T0.1** — Figer la base amont
+- [x] **T0.1** — Figer la base amont
 - [ ] **T0.2** — Conformité de licence et attribution
 - [ ] **T0.3** — Conventions de dépôt
 - [ ] **T0.4** — Fichier de suivi vivant
@@ -179,4 +179,5 @@
 
 | Date | Tâche | Résultat | Commit |
 |---|---|---|---|
-| 2026-12-18 | T0.0 | Dossier documentaire initial rédigé (documents 00 à 10, plan, suivi) | voir l'historique Git du dossier `docs/egen/` |
+| 2026-12-18 | T0.0 | Dossier documentaire initial rédigé (documents 00 à 10, plan, suivi) ; exception `.gitignore` pour `docs/egen/` | `69730ae` |
+| 2026-12-18 | T0.1 | Étiquette `upstream-eb786cf` créée et poussée ; remote `upstream` déclaré ; l'amont n'a pas de commit plus récent ; procédure initiale écrite | voir l'historique |
