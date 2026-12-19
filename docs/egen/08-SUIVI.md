@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T0.5 — Reproduire la base de référence**
+**T0.8 — Verrouillage des dépendances**
 
 ## Avancement par phase
 
@@ -28,7 +28,7 @@
 - [x] **T0.2** — Conformité de licence et attribution
 - [x] **T0.3** — Conventions de dépôt
 - [x] **T0.4** — Fichier de suivi vivant
-- [ ] **T0.5** — Reproduire la base de référence
+- [x] **T0.5** — Reproduire la base de référence
 - [-] **T0.6** — Inventaire des dépendances et de leurs licences
 - [-] **T0.7** — Inventaire des ressources non code
 - [ ] **T0.8** — Verrouillage des dépendances
@@ -190,3 +190,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-18 | T0.3 | Dossiers `backend/egen/`, `backend/tests/egen/`, `src/egen/`, `deploy/`, `sdk/` créés ; `CONTRIBUTING-EGEN.md` (branches, commits, suite de contrôles, définition de « terminé ») ; `.github/CODEOWNERS` ; modèle de demande de fusion | branche `egen/p0-cadrage-socle` |
 | 2026-12-18 | T0.4 | `scripts/egen/check_suivi.py` avec auto-test (8 cas) ; job `suivi-coherence` ajouté au workflow `egen-compliance.yml` | branche `egen/p0-cadrage-socle` |
 | 2026-12-19 | T0.6, T0.7 | Différées sur décision du responsable (« laisser les histoires de licence, le code d'abord »). La dépendance de T0.8 a été ramenée à T0.5. À reprendre avant toute distribution à des tiers et au plus tard avant T10.8. | — |
+| 2026-12-19 | T0.5 | Base de référence reproduite : `ruff`, 731 tests backend, 8 tests navigateur Hermes, lint/types/build, audit Python (289 paquets) passent ; `npm audit` échoue (14 paquets) ; test de fumée de bout en bout réussi (agent, chat en flux, workflow). 7 constats F1 à F7. Rapport `rapports/baseline.md`, outils `scripts/egen/baseline/` | branche `egen/p0-cadrage-socle` |

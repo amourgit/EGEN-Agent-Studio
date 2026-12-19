@@ -124,6 +124,7 @@
 ### T1.3 — Audit du moteur agentique
 - **Dépend de** : T0.5
 - **Objet** : runtimes, fabrique d'agents profonds, exécuteur de workflows, graphe « orchestrateur », superviseur, essaim, état, points de sauvegarde. **Constater** : l'exécution durable (baux, génération, reprise) est-elle active ? le graphe orchestrateur est-il utilisé ? quel est le rapport entre « tâche » et « exécution » (ADR-018) ?
+- **Constat de T0.5** : `POST /api/chat/message` répond 500 à cause d'un appel synchrone à `AsyncPostgresSaver` (F4) ; à qualifier (bogue d'amont, versions de LangGraph) et à contourner dans T5.2 par le chemin asynchrone.
 - **Livrables** : `docs/egen/audit/moteur.md` ; décision ADR-018 confirmée ou révisée.
 - **Validation** : chaque ❓ du §2 de l'état des lieux est tranché avec preuve (fichier, test ou expérience).
 
@@ -184,6 +185,7 @@
 ### T2.2 — Image backend
 - **Dépend de** : T0.8, T2.1
 - **Objet** : `deploy/docker/backend.Dockerfile`.
+- **Constat de T0.5** : importer l'application échoue sans le modèle d'embeddings HuggingFace (F3) ; le modèle doit être téléchargé et embarqué dans l'image à la construction, et la construction complète doit relancer `pip-audit` sur la résolution entière et le test d'embeddings optionnel.
 - **Livrables** : construction en plusieurs étapes, Python 3.12, utilisateur non-root, dépendances figées, sonde de santé, volumes explicites, arguments de construction (navigateur, modèle d'embeddings), pas d'outils de développement.
 - **Validation** : l'image se construit, démarre, répond sur `/healthz`, `docker run --read-only` fonctionne avec les volumes déclarés ; taille et temps de construction consignés.
 
@@ -220,6 +222,7 @@
 ### T2.8 — Migrations en production
 - **Dépend de** : T2.5
 - **Objet** : service ponctuel `migrate` ; contrôle de version de schéma au démarrage ; procédures neuf / mise à jour.
+- **Constat de T0.5** : `alembic upgrade head` échoue sur une base vide (F2) ; l'installation neuve crée le schéma depuis les modèles puis marque la révision courante, la mise à jour utilise `upgrade head`. Le service `migrate` doit gérer ces deux cas.
 - **Livrables** : commande et service ; garde de démarrage ; `docs/egen/operations/migrations.md`.
 - **Validation** : une base à l'ancien schéma fait refuser le démarrage ; après `migrate`, tout démarre ; la montée depuis la révision de base amont fonctionne (test).
 
@@ -244,6 +247,7 @@
 ### T2.12 — Mode hors ligne
 - **Dépend de** : T2.4, T2.6
 - **Objet** : `EGEN_OFFLINE_MODE`, archives d'images, modèle d'embeddings embarqué, blocage des appels sortants.
+- **Constat de T0.5** : l'application ne s'importe pas sans modèle d'embeddings (F3) : ce point est bloquant pour le mode hors ligne.
 - **Livrables** : garde réseau applicative ; script d'export des images (`docker save`) ; `docs/egen/operations/hors-ligne.md`.
 - **Validation** : sur une machine **sans accès Internet**, installation depuis les archives, agent de test avec modèle local fonctionnel ; toute tentative d'appel Internet est refusée et journalisée.
 

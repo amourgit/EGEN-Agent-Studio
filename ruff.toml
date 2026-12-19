@@ -23,6 +23,8 @@ include = [
     "backend/tests/test_hermes_service.py",
     "scripts/egen/check_license_integrity.py",
     "scripts/egen/check_suivi.py",
+    "scripts/egen/baseline/*.py",
+    "scripts/egen/baseline/shim/**/*.py",
 ]
 
 [lint]

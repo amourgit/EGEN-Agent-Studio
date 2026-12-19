@@ -154,7 +154,7 @@ React 19 + TypeScript + Tailwind 4 + Vite 7. Éditeur de graphes React Flow 11 (
 
 Points forts : 47 fichiers de tests, portes de qualité documentées (`docs/QUALITY_GATES.md`), politique de sécurité des dépendances, feuille de route détaillée (`docs/BRANCH_PLAN_2026-09.md`), plan de moteur « SaaS » distinct (`docs/plans/`).
 
-Constat du 18 décembre 2026 sur la base `eb786cf` : `npm run check:interfaces` et `npm run build` passent, `ruff check .` passe, mais `npm audit --audit-level=low` échoue avec 14 paquets signalés (4 critiques, 5 élevés, 1 modéré, 4 faibles), à cause d'avis publiés après la date du commit. Traité par T0.10. Les tests Python, l'audit Python et les tests navigateur n'ont pas encore été exécutés (T0.5).
+Constats mesurés le 19 décembre 2026 sur la base `eb786cf` (détail : [rapports/baseline.md](rapports/baseline.md)) : `ruff`, 731 tests backend, 8 tests navigateur, lint, types, construction et audit Python passent ; un test de fumée de bout en bout (agent, chat en flux, workflow) réussit avec un faux fournisseur. Trois points sont à retenir : `npm audit` échoue (14 paquets, tâche T0.10) ; `alembic upgrade head` ne fonctionne pas sur une base vide, l'installation neuve crée le schéma puis marque la révision ; **l'application ne s'importe pas sans le modèle d'embeddings HuggingFace** ; et l'endpoint de chat sans flux répond 500 (appel synchrone à `AsyncPostgresSaver`).
 
 Limites : le Python n'est pas encore contrôlé par un vérificateur de types ni un formateur en CI ; le Ruff est limité à une liste de fichiers ; certaines fonctions sont étiquetées expérimentales (approbation humaine, Hermes, harnais Codex, coque Tauri).
 
