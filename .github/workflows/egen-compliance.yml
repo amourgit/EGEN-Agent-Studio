@@ -34,3 +34,16 @@ jobs:
         run: python scripts/egen/check_license_integrity.py --self-test
       - name: Contrôle de la licence et de l'attribution
         run: python scripts/egen/check_license_integrity.py
+
+  suivi-coherence:
+    name: Cohérence du plan et du suivi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Auto-test du contrôle
+        run: python scripts/egen/check_suivi.py --self-test
+      - name: Contrôle de cohérence
+        run: python scripts/egen/check_suivi.py

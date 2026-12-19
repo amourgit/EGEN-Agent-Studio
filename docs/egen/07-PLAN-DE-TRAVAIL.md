@@ -72,12 +72,14 @@
 - **Validation** : l'application démarre (API + interface), un workflow d'exemple s'exécute avec un modèle local ou un faux fournisseur, le rapport est complet.
 
 ### T0.6 — Inventaire des dépendances et de leurs licences
+- **Statut** : différée sur décision du responsable (« le code d'abord »), à reprendre avant toute distribution à des tiers et au plus tard avant T10.8.
 - **Objet** : lister toutes les dépendances Python et JavaScript (directes et indirectes) avec leur licence.
 - **Dépend de** : T0.5
 - **Livrables** : `docs/egen/rapports/licences-dependances.csv` ; classement : permissive / copyleft faible / copyleft fort / inconnue ; décision pour chaque cas non permissif ; mise à jour de [09-LICENCES-ET-CONFORMITE.md](09-LICENCES-ET-CONFORMITE.md).
 - **Validation** : aucune dépendance « inconnue » non examinée ; décisions écrites.
 
 ### T0.7 — Inventaire des ressources non code
+- **Statut** : différée sur décision du responsable (« le code d'abord »), à reprendre avant toute distribution à des tiers et au plus tard avant T10.8.
 - **Objet** : recenser polices, icônes, images, modèles d'IA (ex. modèle d'embeddings), jeux de données, avec leurs conditions d'usage.
 - **Dépend de** : T0.5
 - **Livrables** : `docs/egen/rapports/ressources.md`.
@@ -85,7 +87,7 @@
 
 ### T0.8 — Verrouillage des dépendances
 - **Objet** : rendre les installations reproductibles.
-- **Dépend de** : T0.6
+- **Dépend de** : T0.5
 - **Livrables** : fichier de verrouillage Python avec empreintes (outil au choix, consigné en ADR si nécessaire) ; `package-lock.json` maintenu ; politique de mise à jour (fréquence, qui, comment) dans `docs/egen/operations/mise-a-jour-dependances.md`.
 - **Validation** : une installation depuis un environnement vide à partir des seuls fichiers verrouillés réussit et passe les tests ; deux installations successives donnent les mêmes versions.
 

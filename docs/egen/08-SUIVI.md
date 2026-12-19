@@ -11,11 +11,12 @@
 1. Une tâche passe à `[x]` **seulement** quand tous ses critères de validation sont vrais et que la suite de contrôles complète est passée sur l'ensemble du dépôt.
 2. À chaque tâche terminée : cocher la case, noter la date et le commit dans le journal en bas de page, pousser sur `main`, puis commencer la tâche suivante.
 3. Toute tâche ajoutée au plan est ajoutée ici avec le même identifiant, et inversement. Le contrôle de cohérence est la tâche T0.4.
-4. États : `[ ]` à faire · `[~]` en cours · `[x]` terminée · `[!]` bloquée (cause notée dans le journal).
+4. États : `[ ]` à faire · `[~]` en cours · `[x]` terminée · `[!]` bloquée (cause notée dans le journal) · `[-]` différée sur décision du responsable (motif noté dans le journal).
+5. Le contrôle `python scripts/egen/check_suivi.py` vérifie la cohérence avec le plan (identifiants, titres, dépendances, journal, prochaine tâche, liens). Il est exécuté en CI.
 
 ## Prochaine tâche
 
-**T0.3 — Conventions de dépôt**
+**T0.5 — Reproduire la base de référence**
 
 ## Avancement par phase
 
@@ -25,11 +26,11 @@
 - [x] **T0.0** — Dossier documentaire initial
 - [x] **T0.1** — Figer la base amont
 - [x] **T0.2** — Conformité de licence et attribution
-- [ ] **T0.3** — Conventions de dépôt
-- [ ] **T0.4** — Fichier de suivi vivant
+- [x] **T0.3** — Conventions de dépôt
+- [x] **T0.4** — Fichier de suivi vivant
 - [ ] **T0.5** — Reproduire la base de référence
-- [ ] **T0.6** — Inventaire des dépendances et de leurs licences
-- [ ] **T0.7** — Inventaire des ressources non code
+- [-] **T0.6** — Inventaire des dépendances et de leurs licences
+- [-] **T0.7** — Inventaire des ressources non code
 - [ ] **T0.8** — Verrouillage des dépendances
 - [ ] **T0.9** — Politique de synchronisation avec l'amont
 - [ ] **T0.10** — Traiter les avis de sécurité de la base de référence
@@ -186,3 +187,6 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-18 | T0.0 | Dossier documentaire initial rédigé (documents 00 à 10, plan, suivi) ; exception `.gitignore` pour `docs/egen/` | `69730ae` |
 | 2026-12-18 | T0.1 | Étiquette `upstream-eb786cf` créée et poussée ; remote `upstream` déclaré ; l'amont n'a pas de commit plus récent ; procédure initiale écrite | `7a3c9b9` |
 | 2026-12-18 | T0.2 | `NOTICE` créé ; règles et gabarits d'en-têtes (`operations/licence-et-en-tetes.md`) ; ADR-021 ; contrôle automatique `scripts/egen/check_license_integrity.py` avec auto-test (521 en-têtes amont vérifiés) et workflow `egen-compliance.yml` | branche `egen/p0-cadrage-socle` |
+| 2026-12-18 | T0.3 | Dossiers `backend/egen/`, `backend/tests/egen/`, `src/egen/`, `deploy/`, `sdk/` créés ; `CONTRIBUTING-EGEN.md` (branches, commits, suite de contrôles, définition de « terminé ») ; `.github/CODEOWNERS` ; modèle de demande de fusion | branche `egen/p0-cadrage-socle` |
+| 2026-12-18 | T0.4 | `scripts/egen/check_suivi.py` avec auto-test (8 cas) ; job `suivi-coherence` ajouté au workflow `egen-compliance.yml` | branche `egen/p0-cadrage-socle` |
+| 2026-12-19 | T0.6, T0.7 | Différées sur décision du responsable (« laisser les histoires de licence, le code d'abord »). La dépendance de T0.8 a été ramenée à T0.5. À reprendre avant toute distribution à des tiers et au plus tard avant T10.8. | — |
