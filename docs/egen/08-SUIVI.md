@@ -1,0 +1,182 @@
+# Suivi d'avancement
+
+| | |
+|---|---|
+| **Statut** | Fichier de suivi vivant — révision 1 |
+| **Dernière mise à jour** | 18 décembre 2026 |
+| **Référence** | Les tâches, leurs dépendances et leurs critères de validation sont dans [07-PLAN-DE-TRAVAIL.md](07-PLAN-DE-TRAVAIL.md) |
+
+## Règles de mise à jour
+
+1. Une tâche passe à `[x]` **seulement** quand tous ses critères de validation sont vrais et que la suite de contrôles complète est passée sur l'ensemble du dépôt.
+2. À chaque tâche terminée : cocher la case, noter la date et le commit dans le journal en bas de page, pousser sur `main`, puis commencer la tâche suivante.
+3. Toute tâche ajoutée au plan est ajoutée ici avec le même identifiant, et inversement. Le contrôle de cohérence est la tâche T0.4.
+4. États : `[ ]` à faire · `[~]` en cours · `[x]` terminée · `[!]` bloquée (cause notée dans le journal).
+
+## Prochaine tâche
+
+**T0.1 — Figer la base amont**
+
+## Avancement par phase
+
+
+### PHASE P0 — Cadrage et socle du dépôt
+
+- [x] **T0.0** — Dossier documentaire initial
+- [ ] **T0.1** — Figer la base amont
+- [ ] **T0.2** — Conformité de licence et attribution
+- [ ] **T0.3** — Conventions de dépôt
+- [ ] **T0.4** — Fichier de suivi vivant
+- [ ] **T0.5** — Reproduire la base de référence
+- [ ] **T0.6** — Inventaire des dépendances et de leurs licences
+- [ ] **T0.7** — Inventaire des ressources non code
+- [ ] **T0.8** — Verrouillage des dépendances
+- [ ] **T0.9** — Politique de synchronisation avec l'amont
+- [ ] **T0.10** — Traiter les avis de sécurité de la base de référence
+
+### PHASE P1 — Audit technique approfondi
+
+- [ ] **T1.1** — Cartographie du backend
+- [ ] **T1.2** — Cartographie du frontend
+- [ ] **T1.3** — Audit du moteur agentique
+- [ ] **T1.4** — Audit du RAG et de la mémoire
+- [ ] **T1.5** — Audit des outils et intégrations
+- [ ] **T1.6** — Audit de sécurité de base
+- [ ] **T1.7** — Audit de l'extensibilité et des middlewares
+- [ ] **T1.8** — Audit de l'exploitabilité
+- [ ] **T1.9** — Audit du code expérimental et du code mort
+- [ ] **T1.10** — Plan de transformation et clôture des décisions
+
+### PHASE P2 — Construction, paquetage et déploiement autonome
+
+- [ ] **T2.1** — Structure de déploiement
+- [ ] **T2.2** — Image backend
+- [ ] **T2.3** — Image frontend
+- [ ] **T2.4** — Compose complet avec profils
+- [ ] **T2.5** — Rôles de processus (`EGEN_ROLE`)
+- [ ] **T2.6** — Configuration validée
+- [ ] **T2.7** — Secrets
+- [ ] **T2.8** — Migrations en production
+- [ ] **T2.9** — Sauvegarde et restauration
+- [ ] **T2.10** — Chaîne de livraison (CI/CD)
+- [ ] **T2.11** — Versionnement et publication
+- [ ] **T2.12** — Mode hors ligne
+- [ ] **T2.13** — Kubernetes
+- [ ] **T2.14** — Procédures d'installation, de mise à jour et de retour arrière
+
+### PHASE P3 — Fiabilité d'exécution et montée en charge
+
+- [ ] **T3.1** — Rôles réellement répliquables
+- [ ] **T3.2** — Bus d'événements interchangeable
+- [ ] **T3.3** — Sessions d'agents sans état local ; fin du repli silencieux
+- [ ] **T3.4** — File de tâches durable
+- [ ] **T3.5** — Annulation et échéances
+- [ ] **T3.6** — Limitation de débit et quotas partagés
+- [ ] **T3.7** — Planificateur et déclencheurs fiables
+- [ ] **T3.8** — Arrêt gracieux
+- [ ] **T3.9** — Budgets, garde-fous et interrupteur général
+- [ ] **T3.10** — Tests de résilience
+
+### PHASE P4 — Socle de sécurité
+
+- [ ] **T4.1** — Identité : port, jetons de service, OIDC
+- [ ] **T4.2** — Démarrage sécurisé par défaut
+- [ ] **T4.3** — Authentification de toutes les routes
+- [ ] **T4.4** — Portées techniques et `AuthorizationPort`
+- [ ] **T4.5** — Contexte d'acteur et `scope_ref`
+- [ ] **T4.6** — Classes de risque et approbations configurables
+- [ ] **T4.7** — Contrôle de sortie réseau
+- [ ] **T4.8** — Durcissement des outils fichiers et processus
+- [ ] **T4.9** — Secrets : rotation et non-fuite
+- [ ] **T4.10** — Journal d'audit renforcé
+- [ ] **T4.11** — Défense contre l'injection de consignes par le contenu des outils
+- [ ] **T4.12** — Webhooks entrants durcis
+- [ ] **T4.13** — En-têtes, transport, tailles
+- [ ] **T4.14** — Modèle de menaces final et tests de sécurité automatisés
+
+### PHASE P5 — Interfaces externes
+
+- [ ] **T5.1** — Spécification OpenAPI `/v1`
+- [ ] **T5.2** — Exécutions `/v1/runs`
+- [ ] **T5.3** — Idempotence
+- [ ] **T5.4** — Flux d'événements reprenable
+- [ ] **T5.5** — Approbations
+- [ ] **T5.6** — Agents et workflows comme ressources
+- [ ] **T5.7** — Webhooks sortants et outbox
+- [ ] **T5.8** — Enveloppe CloudEvents et catalogue d'événements
+- [ ] **T5.9** — Adaptateurs de bus externes (entrée et sortie)
+- [ ] **T5.10** — Serveur MCP
+- [ ] **T5.11** — Client MCP HTTP et sessions fiables
+- [ ] **T5.12** — Import d'outils depuis OpenAPI
+- [ ] **T5.13** — Ligne de commande
+- [ ] **T5.14** — SDK Python et TypeScript
+- [ ] **T5.15** — Évaluation : endpoint compatible OpenAI et protocole agent-à-agent
+- [ ] **T5.16** — Tests de contrat et politique de version
+
+### PHASE P6 — Contrat de connecteur côté agent
+
+- [ ] **T6.1** — Spécification du contrat de connecteur
+- [ ] **T6.2** — Registre de connecteurs
+- [ ] **T6.3** — Enveloppe d'appel standard
+- [ ] **T6.4** — Résilience par connecteur
+- [ ] **T6.5** — Mode simulation (dry-run)
+- [ ] **T6.6** — Connecteur de référence et kit de conformité
+- [ ] **T6.7** — Santé et découverte
+- [ ] **T6.8** — Guide du développeur de connecteurs
+
+### PHASE P7 — Moteur agentique : consolidation et définitions en code
+
+- [ ] **T7.1** — Moteur par défaut et capacités
+- [ ] **T7.2** — Définitions d'agents et de workflows en code
+- [ ] **T7.3** — Passerelle de modèles
+- [ ] **T7.4** — Mémoire et isolation
+- [ ] **T7.5** — Connaissance (RAG) via port
+- [ ] **T7.6** — Superviseur et essaim durcis
+- [ ] **T7.7** — Sous-agents dynamiques sûrs
+- [ ] **T7.8** — Approbation humaine robuste
+- [ ] **T7.9** — Banc d'évaluation
+- [ ] **T7.10** — Bibliothèque d'agents de référence
+
+### PHASE P8 — Observabilité et exploitation
+
+- [ ] **T8.1** — Journaux structurés
+- [ ] **T8.2** — Traces OpenTelemetry
+- [ ] **T8.3** — Métriques Prometheus
+- [ ] **T8.4** — Sondes de santé
+- [ ] **T8.5** — Traçage d'appels de modèles (Langfuse) en option
+- [ ] **T8.6** — Tableaux de bord et alertes
+- [ ] **T8.7** — Suivi des coûts et des jetons
+- [ ] **T8.8** — Rétention et nettoyage
+- [ ] **T8.9** — Runbooks et objectifs de service
+
+### PHASE P9 — Interface d'administration et identité du produit
+
+- [ ] **T9.1** — Client d'API unifié et authentifié
+- [ ] **T9.2** — Connexion et gestion des jetons de service
+- [ ] **T9.3** — Écrans d'exploitation
+- [ ] **T9.4** — Écrans de connecteurs
+- [ ] **T9.5** — Écrans d'agents en code
+- [ ] **T9.6** — Identité du produit
+- [ ] **T9.7** — Internationalisation
+- [ ] **T9.8** — Traitement des modules expérimentaux
+- [ ] **T9.9** — Accessibilité, adaptation aux écrans, performance
+
+### PHASE P10 — Qualité, documentation, recette, version 1.0
+
+- [ ] **T10.1** — Stratégie de tests
+- [ ] **T10.2** — Tests d'intégration en conteneurs
+- [ ] **T10.3** — Tests de bout en bout navigateur
+- [ ] **T10.4** — Tests de charge
+- [ ] **T10.5** — Revue de sécurité interne
+- [ ] **T10.6** — Exercice de reprise après sinistre
+- [ ] **T10.7** — Documentation complète
+- [ ] **T10.8** — Revue finale des licences et conformité
+- [ ] **T10.9** — Recette
+- [ ] **T10.10** — Version 1.0.0
+
+
+## Journal d'avancement
+
+| Date | Tâche | Résultat | Commit |
+|---|---|---|---|
+| 2026-12-18 | T0.0 | Dossier documentaire initial rédigé (documents 00 à 10, plan, suivi) | voir l'historique Git du dossier `docs/egen/` |

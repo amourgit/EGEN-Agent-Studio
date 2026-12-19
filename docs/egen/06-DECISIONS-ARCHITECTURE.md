@@ -1,0 +1,123 @@
+# Décisions d'architecture (ADR)
+
+| | |
+|---|---|
+| **Statut** | Registre vivant — révision 1 |
+| **Date** | 18 décembre 2026 |
+| **Règle** | Une décision a un numéro, un statut (**Acceptée**, **À confirmer**, **Remplacée**), un contexte, la décision, ses raisons et ses conséquences. Une décision « à confirmer » est une **recommandation retenue par défaut** : on avance avec elle, et on ne la change que si la tâche de vérification indiquée la contredit. |
+
+---
+
+## ADR-001 — Séparation en trois couches
+**Statut :** Acceptée (exigence du responsable du projet)
+**Décision :** La couche A (agents) est ce dépôt. La couche B (connecteurs) et la couche C (métier : politiques, tenants…) sont des projets séparés.
+**Raisons :** Chaque couche évolue à son rythme ; la couche A doit rester utilisable seule.
+**Conséquences :** Aucune règle métier dans ce dépôt ; la couche A publie des **ports** (points d'extension) et un **contrat de connecteur**.
+
+## ADR-002 — Stratégie de fork
+**Statut :** Acceptée
+**Décision :** Conserver l'historique Git de LangConfig. Figer la base au commit `eb786cf` (étiquette `upstream-eb786cf`). Garder le dépôt amont comme remote `upstream`. Ne pas suivre `main` amont automatiquement : reprendre les correctifs **par thème** (cherry-pick) selon une cadence mensuelle et immédiatement pour les correctifs de sécurité.
+**Raisons :** L'amont n'a pas de version publiée et évolue vite (React Flow 12, exécution durable, etc.).
+**Conséquences :** Tout le nouveau code va dans des dossiers dédiés (`backend/egen/`, `src/egen/`, `deploy/`, `docs/egen/`). Les modifications de fichiers amont sont listées (T0.9).
+
+## ADR-003 — Moteur d'exécution par défaut
+**Statut :** Acceptée
+**Décision :** Le moteur LangGraph + Deep Agents reste le moteur par défaut. L'abstraction `AgentRuntime` reste le point d'extension. **Aucun nouveau moteur n'est écrit pour la 1.0.** Les moteurs « Google ADK » et « Anthropic Managed Agents » restent disponibles mais **désactivés** quand `EGEN_OFFLINE_MODE=true`, car ils dépendent de services hébergés.
+**Raisons :** Autonomie d'infrastructure ; le moteur actuel couvre les besoins.
+**Conséquences :** Tests de capacités par moteur (T7.1).
+
+## ADR-004 — Cible de déploiement
+**Statut :** Acceptée
+**Décision :** Docker Compose sur un serveur est la cible **principale** (support complet, documentation, tests). Kubernetes est la cible **secondaire** (chart fourni, support moindre en 1.0).
+**Raisons :** Contextes d'intranet et d'administrations, souvent sans plateforme d'orchestration ; Compose est le plus simple à rendre reproductible et à tester hors ligne.
+
+## ADR-005 — Bus d'événements interne
+**Statut :** Acceptée
+**Décision :** Par défaut, PostgreSQL : table **outbox** pour la fiabilité et `LISTEN/NOTIFY` pour la diffusion immédiate (les notifications ne portent que des identifiants, pas les données, car leur taille est limitée). Redis est un adaptateur **optionnel**. Le bus en mémoire actuel reste réservé aux tests et au mode `all`.
+**Raisons :** Zéro composant supplémentaire ; transactionnel avec les données ; suffisant pour les volumes attendus.
+**Conséquences :** T3.2 remplace le bus en mémoire derrière une interface.
+
+## ADR-006 — File de travail
+**Statut :** Acceptée
+**Décision :** Conserver la file PostgreSQL (`SKIP LOCKED`) et la compléter : baux, battements, reprise, génération, lettres mortes (T3.4).
+**Raisons :** Déjà présente et alignée avec le schéma de migration 023 ; évite d'introduire un courtier de messages.
+
+## ADR-007 — Authentification de l'API
+**Statut :** Acceptée
+**Décision :** Deux modes combinables : **jetons de service** (créés et gérés par la plateforme, stockés hachés) et **jetons OIDC** (vérification seule via clés publiques). La plateforme ne gère ni comptes d'utilisateurs ni mots de passe.
+**Raisons :** Autonomie (les jetons de service fonctionnent seuls) et compatibilité avec un fournisseur d'identité (Keycloak ou autre) fourni par la couche C ou l'organisation.
+**Conséquences :** Port `IdentityPort` ; mode `none` strictement limité au développement (T4.1, T4.2).
+
+## ADR-008 — Frontière avec les couches politique et tenant
+**Statut :** Acceptée
+**Décision :** La couche A définit `AuthorizationPort` (autoriser / refuser / exiger une approbation) et `ScopeResolver` (valeur opaque `scope_ref`). Les adaptateurs par défaut sont simples : portées techniques et espace unique. La couche C fournit ses propres adaptateurs.
+**Raisons :** Évite de reconstruire la couche C dans la couche A, tout en gardant la plateforme sûre seule.
+
+## ADR-009 — Interfaces externes : ordre et formats
+**Statut :** Acceptée
+**Décision :**
+1. API REST `/v1` (OpenAPI 3.1), flux SSE reprenable, webhooks sortants signés, événements au format CloudEvents.
+2. MCP : client HTTP et serveur MCP.
+3. Bus externe : premier adaptateur **Redis Streams** (composant déjà optionnel), les autres (Kafka, NATS, AMQP) sur besoin documenté.
+4. CLI et SDK Python / TypeScript générés.
+5. Endpoint compatible OpenAI et protocole agent-à-agent : **évalués** (T5.15), implémentés seulement si un besoin réel est établi.
+**Raisons :** Couvre les usages connus avec le minimum de composants.
+**Conséquences :** `/api` (interne, UI) est conservée ; `/v1` est la seule API publique stable.
+
+## ADR-010 — Définitions d'agents en code
+**Statut :** Acceptée
+**Décision :** Les agents et workflows se décrivent dans des fichiers versionnés ; une commande `plan` / `apply` les synchronise avec la base. L'éditeur visuel reste disponible et peut **exporter** vers ces fichiers.
+**Raisons :** Reproductibilité du déploiement, revue de code, retour arrière.
+
+## ADR-011 — Fonctions expérimentales de l'amont
+**Statut :** Acceptée
+**Décision :** Désactivées par défaut par option de configuration, sans suppression immédiate : harnais Codex local, coque Tauri, présentations Google Slides, constructeur 3D, « cerveau de plateforme », moteurs ADK et Anthropic Managed. Suppression ou conservation tranchées en T9.8 après audit (T1.9).
+**Raisons :** Réduit la surface d'attaque sans compliquer la synchronisation avec l'amont.
+
+## ADR-012 — Identité du produit et nommage
+**Statut :** Acceptée
+**Décision :** Le nom visible est **EGEN Agent Studio**. Les noms internes (modules Python, tables existantes) ne sont **pas** renommés. Les nouveaux réglages utilisent le préfixe `EGEN_` ; les variables existantes restent acceptées. L'attribution à LangConfig et la licence MIT sont conservées et visibles (page « À propos », `NOTICE`).
+**Raisons :** Limite la divergence avec l'amont et respecte la licence.
+
+## ADR-013 — Versions de runtime
+**Statut :** Acceptée
+**Décision :** Python 3.12 (testé par l'amont) ; Node 22. Les autres versions prises en charge par l'amont ne sont pas garanties.
+
+## ADR-014 — Autonomie vis-à-vis des fournisseurs de modèles
+**Statut :** Acceptée
+**Décision :** Les fournisseurs hébergés sont **optionnels**. Les modèles locaux (Ollama, LM Studio, serveurs compatibles OpenAI) sont de première classe. Un mode hors ligne bloque les appels sortants. Les embeddings fonctionnent avec un modèle local embarqué.
+
+## ADR-015 — Transport des connecteurs
+**Statut :** Acceptée
+**Décision :** En production, les connecteurs sont atteints par **MCP via HTTP** (ou REST décrit par OpenAPI), jamais par processus local. Le transport stdio est réservé au développement.
+**Raisons :** Isolation réseau, authentification, supervision, absence d'exécution de commandes locales.
+
+## ADR-016 — Séparation api / worker / scheduler
+**Statut :** Acceptée
+**Décision :** Un même code, plusieurs rôles (`EGEN_ROLE`). Le rôle `all` est conservé pour le développement et la compatibilité.
+
+## ADR-017 — Point de sauvegarde obligatoire
+**Statut :** Acceptée
+**Décision :** En production, si la sauvegarde d'état (checkpoint) n'est pas disponible, l'exécution **échoue explicitement**. Le repli silencieux vers un agent sans mémoire est supprimé.
+**Raisons :** Un agent qui oublie ou ne peut pas reprendre sans le signaler est un risque de fiabilité.
+
+## ADR-018 — Définition d'« exécution » et rapport avec l'entité « tâche »
+**Statut :** À confirmer (T1.3, T5.2)
+**Recommandation retenue :** Réutiliser l'entité « tâche » existante comme support de l'exécution `/v1`, en y ajoutant les champs manquants (acteur, `scope_ref`, clé d'idempotence, échéance), plutôt que créer une table parallèle.
+**Condition de remise en cause :** si l'audit montre que l'entité est trop couplée aux workflows ou qu'elle ne couvre pas les exécutions de chat, créer `egen_runs` et la relier.
+
+## ADR-019 — Première cible de moteur de métriques et de traces
+**Statut :** À confirmer (T8.2)
+**Recommandation retenue :** OpenTelemetry pour les traces, Prometheus pour les métriques, Langfuse en option pour l'analyse des appels de modèles.
+
+## ADR-020 — Stockage des artefacts
+**Statut :** À confirmer (T5.x, T7.x)
+**Recommandation retenue :** Système de fichiers par défaut (volume), port `ArtifactStorePort` pour un stockage objet compatible S3 en option.
+
+---
+
+## Comment ajouter une décision
+1. Copier un bloc ci-dessus avec le numéro suivant.
+2. Renseigner statut, décision, raisons, conséquences.
+3. Référencer la décision dans les tâches concernées de [07-PLAN-DE-TRAVAIL.md](07-PLAN-DE-TRAVAIL.md).
+4. Tracer le changement dans [08-SUIVI.md](08-SUIVI.md).
