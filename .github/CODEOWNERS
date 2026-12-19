@@ -1,0 +1,6 @@
+# Propriétaires du code : leur relecture est demandée sur chaque demande de fusion.
+# Le responsable du projet relit tout par défaut.
+*                      @amourgit
+/docs/egen/            @amourgit
+/backend/egen/         @amourgit
+/deploy/               @amourgit
