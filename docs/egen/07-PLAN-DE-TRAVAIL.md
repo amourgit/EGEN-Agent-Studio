@@ -111,7 +111,7 @@
 
 ### T1.1 — Cartographie du backend
 - **Dépend de** : T0.5
-- **Objet** : table de toutes les routes (≈ 298) : chemin, module, rôle, authentification requise, usage par l'interface, risque ; liste des services, des modèles (34) et des migrations (26) ; graphe de dépendances entre modules.
+- **Objet** : table de toutes les routes (295 mesurées) : chemin, module, rôle, authentification requise, usage par l'interface, risque ; liste des services, des modèles (36) et des migrations (26) ; graphe de dépendances entre modules.
 - **Livrables** : `docs/egen/audit/backend.md` ; `docs/egen/audit/routes.csv` (généré par script réutilisable en T4.3).
 - **Validation** : toutes les routes déclarées sont dans le tableau (vérifié par script).
 
@@ -144,7 +144,7 @@
 - **Dépend de** : T1.1
 - **Objet** : authentification absente, CORS, limitation de débit, chiffrement et gestion de `APP_ENCRYPTION_KEY`, service d'audit et sa couverture, confinement de fichiers, sous-processus, journaux (fuite de secrets).
 - **Livrables** : `docs/egen/audit/securite.md` ; mise à jour du modèle de menaces de [05-SECURITE.md](05-SECURITE.md).
-- **Validation** : chaque menace M1 à M17 a un état constaté.
+- **Validation** : chaque menace M1 à M18 a un état constaté.
 
 ### T1.7 — Audit de l'extensibilité et des middlewares
 - **Dépend de** : T1.3
@@ -375,7 +375,7 @@
 
 ### T4.8 — Durcissement des outils fichiers et processus
 - **Dépend de** : T1.5, T1.6
-- **Objet** : confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
+- **Objet** : remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
 - **Livrables** : garde-fous ; profils `development` et `production` des outils.
 - **Validation** : tests d'évasion échouent ; en production, activer un outil à risque exige un réglage explicite journalisé.
 
@@ -413,7 +413,7 @@
 - **Dépend de** : T4.1 à T4.13
 - **Objet** : finaliser [05-SECURITE.md](05-SECURITE.md) ; intégrer SAST et audits de dépendances en CI ; regrouper les tests de sécurité.
 - **Livrables** : suite `tests/security/` ; étape CI ; rapport.
-- **Validation** : M1 à M17 ont chacune un contrôle testé ou une exception documentée et acceptée.
+- **Validation** : M1 à M18 ont chacune un contrôle testé ou une exception documentée et acceptée.
 
 ---
 
@@ -777,7 +777,7 @@
 
 ### T10.5 — Revue de sécurité interne
 - **Dépend de** : T4.14
-- **Objet** : liste de contrôle d'intrusion interne, tentatives manuelles sur les menaces M1 à M17.
+- **Objet** : liste de contrôle d'intrusion interne, tentatives manuelles sur les menaces M1 à M18.
 - **Livrables** : `docs/egen/rapports/revue-securite.md` ; `SECURITY.md`.
 - **Validation** : aucun point critique ou élevé ouvert.
 

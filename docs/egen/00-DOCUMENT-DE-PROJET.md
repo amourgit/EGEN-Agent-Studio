@@ -164,7 +164,7 @@ Le mot est employé dans un sens précis, validé par le responsable du projet :
 | Application bureau | Tauri | expérimental, non testé de bout en bout par l'amont |
 | Qualité | pytest, Ruff, Biome, TypeScript, Playwright | CI GitHub Actions |
 
-Taille approximative du code : 117 800 lignes de Python (tests et exemples compris), 76 800 lignes de TypeScript, 689 fichiers, environ 298 routes d'API, 34 modèles de base de données.
+Taille approximative du code : 117 800 lignes de Python (tests et exemples compris), 76 800 lignes de TypeScript, 689 fichiers, 295 routes d'API (couples méthode-chemin, mesurés), 36 tables de base de données.
 
 ---
 

@@ -20,7 +20,7 @@ Légende : ✅ constaté dans le code · ⚠️ constaté mais limité · ❓ à
 │   │                        triggers, webhooks, tools, skills, memory, projects, hermes, …)
 │   ├── core/                moteur : agents, workflows, middleware, runtimes, outils, templates
 │   ├── services/            logique métier : fabrique d'agents profonds, MCP, planificateur, audit, …
-│   ├── models/              modèles de base de données (34 classes ORM)
+│   ├── models/              modèles de base de données (36 tables)
 │   ├── db/                  connexion, initialisation, données d'amorçage
 │   ├── alembic/             migrations (26 fichiers)
 │   ├── middleware/          performance, limitation de débit
@@ -37,7 +37,7 @@ Légende : ✅ constaté dans le code · ⚠️ constaté mais limité · ❓ à
 └── docker-compose.yml       PostgreSQL (pgvector) et Redis uniquement
 ```
 
-Ordres de grandeur : 689 fichiers ; environ 117 800 lignes de Python ; environ 76 800 lignes de TypeScript ; environ 298 routes d'API ; 34 modèles de base ; 47 fichiers de tests Python.
+Ordres de grandeur : 689 fichiers ; environ 117 800 lignes de Python ; environ 76 800 lignes de TypeScript ; 295 routes d'API (239 chemins, mesure du 19 décembre) ; 36 tables de base ; 47 fichiers de tests Python.
 
 ---
 

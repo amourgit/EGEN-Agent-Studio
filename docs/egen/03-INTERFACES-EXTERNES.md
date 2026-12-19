@@ -16,7 +16,7 @@ Légende : ✅ existe dans LangConfig · ⚠️ existe en partie · 🔨 à cons
 
 | Interface | Usage | État | Tâche |
 |---|---|---|---|
-| API interne `/api/...` (≈ 298 routes) | Interface web et administration historique | ✅ (sans authentification) | T4.3 (la sécuriser) |
+| API interne `/api/...` (295 routes, 239 chemins) | Interface web et administration historique | ✅ (sans authentification) | T4.3 (la sécuriser) |
 | **API publique `/v1`** | Lancer, suivre, annuler des exécutions ; approbations ; gérer agents et workflows | 🔨 | T5.1–T5.6 |
 | Flux SSE | Suivre une exécution en direct | ⚠️ (bus en mémoire, non reprenable) | T3.2, T5.4 |
 | Webhooks entrants | Déclencher un workflow depuis un système tiers | ⚠️ (signature oui, anti-rejeu non constaté) | T4.12 |

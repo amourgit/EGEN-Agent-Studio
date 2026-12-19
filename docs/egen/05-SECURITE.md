@@ -50,6 +50,7 @@ LangConfig est conçu pour un usage **local et mono-utilisateur**. Aujourd'hui :
 | M15 | Fuite de données vers un fournisseur de modèle hébergé | Possible | Mode hors ligne, modèles locaux, masquage des données personnelles configurable, choix de modèle par agent | T2.12, T7.3 |
 | M16 | Cloisonnement insuffisant entre espaces de données (mémoire, fils, fichiers) | Non traité | `scope_ref` obligatoire dans les clés de mémoire, des fils et des fichiers ; tests d'isolation | T4.5, T7.4 |
 | M17 | Rejeu d'une action après reprise (double exécution) | Non traité | Idempotence, clés par tentative logique, outils non idempotents jamais rejoués | T3.4, T6.3 |
+| M18 | Exécution d'expressions via `eval` dans les nœuds conditionnels et de boucle (`executor.py` lignes 2876 et 2960 ; `codegen/langgraph.py` ligne 324), avec des « builtins » vides, protection connue pour être contournable | **Constaté** : les définitions de workflow arrivent par l'API non authentifiée | Évaluateur d'expressions à liste blanche (arbre syntaxique) ; tests d'évasion | T4.8 |
 
 ---
 
