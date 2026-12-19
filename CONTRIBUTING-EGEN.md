@@ -36,6 +36,8 @@ npm run check:interfaces
 npm run build
 npm run test:hermes
 python scripts/egen/check_license_integrity.py
+python scripts/egen/check_suivi.py
+scripts/egen/check_lock.sh
 ```
 Contrôles ajoutés par les phases suivantes (audit des dépendances, images, intégration, cohérence de la documentation) : ils rejoignent cette liste dès leur création.
 
@@ -53,5 +55,8 @@ Une tâche est terminée quand :
 - Les réglages passent par la configuration validée (`EGEN_*`), pas par des constantes en dur.
 - Un nouveau fichier de code dans les dossiers propres au fork porte l'en-tête décrit dans `docs/egen/operations/licence-et-en-tetes.md` (contrôlé automatiquement).
 
-## 7. Décisions
+## 7. Dépendances
+Installation : `pip install --require-hashes -r backend/requirements.lock.txt` et `npm ci`. Toute modification passe par la procédure de `docs/egen/operations/mise-a-jour-dependances.md` (intention + verrouillage commités ensemble, `scripts/egen/check_lock.sh`).
+
+## 8. Décisions
 Toute décision structurante s'écrit dans `docs/egen/06-DECISIONS-ARCHITECTURE.md`. En cas de choix ouvert : retenir la solution la plus sûre et la plus fiable, couvrant tous les cas, l'écrire, puis avancer.

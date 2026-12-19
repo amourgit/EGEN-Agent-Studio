@@ -123,6 +123,12 @@
 - Un fichier issu de LangConfig et modifié garde son en-tête d'origine (voir `docs/egen/operations/licence-et-en-tetes.md`).
 - Cette décision est à faire valider par un juriste avant toute distribution à des tiers.
 
+## ADR-022 — Verrouillage des dépendances Python avec uv
+**Statut :** Acceptée
+**Décision :** Les dépendances Python sont verrouillées dans `backend/requirements.lock.txt` et `backend/requirements-dev.lock.txt` (versions exactes + empreintes, résolution universelle pour Python 3.12) générés par `uv pip compile`. Les installations se font avec `pip install --require-hashes`. Les fichiers `requirements*.txt` de l'amont restent la source des intentions.
+**Raisons :** Reproductibilité des installations et des images ; protection contre une version modifiée en amont ; résolution en quelques secondes sans installer les paquets (la pile d'apprentissage automatique pèse plusieurs Go) ; l'installation reste faisable avec `pip` seul.
+**Conséquences :** Un contrôle CI vérifie la synchronisation ; un second job exécute les tests depuis le verrouillage seul. Politique : `docs/egen/operations/mise-a-jour-dependances.md`.
+
 ---
 
 ## Comment ajouter une décision

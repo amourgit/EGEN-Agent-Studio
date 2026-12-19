@@ -1,0 +1,51 @@
+# Dépendances : verrouillage et mise à jour
+
+| | |
+|---|---|
+| **Statut** | Politique en vigueur depuis T0.8 |
+| **Décision associée** | ADR-022 dans [06-DECISIONS-ARCHITECTURE.md](../06-DECISIONS-ARCHITECTURE.md) |
+| **Outils** | `scripts/egen/lock_python.sh`, `scripts/egen/check_lock.sh`, `uv` (version `0.11.32` en CI) |
+
+## 1. Les fichiers et leur rôle
+
+| Fichier | Rôle | Qui le modifie |
+|---|---|---|
+| `backend/requirements.txt`, `backend/requirements-dev.txt` | **Intentions** : quels paquets, avec quelles bornes (hérités de LangConfig) | À la main, avec une raison |
+| `backend/requirements.lock.txt`, `backend/requirements-dev.lock.txt` | **Versions exactes et empreintes** de tous les paquets, y compris indirects, identiques sur toutes les plateformes | Uniquement par `scripts/egen/lock_python.sh` |
+| `package.json` / `package-lock.json` | Idem côté JavaScript | `npm install` / `npm update` seulement dans un commit de mise à jour dédié |
+
+## 2. Installer (reproductible)
+
+Python : `python -m pip install --require-hashes -r backend/requirements.lock.txt`
+JavaScript : `npm ci` (jamais `npm install` pour une installation ordinaire).
+
+`--require-hashes` fait refuser à `pip` tout paquet dont l'empreinte ne correspond pas : une version modifiée en amont après coup ne peut pas entrer silencieusement.
+
+Les images de conteneurs (T2.2) s'installent **uniquement** depuis ces fichiers.
+
+## 3. Modifier une dépendance
+
+1. Modifier `backend/requirements.txt` (ou `package.json`) avec la raison dans le message de commit.
+2. Python : `scripts/egen/lock_python.sh` (conserve les versions déjà verrouillées, ne change que ce qui est nécessaire).
+3. Contrôler : `scripts/egen/check_lock.sh`, puis toute la suite de contrôles (voir `CONTRIBUTING-EGEN.md`).
+4. Commiter ensemble l'intention et le verrouillage. Un verrouillage désynchronisé fait échouer la CI.
+
+## 4. Montée de versions
+
+| Quand | Quoi | Comment |
+|---|---|---|
+| **Immédiatement** | Avis de sécurité sur une dépendance utilisée (`npm audit`, `pip-audit`, avis amont) | Monter la version concernée, relancer les tests, livrer |
+| **Chaque mois** | Mises à jour courantes | `scripts/egen/lock_python.sh --upgrade` (Python) et `npm update` (JavaScript) dans une branche dédiée ; lire les notes de version de `langgraph`, `deepagents`, `langchain`, `fastapi` (bornes serrées : `langgraph<1.3`, `deepagents<0.7`) ; suite complète ; fusion seulement si tout passe |
+| **Sur décision** | Changement de borne majeure | Tâche du plan, avec ADR si le comportement change |
+
+Retour arrière : annuler le commit de verrouillage (`git revert`) et réinstaller depuis le fichier précédent.
+
+## 5. Ce que le verrouillage ne garantit pas
+
+- Il fige les **versions**, pas leur absence de vulnérabilité : les audits (`npm audit`, `pip-audit`) restent obligatoires (T0.10, puis CI).
+- Il est résolu pour Python 3.12. Une autre version de Python demande une régénération.
+- Une résolution « universelle » contient des paquets propres à chaque plateforme (par exemple les bibliothèques GPU sous Linux) : l'installation complète peut être très volumineuse (plusieurs Go).
+
+## 6. Vérification faite lors de T0.8
+
+Voir le journal du suivi. En résumé : environnement reconstruit **uniquement** depuis le verrouillage (276 paquets installés avec vérification d'empreintes, identiques au verrou), `pip check` propre, 731 tests réussis ; régénération idempotente ; désynchronisation volontairement provoquée détectée.
