@@ -46,7 +46,7 @@
 
 | # | Constat | Gravité | Traité par |
 |---|---|---|---|
-| **F1** | `npm audit` échoue sur la base : avis publiés après octobre 2026 (`vite`, `shell-quote`, `cross-spawn`, `concurrently`, `react-router`, `react-router-dom`, `dompurify`, `follow-redirects`, `source-map-js`, etc.). La CI amont échouerait donc sur ce contrôle. | Haute | T0.10 |
+| **F1** (traité le 19 décembre par T0.10, voir [avis-securite-baseline.md](avis-securite-baseline.md)) | `npm audit` échoue sur la base : avis publiés après octobre 2026 (`vite`, `shell-quote`, `cross-spawn`, `concurrently`, `react-router`, `react-router-dom`, `dompurify`, `follow-redirects`, `source-map-js`, etc.). La CI amont échouerait donc sur ce contrôle. | Haute | T0.10 |
 | **F2** | `alembic upgrade head` **échoue sur une base vide**. Le chemin d'installation neuve supporté est : créer le schéma depuis les modèles, puis marquer la révision courante (`alembic stamp head`). Le script amont le dit lui-même (la migration de base décrit un schéma antérieur). Les mises à jour, elles, passent par `upgrade head`. | Moyenne | T2.8 |
 | **F3** | **Importer l'application échoue** si le modèle d'embeddings HuggingFace n'est pas installé et qu'aucune clé OpenAI n'est configurée : l'initialisation de LlamaIndex est faite à l'import. Le modèle doit donc être **présent dans l'image** et téléchargé à la construction, pas au premier lancement. | Haute (autonomie, hors ligne) | T2.2, T2.12, T7.5 |
 | **F4** | `POST /api/chat/message` (variante sans flux) répond **500** : « Synchronous calls to AsyncPostgresSaver are only allowed from a different thread ». Le chemin avec flux fonctionne. L'API `/v1` devra s'appuyer sur le chemin asynchrone. | Moyenne | T1.3, T5.2 |

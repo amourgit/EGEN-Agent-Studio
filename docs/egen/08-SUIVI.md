@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T0.10 — Traiter les avis de sécurité de la base de référence**
+**T1.1 — Cartographie du backend**
 
 ## Avancement par phase
 
@@ -33,7 +33,7 @@
 - [-] **T0.7** — Inventaire des ressources non code
 - [x] **T0.8** — Verrouillage des dépendances
 - [x] **T0.9** — Politique de synchronisation avec l'amont
-- [ ] **T0.10** — Traiter les avis de sécurité de la base de référence
+- [x] **T0.10** — Traiter les avis de sécurité de la base de référence
 
 ### PHASE P1 — Audit technique approfondi
 
@@ -193,3 +193,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-19 | T0.5 | Base de référence reproduite : `ruff`, 731 tests backend, 8 tests navigateur Hermes, lint/types/build, audit Python (289 paquets) passent ; `npm audit` échoue (14 paquets) ; test de fumée de bout en bout réussi (agent, chat en flux, workflow). 7 constats F1 à F7. Rapport `rapports/baseline.md`, outils `scripts/egen/baseline/` | branche `egen/p0-cadrage-socle` |
 | 2026-12-19 | T0.8 | Verrouillage Python avec empreintes (`backend/requirements.lock.txt`, `requirements-dev.lock.txt`, 335 + 1 paquets) ; environnement reconstruit uniquement depuis le verrou : 276 paquets identiques, `pip check` propre, 731 tests réussis ; régénération idempotente ; contrôle de synchronisation et 2 jobs CI ; politique `operations/mise-a-jour-dependances.md` ; ADR-022 | branche `egen/p0-cadrage-socle` |
 | 2026-12-19 | T0.9 | Politique de synchronisation complète (cadence, critères, procédure, conflits) ; journal `rapports/upstream-sync.md` ; essai réel : 7 commits de sécurité amont, 6 repris sans conflit, 1 en conflit (lock et config de `vite`) | branche `egen/p0-cadrage-socle` |
+| 2026-12-19 | T0.10 | `npm audit` : 14 → 0 vulnérabilité (6 commits de sécurité amont repris, `npm audit fix`, KaTeX 0.19.1 avec surcharge) ; `pip-audit` sur le verrouillage complet : 332 paquets, 0 vulnérabilité ; lint, types, build, 8 tests Hermes, 731 tests backend réussis. Rapport `rapports/avis-securite-baseline.md` | branche `egen/p0-cadrage-socle` |
