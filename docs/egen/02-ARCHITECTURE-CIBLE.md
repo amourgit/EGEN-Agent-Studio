@@ -136,7 +136,7 @@ Les tables existantes de LangConfig sont conservées. Les ajouts prévus (noms p
 | Table | Rôle | Tâche |
 |---|---|---|
 | `egen_api_tokens` | Jetons de service : empreinte, portées, expiration, dernière utilisation, révocation | T4.1 |
-| `egen_runs` ou extension de l'entité « tâche » existante | Exécution : état, acteur, `scope_ref`, entrée, résultat, budgets, échéance, clé d'idempotence | T5.2 |
+| `egen_runs` (ADR-018, référence `tasks` ou la session de chat) | Exécution : état, acteur, `scope_ref`, entrée, résultat, budgets, échéance, clé d'idempotence | T5.2 |
 | `egen_idempotency_keys` | Réponses mémorisées par clé | T5.3 |
 | `egen_approvals` | Demandes d'approbation : outil, arguments, état, décideur, expiration | T5.5 |
 | `egen_outbox` | Événements à livrer (écrits dans la même transaction que le changement) | T5.7 |

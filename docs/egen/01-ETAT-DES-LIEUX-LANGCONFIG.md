@@ -61,13 +61,12 @@ Points notables :
 ### 2.3 Exécution de workflows ✅
 `backend/core/workflows/executor.py` (3 305 lignes, `SimpleWorkflowExecutor`) lit la définition d'un workflow enregistré et construit un graphe LangGraph. Types de nœuds de contrôle constatés : `START_NODE`, `END_NODE`, `CHECKPOINT_NODE`, `OUTPUT_NODE`, `CONDITIONAL_NODE`, `APPROVAL_NODE`, ainsi que des routeurs de boucle.
 
-`backend/core/workflows/graph.py` contient un second graphe, « orchestrateur » (initialiser → exécuter → synthétiser → valider → pause humaine / nouvelle tentative → terminer). ❓ Son usage réel reste à confirmer (T1.3). Dans `core/task_handlers.py`, un gestionnaire de génération de code porte un `TODO` non implémenté.
+`backend/core/workflows/graph.py` contient un second graphe, « orchestrateur » (initialiser → exécuter → synthétiser → valider → pause humaine / nouvelle tentative → terminer). **Constaté en T1.3 : code mort** (aucune fonction de `graph.py` n'est appelée ailleurs). Dans `core/task_handlers.py`, un gestionnaire de génération de code porte un `TODO` non implémenté.
 
-### 2.4 Multi-agents ✅
-- **Superviseur** : `core/workflows/supervisor.py` (décision structurée, assignation à des travailleurs spécialisés).
-- **Essaim** : `core/workflows/swarm.py` (`SwarmCoordinator`, tâches avec dépendances, tri topologique, décomposition d'objectif).
-- **Délégation par capacités** : `core/agents/delegation.py` (registre d'agents, capacités typées orientées développement logiciel).
-- Dépendances `langgraph-supervisor`, `langgraph-swarm`, `langgraph-bigtool` (non figées).
+### 2.4 Multi-agents ⚠️ (corrigé par T1.3)
+- **En service :** les stratégies de workflow `langgraph_supervisor` et `langgraph_swarm`, construites par `core/workflows/official_patterns.py` à partir des bibliothèques `langgraph-supervisor` et `langgraph-swarm` (choix par le champ `strategy_type` du workflow, dans `executor.py`). Et la délégation à des sous-agents par l'outil `task` de Deep Agents.
+- **Code mort :** `core/workflows/supervisor.py` (superviseur maison), `core/workflows/swarm.py` (`SwarmCoordinator`) et `core/agents/delegation.py` (délégation par capacités orientée développement logiciel) **ne sont importés par aucun module de l'application ni par aucun test**.
+- Dépendances `langgraph-supervisor`, `langgraph-swarm`, `langgraph-bigtool` (non figées par l'amont, figées par le verrouillage du fork).
 
 ### 2.5 Middlewares ✅
 Dans `core/middleware/` : horodatage, contexte de projet, validation, journalisation, suivi des coûts, résumé, approbation humaine, relance d'outil, masquage de données personnelles (PII), routage de modèle selon la complexité, cache, limitation de débit, test A/B, métriques, sécurité, outils dynamiques, filtrage d'outils par permission / classification / contexte / liste d'autorisation.
@@ -77,8 +76,10 @@ Dans `core/middleware/` : horodatage, contexte de projet, validation, journalisa
 ### 2.6 Persistance de l'exécution ✅
 `core/workflows/checkpointing/manager.py` : pool de connexions PostgreSQL, `AsyncPostgresSaver` (checkpoints) et `AsyncPostgresStore` (mémoire longue). Le démarrage **ne s'arrête pas** si les checkpoints échouent (il continue sans).
 
-### 2.7 Exécution durable ❓
-Les migrations 023 à 026 ajoutent les champs d'une exécution durable (propriété de tâche, génération, bail, annulation, budgets, tâches enfants). Mais `core/task_queue.py` ne contient pas de logique de bail, et le plan d'intégration amont (`docs/BRANCH_PLAN_2026-09.md`) décrit la branche « durable-workflow-execution » comme planifiée. **À confirmer en T1.3 et T3.4 :** les colonnes existent, la logique de reprise sur panne n'est pas constatée.
+### 2.7 Exécution durable ❌ (constaté en T1.3, détail dans [audit/moteur.md](audit/moteur.md))
+Les migrations 023 à 026 ajoutent des colonnes de bail, de génération, d'annulation et d'historique de tentatives sur la table `tasks`, mais **aucun code de l'application ne les lit ni ne les écrit** (seul le fichier de test des migrations les cite). Conséquences constatées :
+- Un workflow lancé par `POST /api/orchestration/execute` s'exécute par les `BackgroundTasks` de FastAPI **dans le processus de l'API** : si le processus s'arrête, l'exécution disparaît et la ligne `tasks` reste en `queued` ou `running` pour toujours (aucune réconciliation au démarrage).
+- La file PostgreSQL (`background_tasks`, utilisée pour les exécutions planifiées ou déclenchées, l'indexation, les exports) marque une tâche `RUNNING` sans bail ni battement de vie : si le travailleur disparaît, la tâche reste `RUNNING` pour toujours. Les reprises sur erreur remettent la tâche en `PENDING` **immédiatement, sans attente** (`max_retries`).
 
 ---
 
@@ -103,7 +104,7 @@ Les migrations 023 à 026 ajoutent les champs d'une exécution durable (proprié
 
 | Élément | Constat |
 |---|---|
-| File de tâches | ✅ stockée dans PostgreSQL (`FOR UPDATE SKIP LOCKED`), priorités, reprises avec attente croissante. ⚠️ Démarrée **dans le même processus que l'API** (2 travailleurs). |
+| File de tâches | ✅ stockée dans PostgreSQL (`FOR UPDATE SKIP LOCKED`), priorités, reprises immédiates sans attente (constat T1.3). ⚠️ Démarrée **dans le même processus que l'API** (2 travailleurs). |
 | Planificateur | ✅ interroge la base toutes les 30 s, expressions cron, fuseaux horaires, clé d'idempotence, limite de concurrence. ⚠️ Même processus que l'API. |
 | Webhooks entrants | ✅ signature HMAC-SHA256 (`X-Webhook-Signature`), comparaison à temps constant. ❓ Anti-rejeu non constaté. |
 | Surveillance de fichiers | ✅ avec `watchdog` (optionnel) |

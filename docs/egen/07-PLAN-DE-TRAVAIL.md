@@ -281,14 +281,14 @@
 
 ### T3.3 — Sessions d'agents sans état local ; fin du repli silencieux
 - **Dépend de** : T3.1
-- **Objet** : reconstruire l'agent à partir des points de sauvegarde à la demande ; appliquer ADR-017 (échec explicite sans checkpoint).
+- **Objet** : (audit T1.3 : les agents de chat vivent dans le dictionnaire `active_sessions` du processus)  reconstruire l'agent à partir des points de sauvegarde à la demande ; appliquer ADR-017 (échec explicite sans checkpoint).
 - **Livrables** : suppression ou verrouillage du repli vers un agent sans point de sauvegarde ; tests.
 - **Validation** : une conversation continue après redémarrage de `api` et de `worker` ; l'indisponibilité du checkpoint produit une erreur claire et un événement `run.failed`.
 
 ### T3.4 — File de tâches durable
 - **Dépend de** : T1.3, T3.1
 - **Objet** : baux, battements de vie, reprise sur expiration, compteur de génération, lettres mortes, ordre et priorités, limites de tentatives.
-- **Livrables** : implémentation s'appuyant sur le schéma 023 ; documentation du comportement.
+- **Livrables** : migration `egen_` sur `background_tasks` (bail, battement de vie, génération, attente croissante, lettres mortes) ; réconciliation au démarrage des tâches orphelines ; documentation du comportement. Constat T1.3 : les colonnes 023 de `tasks` ne sont pas utilisées par le code ; on ne s'appuie pas dessus (ADR-006, ADR-018).
 - **Validation** : arrêt brutal (`kill -9`) d'un travailleur en cours d'exécution → un autre reprend à l'expiration du bail depuis le dernier point de sauvegarde, sans doublon d'effet (avec outil idempotent) ; une tâche qui échoue N fois va en lettres mortes.
 
 ### T3.5 — Annulation et échéances
@@ -603,7 +603,7 @@
 
 ### T7.6 — Superviseur et essaim durcis
 - **Dépend de** : T3.9
-- **Objet** : profondeur et parallélisme maximum, détection de boucle de délégation, politique d'échec d'un sous-agent.
+- **Objet** : (audit T1.3 : porte sur `official_patterns.py` et l'outil `task`, seuls en service ; `supervisor.py` et `swarm.py` sont du code mort)  profondeur et parallélisme maximum, détection de boucle de délégation, politique d'échec d'un sous-agent.
 - **Livrables** : limites configurables ; tests avec modèles factices.
 - **Validation** : une délégation circulaire est interrompue ; l'échec d'un sous-agent suit la politique choisie.
 

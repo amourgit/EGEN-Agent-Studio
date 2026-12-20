@@ -39,8 +39,8 @@
 
 ## ADR-006 — File de travail
 **Statut :** Acceptée
-**Décision :** Conserver la file PostgreSQL (`SKIP LOCKED`) et la compléter : baux, battements, reprise, génération, lettres mortes (T3.4).
-**Raisons :** Déjà présente et alignée avec le schéma de migration 023 ; évite d'introduire un courtier de messages.
+**Décision :** Conserver la file PostgreSQL `background_tasks` (`SKIP LOCKED`, registre de gestionnaires, travailleurs) et la compléter par une migration `egen_` : bail, battement de vie, génération, reprise sur expiration, attente croissante entre tentatives, lettres mortes (T3.4). Les exécutions `/v1` passent par cette file (gestionnaire `egen_run`).
+**Raisons :** La file existe et fonctionne pour le claim concurrent ; ses défauts (aucune reprise après panne, reprises immédiates) sont constatés en T1.3 et se corrigent sur place ; évite d'introduire un courtier de messages. Le schéma 023 de la table `tasks` n'est pas utilisé par le code et n'est pas pris comme base.
 
 ## ADR-007 — Authentification de l'API
 **Statut :** Acceptée
@@ -101,10 +101,12 @@
 **Décision :** En production, si la sauvegarde d'état (checkpoint) n'est pas disponible, l'exécution **échoue explicitement**. Le repli silencieux vers un agent sans mémoire est supprimé.
 **Raisons :** Un agent qui oublie ou ne peut pas reprendre sans le signaler est un risque de fiabilité.
 
-## ADR-018 — Définition d'« exécution » et rapport avec l'entité « tâche »
-**Statut :** À confirmer (T1.3, T5.2)
-**Recommandation retenue :** Réutiliser l'entité « tâche » existante comme support de l'exécution `/v1`, en y ajoutant les champs manquants (acteur, `scope_ref`, clé d'idempotence, échéance), plutôt que créer une table parallèle.
-**Condition de remise en cause :** si l'audit montre que l'entité est trop couplée aux workflows ou qu'elle ne couvre pas les exécutions de chat, créer `egen_runs` et la relier.
+## ADR-018 — Définition d'« exécution » (run) et rapport avec les entités existantes
+**Statut :** Acceptée (révisée par T1.3 : l'hypothèse initiale « réutiliser `tasks` » est abandonnée)
+**Constat :** il n'existe pas d'entité d'exécution unique. Une exécution est répartie entre `tasks` (workflows lancés à la main, 26 colonnes, sans acteur), `workflow_executions` (historique), les sessions de chat (agents, en mémoire de processus et table `chat_sessions`), `background_tasks` (file générique) et `subagent_jobs`. Les colonnes d'exécution durable de `tasks` (migration 023) ne sont **pas utilisées** par le code.
+**Décision :** créer une entité **`egen_runs`** propre à l'API `/v1` : c'est la source de vérité de l'exécution publique (état, acteur, `scope_ref`, entrée, résultat, budgets, échéance, clé d'idempotence) et elle **référence** l'exécution sous-jacente (`tasks.id` pour un workflow, session et fil pour un agent). Elle n'est pas fusionnée avec `tasks`.
+**Raisons :** `tasks` est couplée aux workflows et n'a ni acteur ni espace de données ; l'étendre mélangerait deux contrats (interne et public) et compliquerait la synchronisation avec l'amont ; une table nouvelle se migre et se teste isolément.
+**Conséquences :** T5.2 crée `egen_runs` et son exécuteur ; le moteur existant n'est pas réécrit, il est appelé par le gestionnaire de tâche `egen_run`. Les colonnes 023 restent inutilisées (échafaudage de l'amont ; elles pourront être adoptées si l'amont les active, voir [synchronisation-amont.md](operations/synchronisation-amont.md)).
 
 ## ADR-019 — Première cible de moteur de métriques et de traces
 **Statut :** À confirmer (T8.2)
