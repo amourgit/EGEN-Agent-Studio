@@ -369,13 +369,13 @@
 
 ### T4.7 — Contrôle de sortie réseau
 - **Dépend de** : T1.5
-- **Objet** : politique de destinations (hôtes, plages, ports), blocage des adresses privées par défaut, liste blanche interne explicite, épinglage DNS, redirections contrôlées ; application à `http_request`, `web_fetch`, client MCP HTTP, webhooks sortants, connecteurs.
+- **Objet** : (audit T1.5 : `public_http` ne protège que `web_fetch` et `http_request` ; les gabarits d'outils, `generate_image`, MCP et les webhooks sortants appellent Internet sans contrôle ; la politique **remplace** `public_http` et couvre tous les appels sortants)  politique de destinations (hôtes, plages, ports), blocage des adresses privées par défaut, liste blanche interne explicite, épinglage DNS, redirections contrôlées ; application à `http_request`, `web_fetch`, client MCP HTTP, webhooks sortants, connecteurs.
 - **Livrables** : `backend/egen/egress/` ; configuration `EGEN_EGRESS_*`.
 - **Validation** : tests SSRF (IP privées, redirection vers interne, rebinding DNS, IPv6, notations d'adresse alternatives) refusés ; destination interne autorisée seulement si listée.
 
 ### T4.8 — Durcissement des outils fichiers et processus
 - **Dépend de** : T1.5, T1.6
-- **Objet** : remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
+- **Objet** : (audit T1.5 : `read_file`, `ls`, `glob`, `grep` ne sont pas confinés ; gabarits SQL vulnérables à l'injection ; `calculator` sans plafond d'exposant ; serveurs MCP lancés par `npx -y` sans version figée) confiner ces outils à l'espace de travail de l'acteur, remplacer la construction SQL par des paramètres liés avec un compte de base en lecture seule, plafonner `calculator` ;  remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
 - **Livrables** : garde-fous ; profils `development` et `production` des outils.
 - **Validation** : tests d'évasion échouent ; en production, activer un outil à risque exige un réglage explicite journalisé.
 
@@ -591,7 +591,7 @@
 
 ### T7.4 — Mémoire et isolation
 - **Dépend de** : T4.5, T1.4
-- **Objet** : espaces par `scope_ref`, politiques de rétention, purge, vérification des magasins de mémoire.
+- **Objet** : (audit T1.4 et T1.5 : quatre mécanismes de mémoire ; `memory_store` ne stocke rien et `memory_recall` n'est pas implémenté, à brancher ou retirer)  espaces par `scope_ref`, politiques de rétention, purge, vérification des magasins de mémoire.
 - **Livrables** : API de purge ; réglages de rétention.
 - **Validation** : tests d'isolation de la mémoire longue ; purge effective et journalisée.
 
