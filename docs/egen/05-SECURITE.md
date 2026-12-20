@@ -44,13 +44,16 @@ LangConfig est conçu pour un usage **local et mono-utilisateur**. Aujourd'hui :
 | M9 | Webhook sortant intercepté ou falsifié | n/a | Signature horodatée, secret par abonnement, TLS exigé | T5.7 |
 | M10 | Exécution emballée (boucle, coût) | Limites partielles | Budgets (jetons, coût, durée, étapes), détection de boucle, interrupteur général | T3.9 |
 | M11 | Action destructrice non validée | 2 outils seulement forcés | Classes de risque, approbation exigée pour `destructive`, politique par outil | T4.6 |
-| M12 | Falsification du journal d'audit | Non traité | Chaînage cryptographique, export externe | T4.10 |
+| M12 | Falsification du journal d'audit | **Le journal n'est jamais écrit** (service d'audit jamais appelé) | Chaînage cryptographique, export externe | T4.10 |
 | M13 | Chaîne d'approvisionnement (dépendances, images) | Audits en CI | Versions figées avec empreintes, scan d'images, SBOM, signature | T0.8, T2.10 |
 | M14 | Déni de service (volume, fichiers volumineux, flux ouverts) | Limitation par IP en mémoire | Limites partagées par jeton, tailles maximales, délais, quotas de concurrence | T3.6, T4.13 |
 | M15 | Fuite de données vers un fournisseur de modèle hébergé | Possible | Mode hors ligne, modèles locaux, masquage des données personnelles configurable, choix de modèle par agent | T2.12, T7.3 |
 | M16 | Cloisonnement insuffisant entre espaces de données (mémoire, fils, fichiers) | Non traité | `scope_ref` obligatoire dans les clés de mémoire, des fils et des fichiers ; tests d'isolation | T4.5, T7.4 |
 | M17 | Rejeu d'une action après reprise (double exécution) | Non traité | Idempotence, clés par tentative logique, outils non idempotents jamais rejoués | T3.4, T6.3 |
-| M18 | Exécution d'expressions via `eval` dans les nœuds conditionnels et de boucle (`executor.py` lignes 2876 et 2960 ; `codegen/langgraph.py` ligne 324), avec des « builtins » vides, protection connue pour être contournable | **Constaté** : les définitions de workflow arrivent par l'API non authentifiée | Évaluateur d'expressions à liste blanche (arbre syntaxique) ; tests d'évasion | T4.8 |
+| M18 | Exécution d'expressions via `eval` dans les nœuds conditionnels et de boucle (`executor.py` lignes 2876 et 2960 ; `codegen/langgraph.py` ligne 324), avec des « builtins » vides : **contournable (démontré)**, donc exécution de code à distance sans authentification | **Constaté, critique** | Évaluateur d'expressions à liste blanche (arbre syntaxique) ; tests d'évasion | T4.8 |
+| M19 | Secrets lisibles par l'API : `webhook_secret` stocké en clair et renvoyé par `/api/triggers` | **Constaté** | Ne jamais renvoyer un secret après sa création ; stockage haché ou chiffré | T4.9, T4.12 |
+| M20 | Limiteur de débit contournable : l'adresse du client vient d'en-têtes fournis par le client (`X-Forwarded-For`) | **Constaté** | Clé = adresse de connexion ou jeton ; proxys de confiance configurables | T3.6 |
+| M21 | Clé de chiffrement par défaut publique quand `ENVIRONMENT` est absent (valeur par défaut `development`), sel fixe, pas de rotation | **Constaté** | Démarrage refusé sans environnement explicite ; sel par installation ; clés versionnées | T4.9, T2.6 |
 
 ---
 

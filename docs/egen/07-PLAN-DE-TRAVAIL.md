@@ -144,7 +144,7 @@
 - **Dépend de** : T1.1
 - **Objet** : authentification absente, CORS, limitation de débit, chiffrement et gestion de `APP_ENCRYPTION_KEY`, service d'audit et sa couverture, confinement de fichiers, sous-processus, journaux (fuite de secrets).
 - **Livrables** : `docs/egen/audit/securite.md` ; mise à jour du modèle de menaces de [05-SECURITE.md](05-SECURITE.md).
-- **Validation** : chaque menace M1 à M18 a un état constaté.
+- **Validation** : chaque menace M1 à M21 a un état constaté.
 
 ### T1.7 — Audit de l'extensibilité et des middlewares
 - **Dépend de** : T1.3
@@ -299,7 +299,7 @@
 
 ### T3.6 — Limitation de débit et quotas partagés
 - **Dépend de** : T3.1
-- **Objet** : remplacer la limitation par IP en mémoire par une limitation **partagée entre répliques**, avec une clé de limitation interchangeable (adresse IP par défaut ; jeton dès que l'identité est disponible, voir T4.3) ; quotas de concurrence par rôle.
+- **Objet** : (audit T1.6 : l'adresse du client est prise dans `X-Forwarded-For`, contrôlable par le client ; mémoire non bornée) liste de proxys de confiance configurable, jamais d'en-tête non fiable ;  remplacer la limitation par IP en mémoire par une limitation **partagée entre répliques**, avec une clé de limitation interchangeable (adresse IP par défaut ; jeton dès que l'identité est disponible, voir T4.3) ; quotas de concurrence par rôle.
 - **Livrables** : implémentation sur PostgreSQL ou Redis ; réglages.
 - **Validation** : la limite tient avec deux répliques `api` ; réponse `429` avec `Retry-After`.
 
@@ -375,19 +375,19 @@
 
 ### T4.8 — Durcissement des outils fichiers et processus
 - **Dépend de** : T1.5, T1.6
-- **Objet** : (audit T1.5 : `read_file`, `ls`, `glob`, `grep` ne sont pas confinés ; gabarits SQL vulnérables à l'injection ; `calculator` sans plafond d'exposant ; serveurs MCP lancés par `npx -y` sans version figée) confiner ces outils à l'espace de travail de l'acteur, remplacer la construction SQL par des paramètres liés avec un compte de base en lecture seule, plafonner `calculator` ;  remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
+- **Objet** : **première tâche à traiter de la phase P4 avec T4.1 à T4.3** (audit T1.6 : M18 permet l'exécution de code à distance sans authentification, démontré sur l'`eval` ; M6 lecture libre du disque) ;  (audit T1.5 : `read_file`, `ls`, `glob`, `grep` ne sont pas confinés ; gabarits SQL vulnérables à l'injection ; `calculator` sans plafond d'exposant ; serveurs MCP lancés par `npx -y` sans version figée) confiner ces outils à l'espace de travail de l'acteur, remplacer la construction SQL par des paramètres liés avec un compte de base en lecture seule, plafonner `calculator` ;  remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
 - **Livrables** : garde-fous ; profils `development` et `production` des outils.
 - **Validation** : tests d'évasion échouent ; en production, activer un outil à risque exige un réglage explicite journalisé.
 
 ### T4.9 — Secrets : rotation et non-fuite
 - **Dépend de** : T2.7
-- **Objet** : clés de chiffrement versionnées (re-chiffrement), filtre de masquage des journaux et événements, interdiction des secrets dans les invites.
+- **Objet** : (audit T1.6 : clé par défaut publique tant que `ENVIRONMENT` est absent, sel fixe, une seule clé) sel par installation, refus de la clé par défaut hors développement explicite,  clés de chiffrement versionnées (re-chiffrement), filtre de masquage des journaux et événements, interdiction des secrets dans les invites.
 - **Livrables** : service de chiffrement versionné ; commande de rotation ; filtre.
 - **Validation** : rotation de clé sans perte de données (test) ; test de fuite : des secrets-témoins injectés n'apparaissent dans aucun journal, événement ni invite.
 
 ### T4.10 — Journal d'audit renforcé
 - **Dépend de** : T4.5
-- **Objet** : couverture complète, chaînage de hachages, commande de vérification, export externe (`AuditSinkPort`).
+- **Objet** : (audit T1.6 : le service d'audit existant n'est jamais appelé, la table reste vide) **appeler** les fonctions existantes aux endroits prévus, puis ajouter :  couverture complète, chaînage de hachages, commande de vérification, export externe (`AuditSinkPort`).
 - **Livrables** : extension du service d'audit ; commande `egen-agent audit verify`.
 - **Validation** : une ligne modifiée ou supprimée en base est détectée par la vérification ; tous les événements listés en §4.7 de [05-SECURITE.md](05-SECURITE.md) sont journalisés.
 
@@ -399,7 +399,7 @@
 
 ### T4.12 — Webhooks entrants durcis
 - **Dépend de** : T4.3
-- **Objet** : secret par déclencheur, horodatage borné, cache anti-rejeu, taille limitée.
+- **Objet** : (audit T1.6 : signature facultative par défaut, secret stocké en clair et renvoyé par l'API) signature **obligatoire** par défaut, secret jamais renvoyé après sa création ou sa régénération, stockage non lisible ;  secret par déclencheur, horodatage borné, cache anti-rejeu, taille limitée.
 - **Livrables** : modifications des routes de webhooks.
 - **Validation** : rejeu refusé ; horodatage ancien refusé ; corps trop gros refusé ; secret d'un autre déclencheur refusé.
 
@@ -413,7 +413,7 @@
 - **Dépend de** : T4.1 à T4.13
 - **Objet** : finaliser [05-SECURITE.md](05-SECURITE.md) ; intégrer SAST et audits de dépendances en CI ; regrouper les tests de sécurité.
 - **Livrables** : suite `tests/security/` ; étape CI ; rapport.
-- **Validation** : M1 à M18 ont chacune un contrôle testé ou une exception documentée et acceptée.
+- **Validation** : M1 à M21 ont chacune un contrôle testé ou une exception documentée et acceptée.
 
 ---
 
@@ -777,7 +777,7 @@
 
 ### T10.5 — Revue de sécurité interne
 - **Dépend de** : T4.14
-- **Objet** : liste de contrôle d'intrusion interne, tentatives manuelles sur les menaces M1 à M18.
+- **Objet** : liste de contrôle d'intrusion interne, tentatives manuelles sur les menaces M1 à M21.
 - **Livrables** : `docs/egen/rapports/revue-securite.md` ; `SECURITY.md`.
 - **Validation** : aucun point critique ou élevé ouvert.
 
