@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T1.4 — Audit du RAG et de la mémoire**
+**T1.5 — Audit des outils et intégrations**
 
 ## Avancement par phase
 
@@ -40,7 +40,7 @@
 - [x] **T1.1** — Cartographie du backend
 - [x] **T1.2** — Cartographie du frontend
 - [x] **T1.3** — Audit du moteur agentique
-- [ ] **T1.4** — Audit du RAG et de la mémoire
+- [x] **T1.4** — Audit du RAG et de la mémoire
 - [ ] **T1.5** — Audit des outils et intégrations
 - [ ] **T1.6** — Audit de sécurité de base
 - [ ] **T1.7** — Audit de l'extensibilité et des middlewares
@@ -131,7 +131,7 @@
 - [ ] **T7.2** — Définitions d'agents et de workflows en code
 - [ ] **T7.3** — Passerelle de modèles
 - [ ] **T7.4** — Mémoire et isolation
-- [ ] **T7.5** — Connaissance (RAG) via port
+- [ ] **T7.5** — Connaissance (RAG) : une chaîne unique derrière un port
 - [ ] **T7.6** — Superviseur et essaim durcis
 - [ ] **T7.7** — Sous-agents dynamiques sûrs
 - [ ] **T7.8** — Approbation humaine robuste
@@ -197,3 +197,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-19 | T1.1 | Cartographie du backend : 295 routes (239 chemins) toutes sans authentification, 36 tables, 26 migrations, 33 services ; couplage circulaire `core` ↔ `services` ; 11 constats de routes (R1 à R11), dont `eval` d'expressions de workflow (menace M18, ajoutée à T4.8). Scripts `inventory_routes.py` et `inventory_backend.py` ; `audit/backend.md`, `routes.csv`, `backend-inventaire.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-19 | T1.2 | Cartographie du frontend : 231 fichiers, 70 558 lignes, 10 vues pilotées par un état (pas de routes d'URL), 124 chemins d'API appelés par un écran sur 238 ; constats F-1 à F-11 dont `EventSource` incompatible avec un en-tête d'authentification (ADR-023), 14 `fetch` contournant le client, adresse d'API fixée à la compilation, `react-query` inutilisé. Script `inventory_frontend.py`, colonne `zones_interface` de `routes.csv`, `audit/frontend.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-19 | T1.3 | Audit du moteur : exécution durable **absente** (colonnes 023 à 026 jamais lues ni écrites ; workflows manuels dans le processus de l'API ; file `background_tasks` sans bail ni reprise, reprises immédiates) ; graphe orchestrateur, `supervisor.py`, `swarm.py`, `delegation.py` = code mort ; cause du 500 de `/api/chat/message` = `invoke` synchrone ; ADR-018 révisée (`egen_runs`), ADR-006 et T3.4 recalés sur `background_tasks`. `audit/moteur.md` ; état des lieux corrigé | branche `egen/p0-cadrage-socle` |
+| 2026-12-20 | T1.4 | Audit du RAG et de la mémoire (essais réels) : deux chaînes d'indexation disjointes ; documents téléversés écrits dans une table commune **jamais relue** ; recherche de l'API inopérante (projet jamais `ready`, session synchrone dans un `async with`) ; embeddings codés en dur et partant vers `api.openai.com` malgré `OPENAI_BASE_URL` ; réglages d'embeddings et de découpage sans effet ; 4 mécanismes de mémoire. T7.5 réécrit. `audit/rag-memoire.md` | branche `egen/p0-cadrage-socle` |

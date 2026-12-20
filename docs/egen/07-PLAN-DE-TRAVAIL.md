@@ -595,11 +595,11 @@
 - **Livrables** : API de purge ; réglages de rétention.
 - **Validation** : tests d'isolation de la mémoire longue ; purge effective et journalisée.
 
-### T7.5 — Connaissance (RAG) via port
+### T7.5 — Connaissance (RAG) : une chaîne unique derrière un port
 - **Dépend de** : T1.4, T4.5
-- **Objet** : `KnowledgeRetrieverPort` ; pgvector par défaut ; adaptateur de registre externe ; suivi de la version du modèle d'embeddings ; outil de ré-indexation.
-- **Livrables** : port, adaptateurs, commande de ré-indexation.
-- **Validation** : changement de modèle d'embeddings détecté et ré-indexation complète réussie ; recherche cohérente avant et après.
+- **Objet** : audit T1.4 : la recherche RAG est inopérante dans la base (statut de projet jamais `ready`, session synchrone utilisée dans un contexte asynchrone, deux chaînes d'indexation disjointes, modèle d'embeddings codé en dur et en ligne si une clé existe). Définir `KnowledgeRetrieverPort` (pgvector par défaut, adaptateur de registre externe) ; **fusionner** les deux chaînes en une seule (documents téléversés et fichiers de l'espace de travail) avec `project_id` et `scope_ref` filtrables ; corriger l'accès asynchrone ; rendre le modèle d'embeddings **configurable** (le réglage `EMBEDDING_MODEL` devient effectif), local par défaut, et enregistrer modèle, version et dimension avec les vecteurs ; détecter une incompatibilité et fournir un outil de ré-indexation ; faire respecter `CHUNK_SIZE` et `CHUNK_OVERLAP`.
+- **Livrables** : port, adaptateurs, migration `egen_`, commande de ré-indexation, jeu de questions de référence (`tests/evals/`).
+- **Validation** : un document téléversé est retrouvé par la recherche et par le chat, **sans aucune simulation de la couche de session dans les tests** ; deux espaces (`scope_ref`) ne se voient pas ; le changement de modèle d'embeddings est détecté puis la ré-indexation complète réussit ; en mode hors ligne aucun appel d'embeddings ne sort ; pertinence mesurée sur le jeu de référence avec le vrai modèle local (valeur initiale consignée).
 
 ### T7.6 — Superviseur et essaim durcis
 - **Dépend de** : T3.9
