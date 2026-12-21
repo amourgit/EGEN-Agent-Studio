@@ -209,7 +209,7 @@
 
 ### T2.6 — Configuration validée
 - **Dépend de** : T1.8
-- **Objet** : configuration centralisée, typée, validée au démarrage, avec échec explicite.
+- **Objet** : (audit T1.8 : `DEBUG` vrai par défaut, `ENVIRONMENT` par défaut `development`, variables inconnues ignorées, démarrage dégradé silencieux) `ENVIRONMENT` obligatoire, `DEBUG` faux hors développement, variables inconnues signalées, refus de démarrer en production si un composant indispensable échoue ;  configuration centralisée, typée, validée au démarrage, avec échec explicite.
 - **Livrables** : module de réglages ; `.env.example` complété ; `docs/egen/operations/variables.md` généré.
 - **Validation** : une valeur invalide ou un réglage obligatoire manquant empêche le démarrage avec un message clair (tests) ; toutes les variables sont documentées (contrôle automatique).
 
@@ -311,7 +311,7 @@
 
 ### T3.8 — Arrêt gracieux
 - **Dépend de** : T3.4
-- **Objet** : à `SIGTERM`, cesser d'accepter, terminer ou rendre les tâches, fermer proprement ; `/readyz` passe à « non prêt ».
+- **Objet** : (audit T1.8 : l'arrêt attend la fin de la plus longue exécution, sans borne ; mesuré 29,1 s) délai de vidange **borné** puis remise en file des exécutions non terminées ;  à `SIGTERM`, cesser d'accepter, terminer ou rendre les tâches, fermer proprement ; `/readyz` passe à « non prêt ».
 - **Livrables** : gestion des signaux par rôle.
 - **Validation** : redémarrage progressif de la plateforme sans perte ni doublon d'exécution (test).
 
@@ -655,7 +655,7 @@
 
 ### T8.4 — Sondes de santé
 - **Dépend de** : T2.8
-- **Objet** : `/healthz`, `/readyz` (base, schéma à jour, checkpoints, file, bus).
+- **Objet** : (audit T1.8 : l'amont répond 200 même base arrêtée, le contrôle des travailleurs plante, le contrôle des points de sauvegarde ment) codes HTTP significatifs (503 si non prêt), composants réparés ;  `/healthz`, `/readyz` (base, schéma à jour, checkpoints, file, bus).
 - **Livrables** : routes publiques.
 - **Validation** : chaque dépendance coupée fait passer `/readyz` à « non prêt » avec la cause.
 

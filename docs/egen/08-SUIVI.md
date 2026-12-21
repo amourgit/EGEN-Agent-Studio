@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T1.8 — Audit de l'exploitabilité**
+**T1.9 — Audit du code expérimental et du code mort**
 
 ## Avancement par phase
 
@@ -44,7 +44,7 @@
 - [x] **T1.5** — Audit des outils et intégrations
 - [x] **T1.6** — Audit de sécurité de base
 - [x] **T1.7** — Audit de l'extensibilité et des middlewares
-- [ ] **T1.8** — Audit de l'exploitabilité
+- [x] **T1.8** — Audit de l'exploitabilité
 - [ ] **T1.9** — Audit du code expérimental et du code mort
 - [ ] **T1.10** — Plan de transformation et clôture des décisions
 
@@ -201,3 +201,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-20 | T1.5 | Audit des outils et intégrations : classes de risque proposées pour les 21 outils natifs, les gabarits et les serveurs MCP ; `read_file`/`ls`/`glob`/`grep` **non confinés** ; gabarits SQL vulnérables à l'injection ; `memory_store` factice ; `public_http` conservé pour `web_fetch`/`http_request` puis remplacé par T4.7 ; MCP en `npx -y` sans version, 3 paquets sur 4 inexistants ; `fastapi-mcp` inutilisé. `audit/outils.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-20 | T1.6 | Audit de sécurité : 21 menaces avec état constaté (M19 à M21 ajoutées) ; **M18 critique** : l'`eval` d'expressions de workflow est contournable (accès à `subprocess.Popen` démontré avec des « builtins » vides), soit exécution de code à distance sans authentification ; journal d'audit **jamais écrit** ; secret de webhook en clair et renvoyé par l'API, signature facultative ; limiteur de débit contournable par `X-Forwarded-For` ; clé de chiffrement publique par défaut tant que `ENVIRONMENT` est absent ; routes Codex/Hermes fermées par défaut (correction de R4). `audit/securite.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-20 | T1.7 | Audit de l'extensibilité : deux chemins d'agents, deux régimes de middleware ; 6 middlewares maison actifs par défaut, 10 par configuration, environ 1 600 lignes jamais câblées ; **le filtre d'outils par rôle est décoratif** (aucun contexte d'identité fourni, noms d'outils inexistants) ; `LoggingMiddleware` journalise des extraits de conversations ; les agents profonds ne passent par aucun middleware maison (contrôles à poser au niveau de l'exécution d'outil) ; tableau de 14 points d'extension avec risque de conflit. `audit/extensibilite.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-21 | T1.8 | Audit de l'exploitabilité, 4 expériences de panne : arrêt brutal = tâche `in_progress` éternelle ; arrêt propre = attend la fin de l'exécution (29,1 s, sans borne) ; base arrêtée = routes 500 (hôte et port divulgués) mais santé 200, reprise automatique en 6 s ; démarrage sans base = API prête en 34,7 s, sans points de sauvegarde, santé « healthy » trompeuse. 12 constats X-1 à X-12 ; `DEBUG` vrai par défaut. `audit/exploitation.md` ; `FAKE_DELAY` ajouté au faux fournisseur | branche `egen/p0-cadrage-socle` |

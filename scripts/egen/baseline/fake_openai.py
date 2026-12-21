@@ -5,10 +5,13 @@
 """Faux fournisseur de modèle compatible OpenAI, pour les tests de fumée hors réseau.
 
 Répond toujours la même phrase, en flux ou non, et fournit des embeddings factices de dimension 1024.
+La variable FAKE_DELAY (secondes) ralentit chaque réponse pour simuler un modèle lent.
 Lancement : uvicorn --app-dir scripts/egen/baseline fake_openai:app --port 8766
 """
 
+import asyncio
 import json
+import os
 import time
 
 from fastapi import FastAPI, Request
@@ -16,6 +19,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 app = FastAPI()
 TEXT = "Bonjour depuis le faux fournisseur."
+DELAY = float(os.getenv("FAKE_DELAY", "0"))  # secondes d'attente avant chaque réponse (simule un modèle lent)
 
 
 @app.get("/v1/models")
@@ -39,6 +43,8 @@ async def embeddings(req: Request):
 @app.post("/v1/chat/completions")
 async def chat(req: Request):
     body = await req.json()
+    if DELAY:
+        await asyncio.sleep(DELAY)
     base = {
         "id": "chatcmpl-fake",
         "object": "chat.completion",
