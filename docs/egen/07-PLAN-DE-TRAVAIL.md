@@ -363,7 +363,7 @@
 
 ### T4.6 — Classes de risque et approbations configurables
 - **Dépend de** : T1.5, T4.4
-- **Objet** : attribut de risque sur chaque outil ; politique par défaut : `destructive` exige l'approbation ; règle pour `write` ; généralisation de `MANDATORY_APPROVAL_TOOLS`.
+- **Objet** : (audit T1.7 : les middlewares maison ne couvrent pas le chemin des agents profonds et celui de permissions par rôle est décoratif ; la décision et l'approbation s'appliquent **à l'exécution de l'outil**, commune aux deux chemins)  attribut de risque sur chaque outil ; politique par défaut : `destructive` exige l'approbation ; règle pour `write` ; généralisation de `MANDATORY_APPROVAL_TOOLS`.
 - **Livrables** : registre de risques des outils natifs ; configuration ; branchement sur `interrupt_on`.
 - **Validation** : un outil `destructive` ne s'exécute jamais sans approbation (test, y compris après reprise) ; changement de politique par configuration seulement.
 
@@ -637,7 +637,7 @@
 
 ### T8.1 — Journaux structurés
 - **Dépend de** : T2.6
-- **Objet** : JSON, corrélation (`request_id`, `run_id`, `trace_id`, `actor_id`), masquage.
+- **Objet** : (audit T1.7 : `LoggingMiddleware` écrit par défaut des extraits de conversations)  JSON, corrélation (`request_id`, `run_id`, `trace_id`, `actor_id`), masquage.
 - **Livrables** : configuration de journalisation ; documentation des champs.
 - **Validation** : tout événement d'une exécution se retrouve par `run_id` ; test de non-fuite de secrets (T4.9).
 
