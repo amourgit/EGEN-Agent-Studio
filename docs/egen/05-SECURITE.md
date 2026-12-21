@@ -10,7 +10,7 @@
 
 ## 1. Point de départ constaté
 
-LangConfig est conçu pour un usage **local et mono-utilisateur**. Aujourd'hui : aucune authentification de l'API, réglages en ligne unique, limitation de débit par IP en mémoire, CORS limité à `localhost`, sous-processus MCP et CLI sans bac à sable, aucune classe de risque d'outil. Exposer la plateforme sur un réseau **sans** la phase P4 serait dangereux. **Règle ferme : aucun déploiement accessible par le réseau avant la fin de T4.1 à T4.3.**
+LangConfig est conçu pour un usage **local et mono-utilisateur**. Aujourd'hui : aucune authentification de l'API, réglages en ligne unique, limitation de débit par IP en mémoire, CORS limité à `localhost`, sous-processus MCP et CLI sans bac à sable, aucune classe de risque d'outil. Exposer la plateforme sur un réseau **sans** la phase P4 serait dangereux. **Règle ferme : aucune instance accessible par un réseau (même interne) avant la fin de T4.1 à T4.3 ET du remplacement des `eval` d'expressions de workflow (T4.8, menace M18, exécution de code à distance sans authentification).** Jusqu'à là, l'application ne tourne que sur `localhost`.
 
 Éléments déjà favorables : confinement des écritures de fichiers, clés de fournisseurs chiffrées en base, signature des webhooks entrants, transport HTTP public avec protection SSRF, masquage des données personnelles, approbation humaine, service d'audit.
 

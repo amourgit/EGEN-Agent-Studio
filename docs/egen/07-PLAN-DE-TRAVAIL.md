@@ -227,7 +227,7 @@
 
 ### T2.8 — Migrations en production
 - **Dépend de** : T2.5
-- **Objet** : service ponctuel `migrate` ; contrôle de version de schéma au démarrage ; procédures neuf / mise à jour.
+- **Objet** : (ADR-024 : deux chaînes indépendantes, l'amont puis l'environnement `egen` avec sa table `alembic_version_egen` ; le contrôle de démarrage vérifie les deux versions)  service ponctuel `migrate` ; contrôle de version de schéma au démarrage ; procédures neuf / mise à jour.
 - **Constat de T0.5** : `alembic upgrade head` échoue sur une base vide (F2) ; l'installation neuve crée le schéma depuis les modèles puis marque la révision courante, la mise à jour utilise `upgrade head`. Le service `migrate` doit gérer ces deux cas.
 - **Livrables** : commande et service ; garde de démarrage ; `docs/egen/operations/migrations.md`.
 - **Validation** : une base à l'ancien schéma fait refuser le démarrage ; après `migrate`, tout démarre ; la montée depuis la révision de base amont fonctionne (test).

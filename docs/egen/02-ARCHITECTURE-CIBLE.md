@@ -129,24 +129,26 @@ Si le travailleur s'arrête brusquement à l'étape 8 ou 13, un autre travailleu
 
 ---
 
-## 5. Modèle de données (cible)
+## 5. Modèle de données (définitif, fixé par T1.10)
 
-Les tables existantes de LangConfig sont conservées. Les ajouts prévus (noms provisoires, à fixer en T1.10) :
+Les tables de LangConfig sont conservées. Les ajouts sont gérés par l'environnement de migrations séparé de l'ADR-024 ; **aucune clé étrangère** vers les tables de l'amont (références logiques). Tous les identifiants publics sont des chaînes préfixées et triables (`run_…`, `evt_…`, `apr_…`).
 
-| Table | Rôle | Tâche |
-|---|---|---|
-| `egen_api_tokens` | Jetons de service : empreinte, portées, expiration, dernière utilisation, révocation | T4.1 |
-| `egen_runs` (ADR-018, référence `tasks` ou la session de chat) | Exécution : état, acteur, `scope_ref`, entrée, résultat, budgets, échéance, clé d'idempotence | T5.2 |
-| `egen_idempotency_keys` | Réponses mémorisées par clé | T5.3 |
-| `egen_approvals` | Demandes d'approbation : outil, arguments, état, décideur, expiration | T5.5 |
-| `egen_outbox` | Événements à livrer (écrits dans la même transaction que le changement) | T5.7 |
-| `egen_webhook_subscriptions`, `egen_webhook_deliveries` | Abonnements, tentatives, échecs | T5.7 |
-| `egen_connectors` | Registre de connecteurs : manifeste, version, état de santé, références de secrets | T6.2 |
-| `egen_audit_chain` ou colonnes de chaînage sur l'audit existant | Journal d'audit infalsifiable | T4.10 |
+| Table | Colonnes principales | Rôle | Tâche |
+|---|---|---|---|
+| `egen_api_tokens` | `id`, `name`, `token_prefix`, `token_hash`, `scopes` (liste), `actor_id`, `scope_ref`, `created_by`, `created_at`, `expires_at`, `last_used_at`, `revoked_at` | Jetons de service ; la valeur n'est jamais stockée | T4.1 |
+| `egen_runs` | `id`, `target_type` (`agent`/`workflow`), `target_ref`, `status`, `actor_id`, `scope_ref`, `input`, `result`, `error`, `usage`, `budgets`, `deadline_at`, `idempotency_key`, `task_id` (référence logique vers `tasks`), `session_id`, `thread_id`, `job_id` (référence logique vers `background_tasks`), `cancel_requested_at`, `created_at`, `started_at`, `finished_at` | Source de vérité de l'exécution publique (ADR-018) | T5.2 |
+| `egen_run_events` | `run_id`, `seq` (croissant par exécution), `type`, `data`, `created_at` | Événements d'une exécution, base du flux reprenable (`Last-Event-ID`) pour les agents **et** les workflows | T5.4 |
+| `egen_idempotency_keys` | `actor_id`, `key`, `request_hash`, `status_code`, `response`, `created_at`, `expires_at` | Rejeu des réponses | T5.3 |
+| `egen_approvals` | `id`, `run_id`, `tool_name`, `arguments`, `risk_class`, `status`, `requested_at`, `expires_at`, `decided_by`, `decided_at`, `decision`, `edited_arguments` | Demandes d'approbation | T5.5 |
+| `egen_outbox` | `id`, `event_id`, `type`, `subject`, `data`, `created_at`, `available_at`, `delivered_at`, `attempts`, `last_error` | Événements à livrer, écrits dans la transaction du changement | T5.7 |
+| `egen_webhook_subscriptions` | `id`, `url`, `secret_ref`, `event_types`, `active`, `actor_id`, `scope_ref`, `created_at` | Abonnements sortants | T5.7 |
+| `egen_webhook_deliveries` | `id`, `subscription_id`, `event_id`, `attempt`, `status_code`, `error`, `next_attempt_at`, `delivered_at` | Tentatives de livraison, lettres mortes | T5.7 |
+| `egen_connectors` | `id`, `connector_id`, `version`, `manifest`, `endpoint`, `auth_ref`, `enabled`, `health`, `health_checked_at`, `created_at` | Registre de connecteurs | T6.2 |
+| `background_tasks` (table amont, **colonnes ajoutées**) | `lease_owner`, `lease_expires_at`, `heartbeat_at`, `generation`, `next_attempt_at` ; état `dead` pour les lettres mortes | Bail et reprise de la file | T3.4 |
+| `audit_logs` (table amont, **colonnes ajoutées**) | `seq`, `prev_hash`, `row_hash` | Chaînage du journal d'audit existant, au lieu d'une table nouvelle | T4.10 |
+| tables vectorielles (T7.5) | `scope_ref`, `project_id`, `embedding_model`, `embedding_dim` en métadonnées | Chaîne de connaissance unique | T7.5 |
 
 Règle : toute table qui contient des données d'exécution porte `actor_id` et `scope_ref`.
-
----
 
 ## 6. Compatibilité avec l'amont : où va le code
 

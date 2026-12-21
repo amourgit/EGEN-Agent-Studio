@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T1.10 — Plan de transformation et clôture des décisions**
+**T1.11 — Retirer le code mort**
 
 ## Avancement par phase
 
@@ -46,7 +46,7 @@
 - [x] **T1.7** — Audit de l'extensibilité et des middlewares
 - [x] **T1.8** — Audit de l'exploitabilité
 - [x] **T1.9** — Audit du code expérimental et du code mort
-- [ ] **T1.10** — Plan de transformation et clôture des décisions
+- [x] **T1.10** — Plan de transformation et clôture des décisions
 - [ ] **T1.11** — Retirer le code mort
 
 ### PHASE P2 — Construction, paquetage et déploiement autonome
@@ -204,3 +204,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-20 | T1.7 | Audit de l'extensibilité : deux chemins d'agents, deux régimes de middleware ; 6 middlewares maison actifs par défaut, 10 par configuration, environ 1 600 lignes jamais câblées ; **le filtre d'outils par rôle est décoratif** (aucun contexte d'identité fourni, noms d'outils inexistants) ; `LoggingMiddleware` journalise des extraits de conversations ; les agents profonds ne passent par aucun middleware maison (contrôles à poser au niveau de l'exécution d'outil) ; tableau de 14 points d'extension avec risque de conflit. `audit/extensibilite.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-21 | T1.8 | Audit de l'exploitabilité, 4 expériences de panne : arrêt brutal = tâche `in_progress` éternelle ; arrêt propre = attend la fin de l'exécution (29,1 s, sans borne) ; base arrêtée = routes 500 (hôte et port divulgués) mais santé 200, reprise automatique en 6 s ; démarrage sans base = API prête en 34,7 s, sans points de sauvegarde, santé « healthy » trompeuse. 12 constats X-1 à X-12 ; `DEBUG` vrai par défaut. `audit/exploitation.md` ; `FAKE_DELAY` ajouté au faux fournisseur | branche `egen/p0-cadrage-socle` |
 | 2026-12-21 | T1.9 | Audit du code expérimental et du code mort, outil `find_dead_code.py` : **36 modules backend (11 739 lignes sans test) et 32 fichiers frontend (8 011 lignes) inatteignables**, soit environ 13 % du code ; décisions par élément (supprimer / fermer par défaut / conserver) ; Hermes n'accepte que la boucle locale ; ADR-011 précisée ; **tâche T1.11 ajoutée** (retrait du code mort) ; T9.8 réduit. `audit/experimental.md`, `audit/code-mort.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-21 | T1.10 | Synthèse des huit audits (`audit/synthese.md`) ; tableau conserver/adapter/développer/remplacer révisé ; **noms définitifs des tables** (`egen_*`, aucune clé étrangère vers l'amont, colonnes ajoutées à `background_tasks` et `audit_logs`) ; **ADR-024** (environnement Alembic séparé pour éviter une deuxième tête de migrations) ; ADR-019 et ADR-020 closes avec dates de révision ; règle d'exposition renforcée (authentification **et** remplacement des `eval`) | branche `egen/p0-cadrage-socle` |

@@ -161,34 +161,47 @@ Limites : le Python n'est pas encore contrôlé par un vérificateur de types ni
 
 ---
 
-## 9. Synthèse : conserver, adapter, développer, remplacer
+## 9. Synthèse : conserver, adapter, développer, remplacer (révisée par la phase P1)
 
-| Élément | Décision initiale | Tâches |
+| Élément | Décision | Tâches |
 |---|---|---|
 | Abstraction `AgentRuntime`, événements normalisés | **Conserver** | T7.1 |
-| LangGraph, checkpoints PostgreSQL, Deep Agents | **Conserver** | T7.1 |
-| Éditeur de workflows et constructeur d'agents | **Conserver, adapter** (client API, identité) | P9 |
-| Middlewares | **Conserver, auditer**, câbler selon les besoins | T1.7 |
-| File de tâches PostgreSQL, planificateur | **Conserver, adapter** (rôles, baux, verrous) | T3.1, T3.4, T3.7 |
-| Bus d'événements | **Remplacer** par un bus interchangeable | T3.2 |
-| Limitation de débit | **Remplacer** par une version partagée | T3.6 |
+| LangGraph, points de sauvegarde PostgreSQL, Deep Agents | **Conserver** ; point de sauvegarde **obligatoire** en production (plus de repli silencieux) | T3.3, ADR-017 |
+| Éditeur de workflows, constructeur d'agents (`features/workflows`, 51 % du frontend) | **Conserver sans modifier en profondeur** ; les écrans du fork s'ajoutent à côté | P9 |
+| Middlewares maison actifs (6) | **Conserver** ; contrôles de gouvernance posés **à l'exécution des outils**, commun aux deux chemins d'agents | T4.6 |
+| Middlewares jamais câblés (environ 1 600 lignes) | **Supprimer** | T1.11 |
+| File `background_tasks` | **Conserver et compléter** : bail, battement de vie, reprise, attente croissante, lettres mortes | T3.4 |
+| Exécution manuelle de workflows par `BackgroundTasks` | **Remplacer** pour `/v1` par la file ; route historique conservée avec réconciliation des orphelines | T3.4, T5.2 |
+| Entité d'exécution | **Développer** `egen_runs` (ADR-018) | T5.2 |
+| Bus d'événements en mémoire | **Remplacer** | T3.2 |
+| Limitation de débit par IP spoofable | **Remplacer** | T3.6 |
 | Authentification, identité, autorisation | **Développer** (ports + adaptateurs) | T4.1 à T4.4 |
-| Contrôle de sortie réseau, confinement des processus | **Développer** | T4.7, T4.8 |
-| MCP | **Adapter** (ajouter HTTP, serveur MCP) | T5.10, T5.11 |
-| API publique stable | **Développer** | T5.1 à T5.6 |
-| Webhooks sortants, événements, bus externes | **Développer** | T5.7 à T5.9 |
-| Conteneurs, Compose, Kubernetes | **Développer** | P2 |
-| Observabilité | **Développer** | P8 |
-| Harnais Codex, Tauri, présentations Google, constructeur 3D, cerveau de plateforme | **Désactiver par défaut**, trancher ensuite | ADR-011, T9.8 |
-| Anciens exporteurs, code mort | **Supprimer** après audit | T1.9 |
+| `eval` d'expressions, outils fichiers non confinés, gabarits SQL | **Remplacer / confiner** : **priorité absolue de la phase P4** | T4.8 |
+| Contrôle de sortie réseau | **Développer** ; remplace `public_http` et couvre tous les appels sortants | T4.7 |
+| Journal d'audit | **Brancher l'existant** (jamais appelé) et le chaîner | T4.10 |
+| Secrets (chiffrement, webhooks) | **Corriger** : sel propre, clé par défaut refusée, secrets jamais renvoyés | T4.9, T4.12 |
+| RAG | **Refondre** en une chaîne unique derrière un port (la recherche est inopérante) | T7.5 |
+| Mémoire (4 mécanismes) | **Unifier** derrière un port ; retirer `memory_store` factice | T7.4 |
+| MCP | **Adapter** : ajouter HTTP et serveur MCP ; retirer les définitions intégrées inexistantes | T5.10, T5.11, T1.11 |
+| API publique `/v1`, webhooks sortants, bus externes, CLI, SDK | **Développer** | T5.x |
+| Conteneurs, Compose, Kubernetes, installation hors ligne | **Développer** (embarquer le modèle d'embeddings, décider de Node.js) | P2 |
+| Observabilité et santé | **Développer** (santé à codes significatifs, journaux JSON, métriques) | P8 |
+| Code mort backend et frontend (environ 19 750 lignes), coque Tauri, page Community | **Supprimer** | T1.11 |
+| Harnais Codex, Hermes, cerveau de plateforme | **Fermés par défaut** ; Hermes à rouvrir derrière l'authentification | P7 |
+| Présentations, OAuth Google, vue 3D | **Fermer par défaut**, puis supprimer sauf besoin exprimé (3D : conservée masquée) | T9.8 |
 
 ---
 
-## 10. Points à vérifier en priorité (début de P1)
+## 10. Points ❓ levés par la phase P1
 
-1. Exécution réelle de l'installation et de toute la suite de tests (T0.5).
-2. Statut réel de l'exécution durable : baux, génération, reprise (T1.3).
-3. Usage de `public_http` par `http_request`, du routeur MCP mort, de `fastapi-mcp` (T1.5).
-4. Câblage effectif des middlewares dans les agents (T1.7).
-5. Compatibilité de l'import Langfuse avec la version installée (T8.5).
-6. Correspondance entre l'entité existante « tâche » et le concept d'exécution (« run ») de l'API `/v1` (T5.2).
+| Point | Réponse | Où |
+|---|---|---|
+| Exécution durable réelle ? | **Non** : colonnes jamais utilisées ; exécutions orphelines éternelles après un arrêt brutal (mesuré) | [audit/moteur.md](audit/moteur.md), [audit/exploitation.md](audit/exploitation.md) |
+| `public_http` utilisé par `http_request` ? | **Oui**, ainsi que par `web_fetch` ; rien d'autre n'est protégé | [audit/outils.md](audit/outils.md) |
+| Routeur MCP mort, `fastapi-mcp` ? | Routeur **mort** confirmé (7 routes non montées) ; `fastapi-mcp` **jamais importé** | [audit/backend.md](audit/backend.md), [audit/outils.md](audit/outils.md) |
+| Câblage des middlewares ? | 6 actifs par défaut, 10 par configuration, environ 1 600 lignes jamais câblées | [audit/extensibilite.md](audit/extensibilite.md) |
+| Chemin d'import Langfuse ? | Non examiné en P1 (reste à vérifier en T8.5) | T8.5 |
+| « Tâche » et « exécution » ? | Pas d'entité unique ; décision `egen_runs` | ADR-018 |
+| Mesures de la base de référence | 731 tests, build, audits, test de fumée de bout en bout | [rapports/baseline.md](rapports/baseline.md) |
+
+Synthèse des huit audits : [audit/synthese.md](audit/synthese.md).

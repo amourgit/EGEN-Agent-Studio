@@ -112,13 +112,15 @@
 **Raisons :** `tasks` est couplée aux workflows et n'a ni acteur ni espace de données ; l'étendre mélangerait deux contrats (interne et public) et compliquerait la synchronisation avec l'amont ; une table nouvelle se migre et se teste isolément.
 **Conséquences :** T5.2 crée `egen_runs` et son exécuteur ; le moteur existant n'est pas réécrit, il est appelé par le gestionnaire de tâche `egen_run`. Les colonnes 023 restent inutilisées (échafaudage de l'amont ; elles pourront être adoptées si l'amont les active, voir [synchronisation-amont.md](operations/synchronisation-amont.md)).
 
-## ADR-019 — Première cible de moteur de métriques et de traces
-**Statut :** À confirmer (T8.2)
-**Recommandation retenue :** OpenTelemetry pour les traces, Prometheus pour les métriques, Langfuse en option pour l'analyse des appels de modèles.
+## ADR-019 — Traces, métriques et suivi des appels de modèles
+**Statut :** Acceptée (clôturée par T1.10)
+**Décision :** OpenTelemetry pour les traces, format Prometheus pour les métriques, Langfuse **optionnel** pour l'analyse des appels de modèles (son chemin d'import actuel est à vérifier en T8.5).
+**Condition de révision :** à réexaminer au démarrage de T8.2 et au plus tard le **31 mars 2027** si le SDK OpenTelemetry s'avère incompatible avec les versions de LangChain ou de FastAPI verrouillées.
 
 ## ADR-020 — Stockage des artefacts
-**Statut :** À confirmer (T5.x, T7.x)
-**Recommandation retenue :** Système de fichiers par défaut (volume), port `ArtifactStorePort` pour un stockage objet compatible S3 en option.
+**Statut :** Acceptée (clôturée par T1.10)
+**Décision :** Système de fichiers (volume) par défaut ; `ArtifactStorePort` pour un stockage objet compatible S3 en option.
+**Condition de révision :** à réexaminer au démarrage de T7.x et au plus tard le **30 juin 2027**, ou dès qu'un déploiement à plusieurs serveurs exige un stockage partagé.
 
 ## ADR-021 — Licence des développements ajoutés au fork
 **Statut :** Acceptée (choix de prudence, réversible)
@@ -140,6 +142,12 @@
 **Décision :** L'interface et les SDK lisent les flux d'événements (SSE) avec `fetch` et un lecteur de flux, en envoyant l'en-tête `Authorization`. L'API n'accepte **pas** de jeton dans l'adresse (paramètre d'URL) et n'utilise pas de cookie pour authentifier les flux. Les deux usages d'`EventSource` de l'interface amont (`useWorkflowStream`, `HermesWorkspace`) sont migrés.
 **Raisons :** `EventSource` ne permet pas d'ajouter d'en-tête. Un jeton dans l'URL est enregistré dans les journaux des proxys et l'historique du navigateur. Le chat de l'amont utilise déjà un flux lu avec `fetch`.
 **Conséquences :** Le flux `/v1/runs/{id}/events` reste reprenable (`Last-Event-ID` envoyé comme en-tête par le client). T9.1 inclut la migration.
+
+## ADR-024 — Migrations propres au fork : environnement Alembic séparé
+**Statut :** Acceptée
+**Décision :** Les tables et colonnes ajoutées par le fork sont gérées par un **environnement Alembic distinct** (`backend/egen/migrations/`, table de version `alembic_version_egen`), appliqué **après** les migrations de l'amont par la commande `egen-agent migrate`. Aucune migration du fork n'est placée dans `backend/alembic/versions/`. Les tables du fork sont préfixées `egen_` ; elles **ne déclarent aucune clé étrangère** vers les tables de l'amont (références logiques par identifiant). Les seules modifications de tables amont sont des **ajouts de colonnes facultatives** à `background_tasks` (bail, battement de vie, génération, prochaine tentative), listées dans `rapports/modifications-amont.md`.
+**Raisons :** une migration du fork placée dans la chaîne amont créerait une **deuxième tête** dès que l'amont ajoute la sienne (027, 028…) et bloquerait `upgrade head` ; deux chaînes indépendantes se synchronisent sans conflit. L'absence de clés étrangères évite qu'un changement de l'amont casse nos tables.
+**Conséquences :** T2.8 implémente les deux étapes (schéma amont puis schéma `egen`) pour l'installation neuve (création depuis les modèles amont, marquage, puis chaîne `egen`) et pour la mise à jour ; le contrôle de version de démarrage (T2.8) vérifie **les deux** versions.
 
 ---
 
