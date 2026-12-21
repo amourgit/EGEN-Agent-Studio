@@ -70,9 +70,13 @@
 **Raisons :** Reproductibilité du déploiement, revue de code, retour arrière.
 
 ## ADR-011 — Fonctions expérimentales de l'amont
-**Statut :** Acceptée
-**Décision :** Désactivées par défaut par option de configuration, sans suppression immédiate : harnais Codex local, coque Tauri, présentations Google Slides, constructeur 3D, « cerveau de plateforme », moteurs ADK et Anthropic Managed. Suppression ou conservation tranchées en T9.8 après audit (T1.9).
-**Raisons :** Réduit la surface d'attaque sans compliquer la synchronisation avec l'amont.
+**Statut :** Acceptée (précisée par T1.9)
+**Décision :** Trois traitements, selon l'audit (`docs/egen/audit/experimental.md`) :
+- **Supprimer** (tâche T1.11) : tout le code **inatteignable** et non testé (environ 19 750 lignes), la coque Tauri, la page « Community », les écrans de mémoire inatteignables, les dépendances inutilisées, les définitions de serveurs MCP intégrés qui pointent vers des paquets inexistants. Exceptions conservées : le service d'audit (base de T4.10) et trois composants d'interface à réemployer.
+- **Fermer par défaut** (option de configuration, code conservé) : harnais Codex, présentations, OAuth Google, vue 3D. Les présentations et OAuth Google sont ensuite supprimés sauf besoin exprimé (T9.8).
+- **Conserver, fermé par défaut** : Hermes et le cerveau de plateforme (le patron « brouillon puis approbation » est utile), à rouvrir derrière l'authentification en phase P7. Aujourd'hui ils n'acceptent que la boucle locale, donc ne fonctionnent pas derrière un proxy.
+**Raisons :** réduire la surface d'attaque et le coût de lecture sans désorganiser les synchronisations avec l'amont : on supprime ce qui n'est référencé nulle part (pas de conflit possible avec une évolution amont qui l'utiliserait), on ferme le reste.
+**Conséquences :** une vérification outillée (`scripts/egen/find_dead_code.py`) peut être relancée à chaque synchronisation avec l'amont.
 
 ## ADR-012 — Identité du produit et nommage
 **Statut :** Acceptée

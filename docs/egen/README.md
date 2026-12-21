@@ -26,7 +26,7 @@ EGEN Agent Studio est la **couche agent** de l'écosystème CIVITAS/EGEN, constr
 4. Elle publie un **contrat de connecteur** que la couche B respectera.
 5. Point de départ : LangConfig, outil local mono-utilisateur sans authentification ni conteneurs.
 6. Il faut donc construire : déploiement, exécution distribuée, sécurité, interfaces, observabilité.
-7. 11 phases (P0 à P10), 121 tâches, chacune avec dépendances et critères de validation.
+7. 11 phases (P0 à P10), 122 tâches, chacune avec dépendances et critères de validation.
 8. Aucun accès réseau avant la fin de l'authentification de toutes les routes (T4.1 à T4.3).
 9. Tout le nouveau code est isolé dans `backend/egen/`, `src/egen/`, `deploy/` pour rester compatible avec l'amont.
 10. Version 1.0 : critères listés au §12 du document 00.

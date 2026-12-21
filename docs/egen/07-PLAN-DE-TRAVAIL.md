@@ -170,6 +170,12 @@
 - **Livrables** : mise à jour de 01, 02, 06 et 07 ; `docs/egen/audit/synthese.md`.
 - **Validation** : plus aucune décision « à confirmer » sans condition de révision datée.
 
+### T1.11 — Retirer le code mort
+- **Dépend de** : T1.9, T1.10
+- **Objet** : supprimer ce que l'audit T1.9 a désigné **à supprimer** : 32 modules backend sans test (11 739 lignes, liste dans `audit/experimental.md` §2.1), le fichier masqué `api/schemas.py`, les fichiers frontend inatteignables (8 011 lignes) **sauf** `HITLApproval.tsx`, `ExecutionEventLog.tsx`, `WorkflowRunHistory.tsx` (à réemployer en T9.3), la coque Tauri (`src-tauri/`, `lib/tauri-backend.ts`, paquets `@tauri-apps/*` et script `tauri`), la page « Community », les trois définitions de serveurs MCP intégrés inexistantes, les dépendances `@tanstack/react-query` et `fastapi-mcp`. **Conserver** `services/audit_service.py` (base de T4.10). Faire en commits séparés par zone.
+- **Livrables** : suppressions, verrouillages régénérés (`scripts/egen/lock_python.sh`, `npm install`), `rapports/modifications-amont.md` mis à jour, rapport `docs/egen/rapports/code-mort-retire.md` (lignes retirées avant/après).
+- **Validation** : toute la suite de contrôles passe (731 tests backend ou leur nouveau nombre justifié, build, lint, types, tests Hermes, audits) ; `find_dead_code.py` ne liste plus que les éléments conservés volontairement ; le test de fumée de la base de référence réussit toujours.
+
 ---
 
 # PHASE P2 — Construction, paquetage et déploiement autonome
@@ -736,8 +742,8 @@
 - **Validation** : aucun texte en dur dans les écrans ajoutés ; bascule de langue testée.
 
 ### T9.8 — Traitement des modules expérimentaux
-- **Dépend de** : T1.9
-- **Objet** : retirer la dépendance inutilisée `@tanstack/react-query` (audit T1.2) ; appliquer les décisions de l'audit : désactivation par option puis, selon décision, suppression.
+- **Dépend de** : T1.9, T1.11
+- **Objet** : (audit T1.9 : le code mort, la coque Tauri, la page Community et les dépendances inutiles sont retirés par T1.11 ; il reste à traiter) présentations, OAuth Google et vue 3D : fermer par défaut puis supprimer sauf besoin exprimé ; appliquer les décisions de l'audit : désactivation par option puis, selon décision, suppression.
 - **Livrables** : options, suppressions, mise à jour de la documentation et de la liste des modifications amont.
 - **Validation** : en profil de production, aucun module expérimental n'est joignable ; la construction et les tests passent.
 
