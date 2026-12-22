@@ -180,32 +180,13 @@
 
 # PHASE P2 — Construction, paquetage et déploiement autonome
 
-> **Ordre conseillé dans la phase :** T2.1, T2.5, T2.6, T2.7, T2.8, T2.2, T2.3, T2.4, T2.9, T2.10, T2.11, T2.12, T2.13, T2.14 (les rôles, la configuration et les migrations précèdent les images et le Compose complet).
+> **Ordre de la phase (identique à l'ordre d'exécution) :** T2.1, T2.5, T2.6, T2.7, T2.8, T2.2, T2.3, T2.4, T2.9, T2.10, T2.11, T2.12, T2.13, T2.14. Les rôles, la configuration, les secrets et les migrations précèdent les images et le Compose complet ; les numéros sont conservés pour ne pas casser les références.
 
 ### T2.1 — Structure de déploiement
 - **Dépend de** : T0.3
 - **Objet** : créer `deploy/` (compose, docker, kubernetes, observability, scripts).
 - **Livrables** : arborescence et README.
 - **Validation** : arborescence documentée.
-
-### T2.2 — Image backend
-- **Dépend de** : T0.8, T2.1
-- **Objet** : `deploy/docker/backend.Dockerfile`.
-- **Constat de T0.5** : importer l'application échoue sans le modèle d'embeddings HuggingFace (F3) ; le modèle doit être téléchargé et embarqué dans l'image à la construction, et la construction complète doit relancer `pip-audit` sur la résolution entière et le test d'embeddings optionnel.
-- **Livrables** : construction en plusieurs étapes, Python 3.12, utilisateur non-root, dépendances figées, sonde de santé, volumes explicites, arguments de construction (navigateur, modèle d'embeddings), pas d'outils de développement.
-- **Validation** : l'image se construit, démarre, répond sur `/healthz`, `docker run --read-only` fonctionne avec les volumes déclarés ; taille et temps de construction consignés.
-
-### T2.3 — Image frontend
-- **Dépend de** : T2.1
-- **Objet** : compilation de l'interface et service statique ; adresse d'API injectée **à l'exécution**.
-- **Livrables** : `deploy/docker/web.Dockerfile` et mécanisme de configuration d'exécution.
-- **Validation** : la même image fonctionne avec deux adresses d'API différentes sans recompilation.
-
-### T2.4 — Compose complet avec profils
-- **Dépend de** : T2.2, T2.3, T2.5
-- **Objet** : base + profils `redis`, `local-models`, `observability`, `proxy`.
-- **Livrables** : `deploy/compose/*.yml`, exemple `.env`, README.
-- **Validation** : `docker compose up` depuis un poste vierge produit une plateforme fonctionnelle ; chaque profil se lance seul.
 
 ### T2.5 — Rôles de processus (`EGEN_ROLE`)
 - **Dépend de** : T1.8
@@ -231,6 +212,25 @@
 - **Constat de T0.5** : `alembic upgrade head` échoue sur une base vide (F2) ; l'installation neuve crée le schéma depuis les modèles puis marque la révision courante, la mise à jour utilise `upgrade head`. Le service `migrate` doit gérer ces deux cas.
 - **Livrables** : commande et service ; garde de démarrage ; `docs/egen/operations/migrations.md`.
 - **Validation** : une base à l'ancien schéma fait refuser le démarrage ; après `migrate`, tout démarre ; la montée depuis la révision de base amont fonctionne (test).
+
+### T2.2 — Image backend
+- **Dépend de** : T0.8, T2.1
+- **Objet** : `deploy/docker/backend.Dockerfile`.
+- **Constat de T0.5** : importer l'application échoue sans le modèle d'embeddings HuggingFace (F3) ; le modèle doit être téléchargé et embarqué dans l'image à la construction, et la construction complète doit relancer `pip-audit` sur la résolution entière et le test d'embeddings optionnel.
+- **Livrables** : construction en plusieurs étapes, Python 3.12, utilisateur non-root, dépendances figées, sonde de santé, volumes explicites, arguments de construction (navigateur, modèle d'embeddings), pas d'outils de développement.
+- **Validation** : l'image se construit, démarre, répond sur `/healthz`, `docker run --read-only` fonctionne avec les volumes déclarés ; taille et temps de construction consignés.
+
+### T2.3 — Image frontend
+- **Dépend de** : T2.1
+- **Objet** : compilation de l'interface et service statique ; adresse d'API injectée **à l'exécution**.
+- **Livrables** : `deploy/docker/web.Dockerfile` et mécanisme de configuration d'exécution.
+- **Validation** : la même image fonctionne avec deux adresses d'API différentes sans recompilation.
+
+### T2.4 — Compose complet avec profils
+- **Dépend de** : T2.2, T2.3, T2.5
+- **Objet** : base + profils `redis`, `local-models`, `observability`, `proxy`.
+- **Livrables** : `deploy/compose/*.yml`, exemple `.env`, README.
+- **Validation** : `docker compose up` depuis un poste vierge produit une plateforme fonctionnelle ; chaque profil se lance seul.
 
 ### T2.9 — Sauvegarde et restauration
 - **Dépend de** : T2.8

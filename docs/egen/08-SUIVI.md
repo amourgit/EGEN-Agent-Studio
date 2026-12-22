@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T2.1 — Structure de déploiement**
+**T2.5 — Rôles de processus (`EGEN_ROLE`)**
 
 ## Avancement par phase
 
@@ -51,14 +51,14 @@
 
 ### PHASE P2 — Construction, paquetage et déploiement autonome
 
-- [ ] **T2.1** — Structure de déploiement
-- [ ] **T2.2** — Image backend
-- [ ] **T2.3** — Image frontend
-- [ ] **T2.4** — Compose complet avec profils
+- [x] **T2.1** — Structure de déploiement
 - [ ] **T2.5** — Rôles de processus (`EGEN_ROLE`)
 - [ ] **T2.6** — Configuration validée
 - [ ] **T2.7** — Secrets
 - [ ] **T2.8** — Migrations en production
+- [ ] **T2.2** — Image backend
+- [ ] **T2.3** — Image frontend
+- [ ] **T2.4** — Compose complet avec profils
 - [ ] **T2.9** — Sauvegarde et restauration
 - [ ] **T2.10** — Chaîne de livraison (CI/CD)
 - [ ] **T2.11** — Versionnement et publication
@@ -207,3 +207,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-21 | T1.10 | Synthèse des huit audits (`audit/synthese.md`) ; tableau conserver/adapter/développer/remplacer révisé ; **noms définitifs des tables** (`egen_*`, aucune clé étrangère vers l'amont, colonnes ajoutées à `background_tasks` et `audit_logs`) ; **ADR-024** (environnement Alembic séparé pour éviter une deuxième tête de migrations) ; ADR-019 et ADR-020 closes avec dates de révision ; règle d'exposition renforcée (authentification **et** remplacement des `eval`) | branche `egen/p0-cadrage-socle` |
 | 2026-12-21 | maintenance | Nouvel avis `parse5` (déni de service, gravité haute) apparu après T0.10 : `npm audit fix`, 0 vulnérabilité, contrôles frontend réussis (voir `rapports/avis-securite-baseline.md` §4) | branche `egen/p0-cadrage-socle` |
 | 2026-12-21 | T1.11 | Code mort retiré en 3 commits : backend (31 fichiers, environ 11 600 lignes de code), frontend (28 fichiers, page Community, coque Tauri, 8 paquets), MCP (6 définitions inutilisables sur 19) et dépendances (`react-query`, `@tauri-apps/*`, `fastapi-mcp`). 731 tests, build, lint, types, 8 tests Hermes, audits réussis. L'outil de détection a manqué un import dynamique de paquet retiré (attrapé par `tsc`). Audit des outils corrigé : 19 définitions MCP (et non 4), 9 actives par défaut. `rapports/code-mort-retire.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-21 | T2.1 | Arborescence `deploy/` (`docker`, `compose`, `kubernetes`, `observability`, `scripts`) avec un README par dossier (contenu prévu, tâche, état) et rappel de la règle d'exposition | branche `egen/p0-cadrage-socle` |
