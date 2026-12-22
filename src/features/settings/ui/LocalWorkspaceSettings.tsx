@@ -29,24 +29,8 @@ export default function LocalWorkspaceSettings({
   const handleBrowse = async () => {
     setIsSelectingFolder(true);
     try {
-      // Use the native file dialog via Tauri
-      // @ts-ignore - Tauri API
-      if (window.__TAURI__) {
-        // @ts-ignore
-        const { open } = await import('@tauri-apps/plugin-dialog');
-        const selected = await open({
-          directory: true,
-          multiple: false,
-          defaultPath: settings.workspacePath || undefined
-        });
-
-        if (selected && typeof selected === 'string') {
-          onSettingsChange({ ...settings, workspacePath: selected });
-        }
-      } else {
-        // Fallback for web development mode
-        alert('Folder selection is only available in the desktop app. Please enter the path manually.');
-      }
+      // La coque bureau (Tauri) a été retirée : la sélection se fait en saisissant le chemin.
+      alert('Folder selection is not available in the web interface. Please enter the path manually.');
     } catch (error) {
       console.error('Error selecting folder:', error);
     } finally {

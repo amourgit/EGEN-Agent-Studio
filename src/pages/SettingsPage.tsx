@@ -440,24 +440,13 @@ export default function SettingsView() {
                       <button
                         onClick={async () => {
                           try {
-                            const windowWithTauri = window as typeof window & { __TAURI__?: unknown };
-                            if (windowWithTauri.__TAURI__) {
-                              const { open } = await import('@tauri-apps/plugin-dialog');
-                              const selected = await open({
-                                directory: true,
-                                multiple: false,
-                                defaultPath: generalSettings.storagePath || undefined
-                              });
-                              if (selected && typeof selected === 'string') {
-                                setGeneralSettings({ ...generalSettings, storagePath: selected });
-                                autoSave('general');
-                              }
-                            }
+                            // La coque bureau (Tauri) a été retirée : la sélection se fait en saisissant le chemin.
+                            alert('Folder selection is not available in the web interface. Please enter the path manually.');
                           } catch (error) {
                             console.error('Error selecting folder:', error);
                           }
                         }}
-                        title={(window as typeof window & { __TAURI__?: unknown }).__TAURI__ ? 'Browse for folder' : 'Browse button only available in desktop app - enter path manually'}
+                        title="Folder selection is not available in the web interface - enter the path manually"
                         className="px-3 py-1.5 text-sm font-medium bg-white dark:bg-background-dark border border-gray-300 dark:border-border-dark rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                         style={{ color: 'var(--color-text-primary)' }}
                       >

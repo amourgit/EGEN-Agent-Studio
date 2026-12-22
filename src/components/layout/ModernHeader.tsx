@@ -11,8 +11,8 @@ import { useProject } from "../../contexts/ProjectContext";
 import { useChat } from '../../features/chat/state/ChatContext';
 
 interface ModernHeaderProps {
-  currentView: 'studio' | 'spatial' | 'library' | 'settings' | 'knowledge' | 'agents' | 'skills' | 'hermes' | 'home' | 'community';
-  onViewChange: (view: 'studio' | 'spatial' | 'library' | 'settings' | 'knowledge' | 'agents' | 'skills' | 'hermes' | 'home' | 'community') => void;
+  currentView: 'studio' | 'spatial' | 'library' | 'settings' | 'knowledge' | 'agents' | 'skills' | 'hermes' | 'home';
+  onViewChange: (view: 'studio' | 'spatial' | 'library' | 'settings' | 'knowledge' | 'agents' | 'skills' | 'hermes' | 'home') => void;
 }
 
 export default function ModernHeader({
@@ -170,22 +170,6 @@ export default function ModernHeader({
           <span className="flex items-center gap-2">
             <span className="material-symbols-outlined text-base">database</span>
             <span className="hidden xl:inline">Knowledge</span>
-          </span>
-        </button>
-        <button
-          onClick={() => onViewChange('community')}
-          className={`px-2 py-2 font-mono text-sm rounded-[4px] transition-all border-2 xl:px-3 2xl:px-4 ${currentView === 'community'
-            ? 'bg-background-light/70 font-semibold border-border-dark shadow-[3px_3px_0_var(--color-border-dark)]'
-            : 'font-medium hover:bg-background-light/45 border-transparent hover:border-border-dark'
-            }`}
-          style={{
-            color: 'var(--color-text-primary)',
-            backdropFilter: currentView === 'community' ? 'blur(8px)' : 'none'
-          }}
-        >
-          <span className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-base">groups</span>
-            <span className="hidden xl:inline">Community</span>
           </span>
         </button>
       </nav>
