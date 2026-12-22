@@ -8,5 +8,11 @@ Liste vivante des fichiers de l'amont modifiés dans ce fork (voir [02-ARCHITECT
 | `ruff.toml` | Ajout des scripts `scripts/egen/*.py` à la liste `include` | L'amont ne contrôle que les fichiers listés ; le script du fork doit l'être | T0.2 |
 | `package.json` | `katex` porté à `^0.19.1` et ajout de `overrides.katex` ; versions de sécurité reprises de l'amont (`vite`, `cross-spawn`, `dompurify`, `follow-redirects`, `source-map-js`, `shell-quote`, `concurrently`) | Avis de sécurité (constat F1) | T0.10 |
 | `package-lock.json` | Régénéré par les mises à jour ci-dessus et `npm audit fix` | Idem | T0.10 |
+| `src/App.tsx`, `src/components/layout/ModernHeader.tsx` | Retrait de la vue et du bouton « Community » | Page maquette supprimée | T1.11 |
+| `src/pages/SettingsPage.tsx`, `src/features/settings/ui/LocalWorkspaceSettings.tsx` | Retrait des branches qui appelaient la boîte de dialogue Tauri ; message « saisir le chemin » | Coque Tauri supprimée | T1.11 |
+| `backend/schemas/mcp_tools.py` | Retrait de 6 définitions de serveurs MCP intégrés inutilisables | Paquets inexistants ou scripts absents | T1.11 |
+| `backend/requirements.txt` | Retrait de `fastapi-mcp` | Dépendance jamais importée | T1.11 |
+| `package.json`, `package-lock.json` | Retrait de `@tanstack/react-query`, `@tauri-apps/*`, du script `tauri` | Dépendances mortes | T1.11 |
+| **Fichiers supprimés** | 31 fichiers backend (dont `api/mcp/`, `core/agents/specialized/`, `core/http/`, `orchestration/`, `api/schemas.py`), 28 fichiers frontend, `src-tauri/`, `src/lib/tauri-backend.ts`, `src/pages/CommunityPage.tsx` | Code mort (liste : `audit/code-mort.md`, `rapports/code-mort-retire.md`) | T1.11 |
 
 Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors dossiers `egen/` : `NOTICE`, `.github/workflows/egen-compliance.yml`.

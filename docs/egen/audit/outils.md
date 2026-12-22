@@ -14,7 +14,7 @@
 |---|---|---|
 | **Outils natifs** (`tools/native_tools.py`) | 21 fonctions : web, fichiers, calcul, mémoire, image, HTTP, plateforme, Codex | Choisis par agent ; les modèles d'agents livrés (`core/agents/templates_specialized.py`) activent `read_file`, `write_file`, `ls`, `edit_file`, `glob`, `grep`, `memory_store`, `reasoning_chain` |
 | **Outils de l'agent profond** | Système de fichiers virtuel (`write_file`, `edit_file`…), liste de tâches, délégation `task` (bibliothèque Deep Agents) | Toujours présents dans un agent profond |
-| **Serveurs MCP intégrés** (`schemas/mcp_tools.py`) | 4 définitions : `filesystem`, `git`, `web`, `code_execution` | 3 actives par défaut (chargement différé), `code_execution` désactivé |
+| **Serveurs MCP intégrés** (`schemas/mcp_tools.py`) | 19 définitions à l'origine (13 après T1.11), dont 9 **actives par défaut** (chargement différé) : `filesystem`, `puppeteer`, `chrome_devtools`, `sequential_thinking`, `memory`, `github` et 3 autres | Lancées par `npx -y` à la première utilisation |
 | **Outils personnalisés** (`core/tools/templates.py`, `factory.py`) | 16 gabarits : notifications Slack et Discord, CMS WordPress, publication Twitter, webhook générique, génération d'images et de vidéos, PostgreSQL, MySQL, transformation JSON… | Créés par l'utilisateur, secrets chiffrés en base |
 | **Outils de plateforme** | `langconfig_*` (brouillons Hermes), `codex_*` | Approbation forcée pour 2 d'entre eux |
 
@@ -62,14 +62,22 @@
 | `database_postgres` (gabarit) et constructeur MySQL de la fabrique | `destructive` tant que la protection n'est pas corrigée | **Injection SQL** : la requête est construite par `query_template.format(**kwargs)` avec les paramètres fournis par l'agent ; le mode « lecture seule » repose sur une **liste de mots interdits** appliquée au texte de la requête (contournable : fonctions comme `pg_read_file`, `COPY … PROGRAM`, `SELECT … INTO`, `SET`, `DO`). La chaîne de connexion est donnée par l'utilisateur et chiffrée. |
 | `data_transform_json` | `aucune` | |
 
-### 2.4 Serveurs MCP intégrés
+### 2.4 Serveurs MCP intégrés (correction de T1.11 : 19 définitions, non 4)
 
-| Serveur | Constat | Classe |
-|---|---|---|
-| `filesystem` | Paquet `@modelcontextprotocol/server-filesystem` (existe, v2.5.0) lancé par `npx -y`, **racine `/app`** | `write` à `destructive` |
-| `git` | `@modelcontextprotocol/server-git` : **le paquet n'existe pas** sur le registre npm (404) | non fonctionnel |
-| `web` | `@modelcontextprotocol/server-fetch` : **le paquet n'existe pas** (404) | non fonctionnel |
-| `code_execution` | `@modelcontextprotocol/server-execution` : **le paquet n'existe pas** (404) ; désactivé par défaut | non fonctionnel |
+Vérification de chaque paquet sur le registre npm le 21 décembre 2026 :
+
+| Définition | Actif par défaut | Paquet ou commande | Constat | Suite |
+|---|---|---|---|---|
+| `filesystem` | oui | `@modelcontextprotocol/server-filesystem` (existe), racine `/app` | Lecture et écriture de fichiers du conteneur | à restreindre (T4.8) |
+| `puppeteer` | oui | `@modelcontextprotocol/server-puppeteer` (existe) | Pilote un navigateur : sortie réseau libre | désactiver en production (T4.8) |
+| `chrome_devtools` | oui | `chrome-devtools-mcp@latest --headless=false` | Version **non figée** ; ouvre un Chrome visible, inutilisable sur un serveur | désactiver en production (T4.8) |
+| `sequential_thinking`, `memory` | oui | paquets officiels (existent) | Sans effet externe notable | conserver |
+| `github` | oui | `@modelcontextprotocol/server-github` (existe) | Exige un jeton ; sortie vers GitHub | classe `write` |
+| `database`, `brave_search`, `slack`, `google_drive`, `everart`, `gitlab`, `atlassian` | non | paquets existants (`gitlab` et `atlassian` via `mcp-remote`) | Exemples à activer par l'utilisateur | conserver (exemples) |
+| `git`, `web`, `code_execution`, `time` | oui, oui, non, oui | `@modelcontextprotocol/server-{git,fetch,execution,time}` | **Paquets inexistants** (404) : ne pouvaient pas démarrer | **retirés par T1.11** |
+| `test_runner`, `static_analyzer` | oui | `python /app/mcp-servers/.../server.py` | **Scripts absents du dépôt** : ne pouvaient pas démarrer | **retirés par T1.11** |
+
+Toutes les définitions restantes sont lancées par `npx -y` : téléchargement depuis Internet à l'exécution et sans version figée (impossible hors ligne, risque de chaîne d'approvisionnement) ; ADR-015 les remplace par le transport HTTP pour la production.
 
 ## 3. Décision sur `public_http` (T1.5)
 
@@ -88,7 +96,7 @@
 |---|---|---|
 | **Seul transport : processus local** | La définition d'un serveur (`MCPServerConfig`) ne contient qu'une **commande** (liste de chaînes) et des variables d'environnement ; aucun champ d'adresse ni d'authentification | T5.11 |
 | **Téléchargement à l'exécution** | Les 4 définitions intégrées utilisent `npx -y <paquet>` : installation depuis Internet **à la première utilisation**, sans version figée (risque de chaîne d'approvisionnement, impossible hors ligne) | T4.8, T2.12 |
-| Paquets inexistants | 3 des 4 paquets n'existent pas (404) : `git`, `web` et `code_execution` ne peuvent pas démarrer | T1.9 |
+| Définitions inutilisables | 6 des 19 définitions intégrées ne pouvaient pas démarrer (4 paquets inexistants, 2 scripts absents) ; retirées en T1.11 | T1.11 |
 | Chargement différé | Les serveurs sont enregistrés au démarrage et lancés à la demande, avec vérification de santé | à conserver |
 | `fastapi-mcp` | Dépendance déclarée, **jamais importée** | T5.10 (évaluer), T9.8 |
 | Routeur `api/mcp/config.py` | Code mort (importe `api.dependencies`, inexistant ; non monté) | T1.9 |
@@ -105,7 +113,7 @@
 | O-5 | `calculator` : exposant non borné | Faible | T4.8 |
 | O-6 | Les gabarits d'outils et `generate_image` appellent Internet sans passer par `public_http` ni contrôle de destination | Moyenne | T4.7 |
 | O-7 | Les gabarits stockent des clés (Slack, Discord, WordPress, Twitter, bases) chiffrées en base avec `APP_ENCRYPTION_KEY` ; la rotation n'existe pas | Moyenne | T4.9 |
-| O-8 | 3 serveurs MCP intégrés sur 4 pointent vers des paquets inexistants | Faible | T1.9 |
+| O-8 | 6 définitions de serveurs MCP intégrés sur 19 étaient inutilisables ; 9 sont actives par défaut dont deux (`puppeteer`, `chrome_devtools`) inadaptées à un serveur | Moyenne | T1.11, T4.8 |
 
 ## 6. Ce que cet audit change dans le plan
 - **T4.6** : registre des classes de risque initialisé par le §2 de ce document ; règle spéciale pour `http_request` (classe selon la méthode).

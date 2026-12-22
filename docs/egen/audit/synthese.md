@@ -15,7 +15,7 @@
 | T1.2 | [frontend.md](frontend.md) | 70 558 lignes, 10 vues pilotées par un état ; `EventSource` incompatible avec un en-tête d'authentification ; adresse d'API fixée à la compilation |
 | T1.3 | [moteur.md](moteur.md) | Exécution durable **absente** ; trois chemins d'exécution ; `tasks`, file, sessions : pas d'entité d'exécution unique |
 | T1.4 | [rag-memoire.md](rag-memoire.md) | La recherche RAG est **inopérante** ; deux chaînes d'indexation disjointes ; embeddings en ligne dès qu'une clé existe |
-| T1.5 | [outils.md](outils.md) | 21 outils classés par risque ; fichiers non confinés ; SQL injectable ; MCP par `npx -y` avec 3 paquets inexistants |
+| T1.5 | [outils.md](outils.md) | 21 outils classés par risque ; fichiers non confinés ; SQL injectable ; MCP par `npx -y` (6 définitions intégrées sur 19 inutilisables) |
 | T1.6 | [securite.md](securite.md) | 21 menaces dont **exécution de code à distance sans authentification** par l'`eval` des workflows ; audit jamais écrit |
 | T1.7 | [extensibilite.md](extensibilite.md) | Deux régimes de middleware ; filtre de rôle décoratif ; 14 points d'extension classés par risque de conflit |
 | T1.8 | [exploitation.md](exploitation.md) | Arrêt brutal = exécution éternellement `in_progress` ; santé toujours 200 ; démarrage dégradé silencieux |
