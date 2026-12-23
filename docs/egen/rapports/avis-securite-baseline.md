@@ -46,5 +46,6 @@ De nouveaux avis apparaissent régulièrement : le contrôle `npm audit` de la C
 | Date | Avis | Paquets | Traitement |
 |---|---|---|---|
 | 21 décembre 2026 | `parse5` : déni de service par mauvais appariement d'un demi-substitut Unicode (GHSA-wp8c-jm64-5g84), gravité haute, versions 7.0.0 à 8.1.0 ; entraîne `hast-util-from-html` et `hast-util-raw` | `parse5` 7.3.0 → 8.1.1 | `npm audit fix` (mise à jour compatible) ; lint, types, construction et 8 tests navigateur réussis ; `npm audit` : 0 vulnérabilité |
+| 23 décembre 2026 | `axios` : exception non rattrapée dans le nettoyage du signal d'une requête `fetch` (GHSA-6746-99mh-37fc), gravité haute, versions 1.7.6 à 1.20.0 | `axios` → version corrigée | `npm audit fix` (mise à jour compatible) ; contrôles frontend réussis ; `npm audit` : 0 vulnérabilité |
 
 Cet avis est apparu **le jour même** de la clôture de T0.10 : la CI amont échoue dès qu'un avis est publié. La réaction « immédiate » de la politique de dépendances s'applique sans passer par une tâche du plan (maintenance) ; chaque cas est ajouté à ce tableau.
