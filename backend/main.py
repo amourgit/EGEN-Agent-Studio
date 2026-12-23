@@ -341,6 +341,11 @@ app.include_router(codex.router)  # Local Codex CLI harness
 app.include_router(hermes.router)  # Hermes approval-gated drafts
 app.include_router(platform_brain.router)  # Platform Brain source catalog
 
+# EGEN : rôle de processus (api, worker, scheduler…), choisi par EGEN_ROLE. Sans effet pour le rôle « all » (défaut).
+from egen.bootstrap import apply_role_to_app  # noqa: E402
+
+apply_role_to_app(app)
+
 if __name__ == "__main__":
     import sys
 

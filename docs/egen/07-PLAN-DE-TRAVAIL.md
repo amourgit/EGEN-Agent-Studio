@@ -311,7 +311,7 @@
 
 ### T3.7 — Planificateur et déclencheurs fiables
 - **Dépend de** : T2.5
-- **Objet** : un seul planificateur actif (verrou consultatif), politique des exécutions manquées, fuseaux horaires, surveillance de fichiers confiée à un rôle.
+- **Objet** : (constat T2.5 : un échec de mise en file laisse un enregistrement d'exécution qui compte dans la limite de concurrence et bloque les planifications suivantes)  un seul planificateur actif (verrou consultatif), politique des exécutions manquées, fuseaux horaires, surveillance de fichiers confiée à un rôle.
 - **Livrables** : verrou ; options ; tests.
 - **Validation** : deux `scheduler` lancés → un seul déclenche ; arrêt puis relance → politique de rattrapage appliquée ; test de passage à l'heure d'été.
 
@@ -765,7 +765,7 @@
 
 ### T10.2 — Tests d'intégration en conteneurs
 - **Dépend de** : T2.4, T5.9, T6.6
-- **Objet** : scénarios complets sur la plateforme déployée : exécution, approbation, webhook sortant, bus, connecteur de référence, MCP.
+- **Objet** : (reprendre `scripts/egen/check_roles.py`, qui prouve les rôles de processus avec de vrais processus)  scénarios complets sur la plateforme déployée : exécution, approbation, webhook sortant, bus, connecteur de référence, MCP.
 - **Livrables** : suite et étape CI.
 - **Validation** : l'étape passe sur `main`.
 

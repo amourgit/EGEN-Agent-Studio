@@ -24,6 +24,8 @@ include = [
     "scripts/egen/*.py",
     "scripts/egen/baseline/*.py",
     "scripts/egen/baseline/shim/**/*.py",
+    "backend/egen/**/*.py",
+    "backend/tests/egen/**/*.py",
 ]
 
 [lint]

@@ -49,6 +49,8 @@ Le même code s'exécute selon un **rôle** choisi à l'exécution (`EGEN_ROLE`)
 | `migrate` | Applique les migrations de base puis s'arrête (tâche ponctuelle) | Non |
 | `all` | Tout dans un seul processus (développement, compatibilité LangConfig) | Non |
 
+Détail, commandes et limites actuelles : [operations/roles-de-processus.md](operations/roles-de-processus.md) (implémenté par T2.5 pour `api`, `worker`, `scheduler` et `all`).
+
 ---
 
 ## 2. Les ports : le contrat avec les autres couches
