@@ -10,6 +10,7 @@ import logging
 
 from egen.bootstrap.lifespan import build_lifespan
 from egen.bootstrap.roles import Role, current_role, spec_for
+from egen.config import check_or_raise, effective_env, strict_startup_enabled
 
 logger = logging.getLogger("egen.bootstrap")
 
@@ -23,10 +24,11 @@ def _is_health(path: str) -> bool:
 
 
 def apply_role_to_app(app, role: Role | None = None) -> Role:
-    """Adapte l'application au rôle courant. Sans effet pour le rôle ``all``."""
+    """Adapte l'application au rôle courant. Sans effet pour le rôle ``all`` hors démarrage strict."""
+    check_or_raise()  # configuration invalide : lève ConfigError en mode strict, avertit sinon (T2.6)
     role = role or current_role()
     spec = spec_for(role)
-    if role is Role.ALL:
+    if role is Role.ALL and not strict_startup_enabled(effective_env()):
         return role
     app.router.lifespan_context = build_lifespan(role)
     if not spec.full_http:

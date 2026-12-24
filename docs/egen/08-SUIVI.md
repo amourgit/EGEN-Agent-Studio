@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T2.6 — Configuration validée**
+**T2.7 — Secrets**
 
 ## Avancement par phase
 
@@ -53,7 +53,7 @@
 
 - [x] **T2.1** — Structure de déploiement
 - [x] **T2.5** — Rôles de processus (`EGEN_ROLE`)
-- [ ] **T2.6** — Configuration validée
+- [x] **T2.6** — Configuration validée
 - [ ] **T2.7** — Secrets
 - [ ] **T2.8** — Migrations en production
 - [ ] **T2.2** — Image backend
@@ -210,3 +210,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-21 | T2.1 | Arborescence `deploy/` (`docker`, `compose`, `kubernetes`, `observability`, `scripts`) avec un README par dossier (contenu prévu, tâche, état) et rappel de la règle d'exposition | branche `egen/p0-cadrage-socle` |
 | 2026-12-23 | T2.5 | Rôles de processus `api`, `worker`, `scheduler`, `all` (`EGEN_ROLE`, `python -m egen.bootstrap`) : 27 tests unitaires ; vérification avec de **vrais processus** : `api` seul ne traite aucune tâche, `worker` en traite et n'expose que la santé, seul `scheduler` déclenche les planifications, `all` identique à l'original. Constat : `enqueue` exige les gestionnaires dans le processus qui met en file (corrigé par une étape dédiée) ; un échec de mise en file bloque les planifications suivantes (→ T3.7). `operations/roles-de-processus.md`, `scripts/egen/check_roles.py` | branche `egen/p0-cadrage-socle` |
 | 2026-12-23 | maintenance | Nouvel avis `axios` (gravité haute) : `npm audit fix`, 0 vulnérabilité (voir `rapports/avis-securite-baseline.md` §4) | branche `egen/p0-cadrage-socle` |
+| 2026-12-23 | T2.6 | Configuration validée : registre de 64 variables (`backend/egen/config/`), validation au démarrage en **mode strict** (dès que `EGEN_ROLE` est défini : `ENVIRONMENT` obligatoire, types, fautes de frappe `EGEN_*` et clés `.env`, règles de `staging`/`production`) et mode tolérant sinon ; **démarrage strict** (`EGEN_STRICT_STARTUP`) ; `variables.md` généré ; contrôle automatique que toute variable lue par le code est documentée ; 59 tests ; lanceur refuse une configuration invalide (code 2). `scripts/egen/gen_variables_doc.py` | branche `egen/p0-cadrage-socle` |

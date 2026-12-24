@@ -6,8 +6,8 @@
 
 Pour le rôle ``all``, c'est le démarrage d'origine de LangConfig (``main.lifespan``) qui s'exécute, sans aucun changement.
 Pour les autres rôles, cette séquence reprend **les mêmes appels, dans le même ordre**, en ne gardant que les fonctions
-du rôle. Comme dans l'original, l'échec d'une étape est journalisé et n'empêche pas le démarrage ; le durcissement
-(refus de démarrer en production) est prévu par T2.6 et T3.3.
+du rôle. Comme dans l'original, l'échec d'une étape est journalisé et n'empêche pas le démarrage, **sauf en démarrage strict**
+(``EGEN_STRICT_STARTUP``, vrai par défaut en staging et production) où l'échec d'une fonction critique arrête le démarrage (T2.6).
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from egen.bootstrap.roles import Feature, Role, enabled
+from egen.config import effective_env, strict_startup_enabled
 
 logger = logging.getLogger("egen.bootstrap")
 
@@ -152,6 +153,9 @@ STEPS: tuple[Step, ...] = (
     Step("codex_harness", Feature.CODEX_HARNESS, None, _stop_codex),
 )
 
+# Fonctions dont l'échec d'initialisation empêche le démarrage en mode strict (EGEN_STRICT_STARTUP).
+CRITICAL_FEATURES = frozenset({Feature.DATABASE, Feature.TASK_HANDLERS, Feature.CHECKPOINTER, Feature.TASK_WORKERS, Feature.SCHEDULER})
+
 SHUTDOWN_ORDER: tuple[str, ...] = (
     "codex_harness",
     "file_watcher",
@@ -173,21 +177,32 @@ def steps_for(role: Role, steps: Sequence[Step] = STEPS) -> tuple[list[Step], li
     return startup, shutdown
 
 
-def build_lifespan(role: Role, steps: Sequence[Step] = STEPS):
-    """Construit le gestionnaire de cycle de vie FastAPI d'un rôle."""
+def build_lifespan(role: Role, steps: Sequence[Step] = STEPS, strict: bool | None = None):
+    """Construit le gestionnaire de cycle de vie FastAPI d'un rôle.
+
+    ``strict`` : si vrai, l'échec d'une fonction critique arrête le démarrage ; ``None`` : décidé au démarrage
+    d'après ``EGEN_STRICT_STARTUP`` et ``ENVIRONMENT``.
+    """
     startup, shutdown = steps_for(role, steps)
 
     @asynccontextmanager
     async def lifespan(_app) -> AsyncIterator[None]:
-        logger.info("Démarrage du rôle « %s » : %s", role.value, ", ".join(s.name for s in startup) or "aucune fonction de fond")
+        strict_now = strict_startup_enabled(effective_env()) if strict is None else strict
+        logger.info("Démarrage du rôle « %s » (démarrage strict : %s) : %s", role.value, "oui" if strict_now else "non", ", ".join(s.name for s in startup) or "aucune fonction de fond")
         for step in startup:
             try:
                 await step.start()
                 logger.info("Étape démarrée : %s", step.name)
             except ImportError as exc:
+                if strict_now and step.feature in CRITICAL_FEATURES:
+                    logger.error("Étape critique %s impossible (paquet absent) : %s. Démarrage refusé.", step.name, exc)
+                    raise
                 level = logger.info if step.optional_import else logger.warning
                 level("Étape %s non démarrée (paquet absent) : %s", step.name, exc)
-            except Exception as exc:  # noqa: BLE001 - même tolérance que l'original ; durcissement : T2.6, T3.3
+            except Exception as exc:  # noqa: BLE001
+                if strict_now and step.feature in CRITICAL_FEATURES:
+                    logger.error("Échec de l'étape critique %s : %s. Démarrage refusé (EGEN_STRICT_STARTUP).", step.name, exc)
+                    raise
                 logger.error("Échec de l'étape %s : %s. Le rôle continue sans elle.", step.name, exc)
         logger.info("Rôle « %s » démarré", role.value)
         yield

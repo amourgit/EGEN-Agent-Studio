@@ -101,7 +101,7 @@
 **Décision :** Un même code, plusieurs rôles (`EGEN_ROLE`). Le rôle `all` est conservé pour le développement et la compatibilité.
 
 ## ADR-017 — Point de sauvegarde obligatoire
-**Statut :** Acceptée
+**Statut :** Acceptée (mise en œuvre commencée par T2.6 : `EGEN_STRICT_STARTUP` ; le repli sans point de sauvegarde pendant l'exécution reste à supprimer en T3.3)
 **Décision :** En production, si la sauvegarde d'état (checkpoint) n'est pas disponible, l'exécution **échoue explicitement**. Le repli silencieux vers un agent sans mémoire est supprimé.
 **Raisons :** Un agent qui oublie ou ne peut pas reprendre sans le signaler est un risque de fiabilité.
 

@@ -14,6 +14,7 @@ import os
 import sys
 
 from egen.bootstrap.roles import ROLE_ENV_VAR, ROLE_SPECS, Role, parse_role
+from egen.config import ConfigError, check_or_raise
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,6 +37,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     os.environ[ROLE_ENV_VAR] = role.value
+    try:
+        check_or_raise()
+    except ConfigError as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        print("Voir docs/egen/operations/variables.md.", file=sys.stderr)
+        return 2
     import uvicorn
 
     uvicorn.run("main:app", host=args.host, port=args.port or int(os.environ.get("PORT", spec.default_port)), reload=args.reload)
