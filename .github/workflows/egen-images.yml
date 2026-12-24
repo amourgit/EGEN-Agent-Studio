@@ -29,12 +29,10 @@ jobs:
       - name: Construire
         run: |
           start=$(date +%s)
-          docker pull -q python:3.12-slim
-          base=$(docker inspect -f '{{index .RepoDigests 0}}' python:3.12-slim)
           DOCKER_BUILDKIT=1 docker build -f deploy/docker/backend.Dockerfile -t egen-backend:ci . 2>&1 | tee build.log \
             || { echo "::error title=build::$(grep -E 'ERROR|error:' build.log | tail -6 | tr '\n' ' ')"; exit 1; }
           size=$(docker image inspect -f '{{.Size}}' egen-backend:ci)
-          echo "::notice title=mesures::taille=$((size/1000000)) Mo ; construction=$(( $(date +%s)-start )) s ; base=$base"
+          echo "::notice title=mesures::taille=$((size/1000000)) Mo ; construction=$(( $(date +%s)-start )) s"
       - name: Vérifier (lecture seule, sans Internet)
         run: scripts/egen/check_image.sh egen-backend:ci
       - name: Variante avec navigateur

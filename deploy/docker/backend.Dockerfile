@@ -2,14 +2,17 @@
 # Copyright (c) 2026 CIVITAS. Tous droits réservés.
 # Image du backend (T2.2). Un seul code, le rôle est l'argument : all (défaut), api, worker, scheduler, migrate.
 # Construction depuis la racine du dépôt : docker build -f deploy/docker/backend.Dockerfile .
-ARG PYTHON_IMAGE=python:3.12-slim
+# Base figée par empreinte (à renouveler avec la politique de mise à jour des dépendances).
+ARG PYTHON_IMAGE=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 # ---- Dépendances : uniquement le verrouillage, empreintes vérifiées
 FROM ${PYTHON_IMAGE} AS deps
 COPY backend/requirements.lock.txt /tmp/requirements.lock.txt
 RUN python -m venv /opt/venv \
  && /opt/venv/bin/pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock.txt \
- && /opt/venv/bin/pip check
+ && /opt/venv/bin/pip check \
+# Le verrouillage hérité de LangConfig contient les outils de test : retirés de l'image.
+ && /opt/venv/bin/pip uninstall -y pytest-asyncio pytest-cov pytest-mock pytest
 
 # ---- Modèle d'embeddings, à la révision figée par les tests (constat F3 : l'application ne s'importe pas sans lui)
 FROM deps AS model
