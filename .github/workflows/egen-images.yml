@@ -1,0 +1,46 @@
+# Copyright (c) 2026 CIVITAS. Tous droits réservés.
+#
+# Construction et vérification des images (T2.2). Publication, scan et signature : T2.10.
+name: EGEN images
+
+on:
+  push:
+    branches: [main, 'egen/**']
+    paths: ['backend/**', 'deploy/**', 'scripts/egen/check_image.sh', '.github/workflows/egen-images.yml']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-image:
+    name: Image backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libérer de l'espace disque
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Construire
+        run: |
+          start=$(date +%s)
+          docker pull -q python:3.12-slim
+          base=$(docker inspect -f '{{index .RepoDigests 0}}' python:3.12-slim)
+          DOCKER_BUILDKIT=1 docker build -f deploy/docker/backend.Dockerfile -t egen-backend:ci . 2>&1 | tee build.log \
+            || { echo "::error title=build::$(grep -E 'ERROR|error:' build.log | tail -6 | tr '\n' ' ')"; exit 1; }
+          size=$(docker image inspect -f '{{.Size}}' egen-backend:ci)
+          echo "::notice title=mesures::taille=$((size/1000000)) Mo ; construction=$(( $(date +%s)-start )) s ; base=$base"
+      - name: Vérifier (lecture seule, sans Internet)
+        run: scripts/egen/check_image.sh egen-backend:ci
+      - name: Variante avec navigateur
+        run: |
+          DOCKER_BUILDKIT=1 docker build -f deploy/docker/backend.Dockerfile --build-arg INSTALL_BROWSER=true -t egen-backend:browser .
+          docker run --rm --read-only --network none --entrypoint python egen-backend:browser -c "
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p: p.chromium.launch().close()" || { echo "::error title=navigateur::Chromium ne démarre pas"; exit 1; }
+          echo "::notice title=navigateur::Chromium démarre en lecture seule"

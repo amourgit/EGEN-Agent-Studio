@@ -238,3 +238,31 @@ def test_real_app_is_unchanged_under_the_default_role():
     assert not main.app.router.lifespan_context.__module__.startswith("egen")
     paths = {getattr(r, "path", "") for r in main.app.router.routes}
     assert "/api/workflows/" in paths and "/api/chat/start" in paths and "/health/" in paths
+
+
+# ---------------------------------------------------------------- sonde de conteneur (T2.2)
+
+
+@pytest.mark.parametrize(
+    ("argv", "environ", "port"),
+    [
+        (["python", "-m", "egen.bootstrap", "all"], {}, 8780),
+        (["python", "-m", "egen.bootstrap", "worker"], {}, 8781),
+        (["python", "-m", "egen.bootstrap", "scheduler"], {}, 8782),
+        (["python", "-m", "egen.bootstrap", "api"], {"PORT": "9000"}, 9000),
+        (["python", "-m", "egen.bootstrap", "api", "--port", "9100"], {"PORT": "9000"}, 9100),
+    ],
+)
+def test_healthcheck_port(argv, environ, port):
+    from egen.bootstrap.healthcheck import port_from_command
+
+    assert port_from_command(argv, environ) == port
+
+
+@pytest.mark.parametrize("role", [Role.API, Role.WORKER])
+def test_healthz_exists_only_when_a_role_is_declared(role, monkeypatch):
+    monkeypatch.setenv("EGEN_ROLE", role.value)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    app = _sample_app()
+    apply_role_to_app(app, role)
+    assert "/healthz" in [r.path for r in app.router.routes]

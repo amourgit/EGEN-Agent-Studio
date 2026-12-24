@@ -1,0 +1,16 @@
+# Liste blanche : seul ce qui est exécuté entre dans l'image (aucun `.env`, secret, test ou outil).
+*
+!backend
+!LICENSE
+!NOTICE
+backend/tests
+backend/conftest.py
+backend/pytest.ini
+backend/requirements-dev*
+backend/outputs
+backend/storage
+backend/workspace
+**/__pycache__
+**/*.pyc
+**/.env*
+**/.pytest_cache

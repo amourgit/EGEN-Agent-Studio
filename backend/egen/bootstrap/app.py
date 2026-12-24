@@ -21,8 +21,13 @@ logger = logging.getLogger("egen.bootstrap")
 HEALTH_PATHS = ("/", "/health")
 
 
+async def _healthz() -> dict[str, str]:
+    """Vie du processus uniquement (l'état des dépendances : `/readyz`, T8.4)."""
+    return {"status": "ok"}
+
+
 def _is_health(path: str) -> bool:
-    return path == "/" or path == "/health" or path.startswith("/health/")
+    return path in ("/", "/health", "/healthz") or path.startswith("/health/")
 
 
 def _guarded(lifespan, strict: bool):
@@ -42,6 +47,8 @@ def apply_role_to_app(app, role: Role | None = None) -> Role:
     check_or_raise()  # configuration invalide : lève ConfigError en mode strict, avertit sinon (T2.6)
     role = role or current_role()
     spec = spec_for(role)
+    if is_strict() and not any(getattr(r, "path", "") == "/healthz" for r in app.router.routes):
+        app.add_api_route("/healthz", _healthz, methods=["GET"], include_in_schema=False)
     env = effective_env()
     strict = strict_startup_enabled(env)
     if role is not Role.ALL or strict:
