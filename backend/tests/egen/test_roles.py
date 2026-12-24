@@ -219,7 +219,7 @@ def test_launcher_refuses_unknown_role(capsys):
     assert "pas un rôle connu" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("role, task", [("delivery", "T5.7"), ("migrate", "T2.8")])
+@pytest.mark.parametrize("role, task", [("delivery", "T5.7")])
 def test_launcher_refuses_roles_not_implemented_yet(role, task, capsys):
     assert launcher_main([role]) == 2
     assert task in capsys.readouterr().err

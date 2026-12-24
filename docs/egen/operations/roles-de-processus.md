@@ -18,7 +18,7 @@ Le même code peut tourner sous plusieurs **rôles**, choisis par la variable `E
 | `worker` | Base, gestionnaires, points de sauvegarde, MCP, **travailleurs de la file** | Santé seulement | 8781 |
 | `scheduler` | Base, gestionnaires, **planificateur**, surveillance de fichiers | Santé seulement | 8782 |
 | `delivery` | (prévu par T5.7) | — | — |
-| `migrate` | (prévu par T2.8) | — | — |
+| `migrate` | Applique les migrations puis s’arrête ([migrations.md](migrations.md)) ; `--check`, `--wait` | aucun | aucun |
 
 « Santé seulement » = `/` et `/health/*` ; la documentation interactive (`/docs`, `/redoc`, `/openapi.json`) est retirée.
 
@@ -30,7 +30,7 @@ python -m egen.bootstrap worker    # traite la file ; ne répond qu'à la santé
 python -m egen.bootstrap scheduler # déclenche les planifications
 python -m egen.bootstrap all       # comme LangConfig d'origine
 ```
-Options : `--host` (défaut `127.0.0.1`), `--port`, `--reload`. Une valeur de `EGEN_ROLE` inconnue arrête le démarrage avec la liste des valeurs possibles ; `delivery` et `migrate` refusent de démarrer en indiquant la tâche qui les implémentera.
+Options : `--host` (défaut `127.0.0.1`), `--port`, `--reload`. Une valeur de `EGEN_ROLE` inconnue arrête le démarrage avec la liste des valeurs possibles ; `delivery` refuse de démarrer en indiquant la tâche qui l’implémentera.
 
 ## Exemple de déploiement séparé
 Une API, deux travailleurs, un planificateur (un seul à la fois, voir ci-dessous) : on lance un `api`, deux `worker` et un `scheduler`, qui partagent la même base PostgreSQL.

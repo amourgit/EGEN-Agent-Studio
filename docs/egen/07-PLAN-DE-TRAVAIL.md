@@ -230,7 +230,7 @@
 - **Dépend de** : T2.2, T2.3, T2.5
 - **Objet** : base + profils `redis`, `local-models`, `observability`, `proxy`.
 - **Livrables** : `deploy/compose/*.yml`, exemple `.env`, README.
-- **Validation** : `docker compose up` depuis un poste vierge produit une plateforme fonctionnelle ; chaque profil se lance seul ; les secrets sont montés en fichiers et `scripts/egen/check_secrets.py` est rejoué sur les images officielles.
+- **Validation** : `docker compose up` depuis un poste vierge produit une plateforme fonctionnelle ; chaque profil se lance seul ; un service ponctuel `migrate` précède les rôles (ADR-024) ; les secrets sont montés en fichiers et `scripts/egen/check_secrets.py` est rejoué sur les images officielles.
 
 ### T2.9 — Sauvegarde et restauration
 - **Dépend de** : T2.8

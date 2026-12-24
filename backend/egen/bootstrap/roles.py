@@ -14,7 +14,7 @@ api        Reçoit les requêtes HTTP, sessions de chat, points de sauvegarde, M
 worker     Traite les tâches de la file PostgreSQL ; n'expose que les routes de santé
 scheduler  Déclenche les planifications et surveille les fichiers ; n'expose que les routes de santé
 delivery   Livraison des événements sortants (prévu par T5.7, pas encore implémenté)
-migrate    Applique les migrations puis s'arrête (prévu par T2.8, pas encore implémenté)
+migrate    Applique les migrations puis s'arrête (service ponctuel, voir ``egen.migrate``)
 ========== ==============================================================================================
 
 Voir docs/egen/02-ARCHITECTURE-CIBLE.md, section 1.
@@ -83,7 +83,7 @@ ROLE_SPECS: dict[Role, RoleSpec] = {
         default_port=8782,
     ),
     Role.DELIVERY: RoleSpec(Role.DELIVERY, frozenset({Feature.DATABASE}), full_http=False, implemented=False, default_port=8783),
-    Role.MIGRATE: RoleSpec(Role.MIGRATE, frozenset(), full_http=False, implemented=False, default_port=8784),
+    Role.MIGRATE: RoleSpec(Role.MIGRATE, frozenset(), full_http=False, default_port=8784),
 }
 
 

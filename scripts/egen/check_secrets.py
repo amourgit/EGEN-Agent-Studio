@@ -206,14 +206,12 @@ def main() -> int:
         (directory / "database_url").write_text(url.render_as_string(hide_password=False) + "\n")
         (directory / "app_encryption_key").write_text(CANARIES["cle"] + "\n")
         (directory / "openai_api_key").write_text(CANARIES["openai"] + "\n")
-        # Schéma d'une installation neuve (l'installation par `migrate` relève de T2.8).
         schema = subprocess.run(
-            [sys.executable, "-c", "import models; from db.database import Base, engine; from sqlalchemy import text\n"
-             "with engine.begin() as c: c.execute(text('CREATE EXTENSION IF NOT EXISTS vector'))\n"
-             "Base.metadata.create_all(engine)"],
-            cwd=BACKEND, env=base_env(directory), capture_output=True, text=True,
+            [sys.executable, "-m", "egen.bootstrap", "migrate"],
+            cwd=BACKEND, env=base_env(directory), capture_output=True, text=True, timeout=180,
         )
-        check("base jetable initialisée par DATABASE_URL_FILE", schema.returncode == 0, schema.stderr[-500:])
+        output = schema.stdout + schema.stderr
+        check("`migrate` en production avec secrets par fichiers, sans les journaliser", schema.returncode == 0 and not leaked(output), output[-500:] if schema.returncode else "")
         check_processes(directory)
         if args.docker:
             check_docker(directory)
