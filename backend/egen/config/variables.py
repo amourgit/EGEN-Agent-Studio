@@ -109,6 +109,7 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("PORT", G_LAUNCH, "int", "Port d'écoute du lanceur (défaut selon le rôle : 8780, 8781, 8782).", owner="egen"),
     # ---- EGEN
     Variable("EGEN_ROLE", G_EGEN, "choice", "Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation.", "all", owner="egen", choices=("all", "api", "worker", "scheduler", "delivery", "migrate")),
+    Variable("EGEN_SECRETS_FROM_FILE", G_EGEN, "str", "Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir.", owner="egen"),
     Variable("EGEN_STRICT_STARTUP", G_EGEN, "bool", "Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon.", owner="egen"),
 )
 

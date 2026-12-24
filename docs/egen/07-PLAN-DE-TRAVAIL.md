@@ -230,7 +230,7 @@
 - **Dépend de** : T2.2, T2.3, T2.5
 - **Objet** : base + profils `redis`, `local-models`, `observability`, `proxy`.
 - **Livrables** : `deploy/compose/*.yml`, exemple `.env`, README.
-- **Validation** : `docker compose up` depuis un poste vierge produit une plateforme fonctionnelle ; chaque profil se lance seul.
+- **Validation** : `docker compose up` depuis un poste vierge produit une plateforme fonctionnelle ; chaque profil se lance seul ; les secrets sont montés en fichiers et `scripts/egen/check_secrets.py` est rejoué sur les images officielles.
 
 ### T2.9 — Sauvegarde et restauration
 - **Dépend de** : T2.8
@@ -381,7 +381,7 @@
 
 ### T4.8 — Durcissement des outils fichiers et processus
 - **Dépend de** : T1.5, T1.6
-- **Objet** : **première tâche à traiter de la phase P4 avec T4.1 à T4.3** (audit T1.6 : M18 permet l'exécution de code à distance sans authentification, démontré sur l'`eval` ; M6 lecture libre du disque) ;  (audit T1.5 : `read_file`, `ls`, `glob`, `grep` ne sont pas confinés ; gabarits SQL vulnérables à l'injection ; `calculator` sans plafond d'exposant ; serveurs MCP lancés par `npx -y` sans version figée) confiner ces outils à l'espace de travail de l'acteur, remplacer la construction SQL par des paramètres liés avec un compte de base en lecture seule, plafonner `calculator` ;  remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé, pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
+- **Objet** : **première tâche à traiter de la phase P4 avec T4.1 à T4.3** (audit T1.6 : M18 permet l'exécution de code à distance sans authentification, démontré sur l'`eval` ; M6 lecture libre du disque) ;  (audit T1.5 : `read_file`, `ls`, `glob`, `grep` ne sont pas confinés ; gabarits SQL vulnérables à l'injection ; `calculator` sans plafond d'exposant ; serveurs MCP lancés par `npx -y` sans version figée) confiner ces outils à l'espace de travail de l'acteur, remplacer la construction SQL par des paramètres liés avec un compte de base en lecture seule, plafonner `calculator` ;  remplacer les trois `eval` d'expressions de workflow (`executor.py` lignes 2876 et 2960, `codegen/langgraph.py` ligne 324 ; constat de T1.1, menace M18) par un évaluateur à liste blanche testé contre les évasions classiques ; confinement des fichiers (liens symboliques, chemins absolus) ; sous-processus MCP stdio et CLI : liste de commandes autorisées, environnement purgé (dont toutes les variables marquées secrètes au registre, ADR-025), pas d'interpréteur de commandes, limites de ressources ; désactivation par défaut du harnais Codex et des outils CLI en profil production.
 - **Livrables** : garde-fous ; profils `development` et `production` des outils.
 - **Validation** : tests d'évasion échouent ; en production, activer un outil à risque exige un réglage explicite journalisé.
 

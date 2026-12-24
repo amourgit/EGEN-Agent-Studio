@@ -15,6 +15,7 @@ from egen.bootstrap import Role
 from egen.bootstrap.__main__ import main as launcher_main
 from egen.bootstrap.lifespan import STEPS, Step, build_lifespan
 from egen.config import BY_NAME, VARIABLES, ConfigError, check_or_raise, strict_startup_enabled, validate
+from egen.secrets import secret_names
 from egen.config.docs import render_markdown
 from egen.config.variables import OS_VARIABLES
 
@@ -63,6 +64,7 @@ def test_every_settings_field_is_documented():
 
 def test_every_variable_of_env_example_is_documented():
     names = set(re.findall(r"^#?\s*([A-Z][A-Z0-9_]+)=", (ROOT / ".env.example").read_text(encoding="utf-8"), re.M))
+    names -= {f"{name}_FILE" for name in secret_names()}  # forme fichier des secrets (T2.7)
     assert not (names - set(BY_NAME)), f"Variables de .env.example absentes du registre : {sorted(names - set(BY_NAME))}"
 
 

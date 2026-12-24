@@ -151,6 +151,14 @@
 
 ---
 
+## ADR-025 — Secrets : fichiers `*_FILE` résolus dans le processus
+**Statut :** Acceptée
+**Décision :** Les secrets sont fournis de préférence par fichiers (`<NOM>_FILE`). Ils passent par `SecretProviderPort` (adaptateurs environnement et fichier) puis sont placés dans l'environnement **du processus** avant toute lecture. Définir à la fois `<NOM>` et `<NOM>_FILE`, ou déclarer un fichier illisible, **empêche le démarrage dans tous les modes**.
+**Raisons :** le code issu de LangConfig lit ses secrets dans `os.environ` à de nombreux endroits ; les réécrire tous créerait une divergence forte avec l'amont. La valeur n'apparaît ni dans `docker inspect` ni dans l'environnement initial du processus. Aucun repli silencieux sur la clé publique ou les identifiants par défaut.
+**Conséquences :** les sous-processus héritent encore des secrets ; T4.8 (environnement purgé des sous-processus) doit couvrir les noms du registre marqués secrets. Un gestionnaire de secrets externe s'intègre en montant des fichiers, ou par un nouvel adaptateur du port. La rotation de `APP_ENCRYPTION_KEY` sans ressaisie attend T4.9.
+
+---
+
 ## Comment ajouter une décision
 1. Copier un bloc ci-dessus avec le numéro suivant.
 2. Renseigner statut, décision, raisons, conséquences.

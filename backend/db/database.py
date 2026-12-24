@@ -17,6 +17,10 @@ from contextlib import asynccontextmanager
 from typing import Generator, AsyncGenerator
 import logging
 
+from egen.secrets import load_file_secrets
+
+load_file_secrets()  # DATABASE_URL_FILE : avant la lecture de l'adresse (T2.7)
+
 logger = logging.getLogger(__name__)
 
 # Environment variables for configuration

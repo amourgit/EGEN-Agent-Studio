@@ -24,6 +24,7 @@ import datetime
 import os
 import logging
 import argparse
+import sys
 from pathlib import Path
 
 # Configure logging
@@ -40,6 +41,12 @@ BACKUP_DIR.mkdir(exist_ok=True, parents=True)
 
 def get_database_url():
     """Get database URL from environment."""
+    backend = str(Path(__file__).resolve().parents[1])
+    if backend not in sys.path:
+        sys.path.insert(0, backend)
+    from egen.secrets import load_file_secrets
+
+    load_file_secrets()  # DATABASE_URL_FILE (T2.7)
     db_url = os.getenv("DATABASE_URL")
     if not db_url:
         raise ValueError(

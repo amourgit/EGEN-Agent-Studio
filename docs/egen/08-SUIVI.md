@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Fichier de suivi vivant — révision 1 |
-| **Dernière mise à jour** | 18 décembre 2026 |
+| **Dernière mise à jour** | 24 décembre 2026 |
 | **Référence** | Les tâches, leurs dépendances et leurs critères de validation sont dans [07-PLAN-DE-TRAVAIL.md](07-PLAN-DE-TRAVAIL.md) |
 
 ## Règles de mise à jour
@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T2.7 — Secrets**
+**T2.8 — Migrations en production**
 
 ## Avancement par phase
 
@@ -54,7 +54,7 @@
 - [x] **T2.1** — Structure de déploiement
 - [x] **T2.5** — Rôles de processus (`EGEN_ROLE`)
 - [x] **T2.6** — Configuration validée
-- [ ] **T2.7** — Secrets
+- [x] **T2.7** — Secrets
 - [ ] **T2.8** — Migrations en production
 - [ ] **T2.2** — Image backend
 - [ ] **T2.3** — Image frontend
@@ -211,3 +211,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-23 | T2.5 | Rôles de processus `api`, `worker`, `scheduler`, `all` (`EGEN_ROLE`, `python -m egen.bootstrap`) : 27 tests unitaires ; vérification avec de **vrais processus** : `api` seul ne traite aucune tâche, `worker` en traite et n'expose que la santé, seul `scheduler` déclenche les planifications, `all` identique à l'original. Constat : `enqueue` exige les gestionnaires dans le processus qui met en file (corrigé par une étape dédiée) ; un échec de mise en file bloque les planifications suivantes (→ T3.7). `operations/roles-de-processus.md`, `scripts/egen/check_roles.py` | branche `egen/p0-cadrage-socle` |
 | 2026-12-23 | maintenance | Nouvel avis `axios` (gravité haute) : `npm audit fix`, 0 vulnérabilité (voir `rapports/avis-securite-baseline.md` §4) | branche `egen/p0-cadrage-socle` |
 | 2026-12-23 | T2.6 | Configuration validée : registre de 64 variables (`backend/egen/config/`), validation au démarrage en **mode strict** (dès que `EGEN_ROLE` est défini : `ENVIRONMENT` obligatoire, types, fautes de frappe `EGEN_*` et clés `.env`, règles de `staging`/`production`) et mode tolérant sinon ; **démarrage strict** (`EGEN_STRICT_STARTUP`) ; `variables.md` généré ; contrôle automatique que toute variable lue par le code est documentée ; 59 tests ; lanceur refuse une configuration invalide (code 2). `scripts/egen/gen_variables_doc.py` | branche `egen/p0-cadrage-socle` |
+| 2026-12-24 | T2.7 | Secrets : `SecretProviderPort` (environnement, fichier), `*_FILE` pour tous les secrets (ADR-025), refus si les deux formes ou si le fichier est illisible, génération à l'installation (`python -m egen.secrets generate`), rotation documentée. **Fuite corrigée** : la validation T2.6 recopiait la valeur refusée d'un secret. Prouvé avec de vrais processus et un conteneur (`check_secrets.py --docker` : rien dans `inspect`, `logs`, l'environnement initial). Conteneur d'essai avec le `/usr` de l'hôte : à rejouer sur l'image officielle (T2.2, T2.4). `operations/secrets.md` | branche `egen/p0-cadrage-socle` |

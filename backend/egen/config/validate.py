@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from egen.config.variables import BY_NAME, ENVIRONMENTS, HARDENED_ENVIRONMENTS, Variable
+from egen.secrets import resolve_file_secrets, secret_names
 
 logger = logging.getLogger("egen.config")
 
@@ -89,22 +90,24 @@ def strict_startup_enabled(env: Mapping[str, str]) -> bool:
 
 def _check_type(var: Variable, raw: str) -> str | None:
     value = raw.strip()
+    # La valeur refusée d'un secret n'est jamais recopiée dans un message (donc jamais journalisée).
+    shown = "(masqué)" if var.secret else repr(raw)
     if var.kind == "int":
         try:
             int(value)
         except ValueError:
-            return f"{var.name}={raw!r} doit être un entier."
+            return f"{var.name}={shown} doit être un entier."
     elif var.kind == "float":
         try:
             float(value)
         except ValueError:
-            return f"{var.name}={raw!r} doit être un nombre."
+            return f"{var.name}={shown} doit être un nombre."
     elif var.kind == "bool" and value.lower() not in TRUE_VALUES | FALSE_VALUES:
-        return f"{var.name}={raw!r} doit valoir true ou false."
+        return f"{var.name}={shown} doit valoir true ou false."
     elif var.kind == "choice" and value.lower() not in var.choices:
-        return f"{var.name}={raw!r} doit être l'une des valeurs : {', '.join(var.choices)}."
+        return f"{var.name}={shown} doit être l'une des valeurs : {', '.join(var.choices)}."
     elif var.kind == "url" and value and "://" not in value:
-        return f"{var.name}={raw!r} doit être une adresse complète (avec `://`)."
+        return f"{var.name}={shown} doit être une adresse complète (avec `://`)."
     return None
 
 
@@ -136,6 +139,7 @@ def validate(env: Mapping[str, str], strict: bool, file_keys: set[str] | None = 
 
     # Variables EGEN_* inconnues, et clés du fichier .env inconnues : probablement des fautes de frappe
     candidates = {k for k in env if k.startswith("EGEN_")} | (file_keys or set())
+    candidates -= {f"{name}_FILE" for name in secret_names()}
     for name in sorted(candidates):
         if name not in BY_NAME:
             close = difflib.get_close_matches(name, list(BY_NAME), n=1, cutoff=0.8)
@@ -160,7 +164,10 @@ def check_or_raise(environ: Mapping[str, str] | None = None, dotenv_path: Path |
     """Valide la configuration du processus. Lève ``ConfigError`` en mode strict ; journalise en mode tolérant."""
     path = DEFAULT_ENV_FILE if dotenv_path is _UNSET else dotenv_path
     strict = is_strict(environ)
-    report = validate(effective_env(path, environ), strict, dotenv_keys(path))
+    env, secret_errors = resolve_file_secrets(effective_env(path, environ))
+    if secret_errors:  # bloquant dans les deux modes : jamais de repli sur une valeur par défaut
+        raise ConfigError(Report(errors=secret_errors, strict=strict).format())
+    report = validate(env, strict, dotenv_keys(path))
     if report.errors:
         raise ConfigError(report.format())
     if report.warnings:

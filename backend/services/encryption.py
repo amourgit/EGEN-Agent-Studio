@@ -37,6 +37,9 @@ class EncryptionService:
 
     def _initialize(self):
         """Initialize the encryption key from environment or fall back to a dev-only default."""
+        from egen.secrets import load_file_secrets
+
+        load_file_secrets()  # APP_ENCRYPTION_KEY_FILE : jamais de repli silencieux sur la clé publique (T2.7)
         environment = os.getenv("ENVIRONMENT", "development").strip().lower()
         key_str = os.getenv("APP_ENCRYPTION_KEY")
 

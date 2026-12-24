@@ -18,3 +18,13 @@ Liste vivante des fichiers de l'amont modifiés dans ce fork (voir [02-ARCHITECT
 | **Fichiers supprimés** | 31 fichiers backend (dont `api/mcp/`, `core/agents/specialized/`, `core/http/`, `orchestration/`, `api/schemas.py`), 28 fichiers frontend, `src-tauri/`, `src/lib/tauri-backend.ts`, `src/pages/CommunityPage.tsx` | Code mort (liste : `audit/code-mort.md`, `rapports/code-mort-retire.md`) | T1.11 |
 
 Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors dossiers `egen/` : `NOTICE`, `.github/workflows/egen-compliance.yml`.
+
+## T2.7 — Secrets
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/config.py` | Appel de `load_file_secrets()` après `load_dotenv` | Secrets fournis par `*_FILE` |
+| `backend/db/database.py` | Même appel avant la lecture de `DATABASE_URL` | Alembic et les scripts importent la base sans `config` |
+| `backend/services/encryption.py` | Même appel avant la lecture de `APP_ENCRYPTION_KEY` | Jamais de repli silencieux sur la clé publique |
+| `backend/scripts/backup_database.py` | Même appel avant la lecture de `DATABASE_URL` | Sauvegarde avec secrets par fichiers |
+| `.env.example` | Exemples `*_FILE` commentés | Documentation |

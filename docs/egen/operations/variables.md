@@ -9,6 +9,10 @@ Un contrôle automatique (`backend/tests/egen/test_config.py`) vérifie que ce f
 2. **Mode strict** : dès que `EGEN_ROLE` est défini (lanceur `python -m egen.bootstrap`, conteneurs), toute erreur ci-dessous **empêche le démarrage** avec un message qui dit quoi corriger.
 3. **Mode tolérant** : lancement historique `uvicorn main:app` sans `EGEN_ROLE` ; les mêmes problèmes sont signalés en avertissements.
 
+## Secrets par fichier
+
+Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) accepte la forme `<NOM>_FILE` : le chemin absolu d'un fichier contenant la valeur. Voir [secrets.md](secrets.md).
+
 ### Règles du mode strict
 
 - `ENVIRONMENT` est obligatoire (`development`, `test`, `staging`, `production`).
@@ -129,6 +133,7 @@ Un contrôle automatique (`backend/tests/egen/test_config.py`) vérifie que ce f
 | Variable | Type | Défaut | Obligatoire en | Secret | Rôle |
 |---|---|---|---|---|---|
 | `EGEN_ROLE` | choice (all, api, worker, scheduler, delivery, migrate) | `all` | — | non | Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation. |
+| `EGEN_SECRETS_FROM_FILE` | str | — | — | non | Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir. |
 | `EGEN_STRICT_STARTUP` | bool | — | — | non | Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon. |
 
-Total : 64 variables.
+Total : 65 variables.

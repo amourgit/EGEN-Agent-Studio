@@ -17,6 +17,10 @@ from dotenv import load_dotenv
 env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
 load_dotenv(env_path)
 
+from egen.secrets import load_file_secrets  # noqa: E402 - secrets fournis par *_FILE (T2.7)
+
+load_file_secrets()
+
 
 def get_api_key_from_db(key_name: str) -> Optional[str]:
     """
