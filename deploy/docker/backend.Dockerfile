@@ -19,7 +19,7 @@ FROM deps AS model
 ARG INCLUDE_EMBEDDINGS=true
 ARG EMBEDDING_REVISION=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
 ENV HF_HOME=/opt/models HF_HUB_DISABLE_PROGRESS_BARS=1
-RUN mkdir -p /opt/models && if [ "$INCLUDE_EMBEDDINGS" = "true" ]; then /opt/venv/bin/python -c "\
+RUN mkdir -p /opt/models/hub && if [ "$INCLUDE_EMBEDDINGS" = "true" ]; then /opt/venv/bin/python -c "\
 import pathlib; from huggingface_hub import snapshot_download; \
 path = snapshot_download('sentence-transformers/all-MiniLM-L6-v2', revision='$EMBEDDING_REVISION', \
     ignore_patterns=['onnx/*', 'openvino/*', '*.h5', '*.ot', '*.msgpack', 'pytorch_model.bin']); \
@@ -37,12 +37,14 @@ RUN apt-get update \
  && useradd --uid 10001 --no-create-home --home-dir /app/data --shell /usr/sbin/nologin egen
 COPY --from=deps /opt/venv /opt/venv
 COPY --from=model /opt/models /opt/models
+# LLAMA_INDEX_CACHE_DIR : LlamaIndex ignore HF_HOME et cherche le modèle dans son propre cache.
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     HOME=/app/data \
     HF_HOME=/opt/models \
     HF_HUB_OFFLINE=${HF_HUB_OFFLINE} \
+    LLAMA_INDEX_CACHE_DIR=/opt/models/hub \
     PLAYWRIGHT_BROWSERS_PATH=/opt/browsers \
     HOST=0.0.0.0
 RUN if [ "$INSTALL_BROWSER" = "true" ]; then playwright install --with-deps chromium && rm -rf /var/lib/apt/lists/*; fi \
@@ -51,7 +53,9 @@ RUN if [ "$INSTALL_BROWSER" = "true" ]; then playwright install --with-deps chro
 COPY backend /app/backend
 COPY LICENSE NOTICE /app/
 # Seuls emplacements inscriptibles : l'image fonctionne avec --read-only.
-RUN mkdir -p /app/data /app/backend/outputs /app/backend/storage \
+# Sans modèle embarqué, le cache doit être inscriptible (monter un volume sur /opt/models).
+RUN if [ "$INCLUDE_EMBEDDINGS" != "true" ]; then chown -R egen:egen /opt/models; fi \
+ && mkdir -p /app/data /app/backend/outputs /app/backend/storage \
  && chown -R egen:egen /app/data /app/backend/outputs /app/backend/storage
 VOLUME ["/app/data", "/app/backend/outputs", "/app/backend/storage", "/tmp"]
 WORKDIR /app/backend

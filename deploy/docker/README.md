@@ -10,7 +10,7 @@ Construction (racine du dépôt) : `docker build -f deploy/docker/backend.Docker
 | Argument | Défaut | Effet |
 |---|---|---|
 | `INSTALL_BROWSER` | `false` | ajoute Chromium (outils de navigation) |
-| `INCLUDE_EMBEDDINGS` | `true` | embarque le modèle d'embeddings ; avec `false`, passer aussi `HF_HUB_OFFLINE=0` |
+| `INCLUDE_EMBEDDINGS` | `true` | embarque le modèle d'embeddings ; avec `false`, passer aussi `HF_HUB_OFFLINE=0` et monter un volume sur `/opt/models` |
 | `PYTHON_IMAGE` | `python:3.12-slim@sha256:…` | image de base, figée par empreinte |
 
 Rôle : dernier argument (`all` par défaut, `api`, `worker`, `scheduler`, `migrate`). L'image est utilisable avec `--read-only` ; volumes : `/app/data`, `/app/backend/outputs`, `/app/backend/storage`, `/tmp`. Les fichiers de secrets doivent être lisibles par l'utilisateur `10001`.

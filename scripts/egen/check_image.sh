@@ -71,6 +71,10 @@ from sentence_transformers import SentenceTransformer
 fixture = json.loads(sys.argv[1])
 model = SentenceTransformer(fixture["model"], device="cpu")
 actual = model.encode(fixture["texts"], normalize_embeddings=True, show_progress_bar=False)
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+adapter = HuggingFaceEmbedding(model_name=fixture["model"], device="cpu", normalize=True)  # chemin de l'application
+np.testing.assert_allclose(np.asarray(adapter.get_text_embedding_batch(fixture["texts"])),
+                           np.asarray(fixture["vectors"]), rtol=0, atol=fixture["absolute_tolerance"])
 np.testing.assert_allclose(actual, np.asarray(fixture["vectors"]), rtol=0, atol=fixture["absolute_tolerance"])
 PY
 ok "modèle d'embeddings embarqué, vecteurs identiques à la référence, hors ligne"
