@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T2.3 — Image frontend**
+**T2.4 — Compose complet avec profils**
 
 ## Avancement par phase
 
@@ -57,7 +57,7 @@
 - [x] **T2.7** — Secrets
 - [x] **T2.8** — Migrations en production
 - [x] **T2.2** — Image backend
-- [ ] **T2.3** — Image frontend
+- [x] **T2.3** — Image frontend
 - [ ] **T2.4** — Compose complet avec profils
 - [ ] **T2.9** — Sauvegarde et restauration
 - [ ] **T2.10** — Chaîne de livraison (CI/CD)
@@ -214,3 +214,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-24 | T2.7 | Secrets : `SecretProviderPort` (environnement, fichier), `*_FILE` pour tous les secrets (ADR-025), refus si les deux formes ou si le fichier est illisible, génération à l'installation (`python -m egen.secrets generate`), rotation documentée. **Fuite corrigée** : la validation T2.6 recopiait la valeur refusée d'un secret. Prouvé avec de vrais processus et un conteneur (`check_secrets.py --docker` : rien dans `inspect`, `logs`, l'environnement initial). Conteneur d'essai avec le `/usr` de l'hôte : à rejouer sur l'image officielle (T2.2, T2.4). `operations/secrets.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-24 | T2.8 | Rôle ponctuel `migrate` (`--check`, `--wait`, verrou), deux chaînes (chaîne du fork créée, vide), garde de démarrage placée avant la création de tables. Base ancienne : les 4 rôles refusent ; après `migrate`, les 4 démarrent (`check_migrations.py`). « Révision de base amont » testée comme une installation LangConfig au commit de base (chaîne amont à jour, sans chaîne du fork) : adoptée sans perte. La déclaration Compose du service revient à T2.4. `operations/migrations.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-25 | T2.2 | Image backend (`deploy/docker/backend.Dockerfile`) : multi-étapes, base figée par empreinte, utilisateur 10001, lecture seule, rôle en argument, `/healthz`, modèle d'embeddings figé, navigateur en option. Workflow `EGEN images` : construction, contrôle sans Internet (rôles, secrets T2.7, migrations T2.8, vecteurs), Chromium, audit du verrouillage. Mesures : **4 379 Mo, 478 s** (bibliothèques GPU du verrouillage ; variante CPU à étudier). Outils de test hérités retirés de l'image. Avis corrigés : `pypdf`, `transformers` ; exception `pillow` jusqu'au 23/01/2027 (`operations/mise-a-jour-dependances.md` §7). Run 51711162975 | `acfba36` |
+| 2026-12-25 | T2.3 | Image de l'interface (`deploy/docker/web.Dockerfile`), nginx non-root en lecture seule, bases figées. `EGEN_API_UPSTREAM` choisie au démarrage et validée strictement ; `/api` et `/health` relayés, flux sans tampon (ADR-026). Même image testée avec deux adresses d'API (`check_web.py`, run 51715209046) : **29 Mo, 57 s**. `src/config/api.ts` ne fige plus `localhost:8780`. Liste des écarts avec l'amont complétée (T2.2, T2.3) | `dc77a81` |
