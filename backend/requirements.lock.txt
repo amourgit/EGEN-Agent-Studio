@@ -2043,7 +2043,7 @@ h11==0.16.0 \
     #   httpcore
     #   httpcore2
     #   uvicorn
-hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' \
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' \
     --hash=sha256:30366e18f5d4e44ebaf229371014cb49e40dc96797671ee409ec8f2d9ce58dc3 \
     --hash=sha256:314b8ad7f03acfa754cbe42f4e3776da9b5f5e53ee833a5de529ed098cceaaa2 \
     --hash=sha256:37ca99065226ae1795d51108603d3b7822e2f95b6e643aa10a10ab59d0704802 \
@@ -2211,7 +2211,6 @@ httpx==0.29.0 \
     #   anthropic
     #   google-adk
     #   google-genai
-    #   huggingface-hub
     #   langchain-core
     #   langgraph-sdk
     #   llama-index-core
@@ -2227,6 +2226,7 @@ httpx2==2.18.1 \
     --hash=sha256:72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372 \
     --hash=sha256:f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6
     # via
+    #   huggingface-hub
     #   langsmith
     #   openai
     #   weasel
@@ -2234,13 +2234,14 @@ httpx2-jsfetch==1.0 ; sys_platform == 'emscripten' \
     --hash=sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60 \
     --hash=sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32
     # via httpx2
-huggingface-hub==1.30.0 \
-    --hash=sha256:96ae0a8e99a234374a6fe43e989ebd21c04640b91ab2927e7e5773ba1131ca59 \
-    --hash=sha256:e6a6120bc8c8e2723d03648434ee247088cceb55ba7067e7d34d692cad5fdb57
+huggingface-hub==2.6.0 \
+    --hash=sha256:791b73d55fb6f9a9472398f85d95497934d4c9edf22ac100dbd6053ba5fa6dcb \
+    --hash=sha256:d3b9bd106a477dc45cff89c2dff8877ea5bb6938c0b8427dba02a8a7f6fcbe79
     # via
     #   -r backend/requirements.txt
     #   accelerate
     #   faster-whisper
+    #   kernels
     #   llama-index-embeddings-huggingface
     #   sentence-transformers
     #   timm
@@ -2410,6 +2411,61 @@ jsonschema-specifications==2025.9.1 \
     --hash=sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe \
     --hash=sha256:b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d
     # via jsonschema
+kernels==0.19.2 \
+    --hash=sha256:0d903f7d87a2438ce66dc750ff157952257a653a60dda0c002e6a06a3af72e3e \
+    --hash=sha256:0ef151ccbb5399f412350639ed58b8a1e37c199d693303de90e870eb3f4f326c \
+    --hash=sha256:0fcca173a80bae6362667036512e50981baf1d0e8ad381b2d4dae1dcd2803cf4 \
+    --hash=sha256:1613c7c3f9f24a5caedce6037430b3ed83ab450256eac21c1770755b260326fb \
+    --hash=sha256:2087a376e6f696be476b7f4302c85ab774333d9f0d289984e34c83e9bb37bcbc \
+    --hash=sha256:2d686e77d11347143ae3a87359783121b7dd6c5a65f2ed47bea14219fc672ab5 \
+    --hash=sha256:2fdd4c6b2f9ee53499351bd6908b0ae88b69ec9c77b0bab0b64afddfaa610399 \
+    --hash=sha256:304690c8523a385a561979f9851aa74a7a4458a1def5b1b9f9c203d2ab16a9c2 \
+    --hash=sha256:30d1b6ee6383d542714795d23fd49be0e19e266e01334c83572406ce7ce75992 \
+    --hash=sha256:3163906920a23e2646cf253cb90cb3789a4dcc0d1d644743d939b1c920d2bc88 \
+    --hash=sha256:33bd348afef3863edb7299aa5a75bae6f898a4b09dd351a194195f322af51245 \
+    --hash=sha256:3435c253e0f3252073a7c2066aa3db166919bbc309f1a1db1a4d4edef66f7ddb \
+    --hash=sha256:34670ced1090761e545d92aa6a3d3a99d79edda0b8398203bfb3cd412cd26171 \
+    --hash=sha256:3e6343f7004a4be9d1713eb2ab57c783b0ce16d59130a7c8566c18e55c06f050 \
+    --hash=sha256:42b9e44a6e57afaa2c8e28f5cdf981e9da3e59905838aacf401990198e2bc226 \
+    --hash=sha256:43f9d944b0fc9079868850859fcc26e858b2ef786f64f6fbab8dadcb60bdff2c \
+    --hash=sha256:462d2212fd3d351e4029f005f9c0c95821bba4640cf1886e3cf5f605a1ebcfa2 \
+    --hash=sha256:52c74fd412e5c1454f98b8ce083c29e2d5bbbdc05301bc9d4d58ea26e72b683f \
+    --hash=sha256:57c0076a671373ec07dcd44aced1930e1310cc7261a05db6276a19e9e5c55ec1 \
+    --hash=sha256:5cf01402eef524c4c0ed27ad764504126d816ffe3005bcd2035d2f2e0bf667c7 \
+    --hash=sha256:6246d11dc1c8e1fa0b186677442a75a3b0ae80ff988f8ec5065fb0f11355907d \
+    --hash=sha256:6ab48b3c0c34c866ec44f9a5f6f7db6ed52777142790d8ddf256424d4d805d03 \
+    --hash=sha256:6c236f9eedd1b1160c417f3aaeee62c37fa0b12988e809ca4a3762171b82dd4b \
+    --hash=sha256:6e1dfb363928aa0ed7a1bbcd128d436d381932f88701958a04172fee7bb8dc9b \
+    --hash=sha256:7d212a94ff46947217f42407779fba91fc15cefb105f5b87a8309191da1d34bb \
+    --hash=sha256:83ea6d1957781523f3af840d299d629aec5d9d077fab56e410eae97d19ebde17 \
+    --hash=sha256:8a58a0f76a91373ce0ad433fadffadf550f7008c4db65e3f0662e2f862c232d2 \
+    --hash=sha256:92207074a4ba490d4b86125a424e0122e0e70eee281643842385e3332b78cadb \
+    --hash=sha256:96480253d4566fb46e121136ac8b41369905e3a08d09363ed068627aefd824bc \
+    --hash=sha256:965aa0d2215d9571f1ebaa6e56245d9719e4f62c1ec361a601d8b4079b16e590 \
+    --hash=sha256:9f035de4dfb7581e8fbc9ef567a346b089af7bdaebdaa4c46f4f1f9b05007958 \
+    --hash=sha256:a3626092efd2df91a4105675455d5292283853b612d57867e9dbfdeebcc4b538 \
+    --hash=sha256:a8e7b130e4364e576f23baa07cf4fc31ade972c87b8e0d0b8d0264ace51ef6d6 \
+    --hash=sha256:af1707912ebdb59d1728c059166b22d4c5bcaf3b9d724c0b449320ac43126994 \
+    --hash=sha256:c049876aa6cc9579a0ec7b61afe2a74b98009c04c05dec4f30f7fa82f3e61642 \
+    --hash=sha256:c1df9bd38f9d283072be4f6365a120218e7a6fb1bacb88c62a829abf771f4882 \
+    --hash=sha256:cb65991a0b86e5e24d2b724ff5f6e038b61eb9187440a52a20b53b95b9c5f5ed \
+    --hash=sha256:cdeab53a0891251766ca0952379c6f498879e9058b0c221a7ea48101e4b3c48f \
+    --hash=sha256:cf64904fa743bfee4912cacb67b6babd30644efb998d7bf9609589f840257414 \
+    --hash=sha256:d044aa7481bde110a955d99813316104864818ad39346b463729c1dad0a57cdd \
+    --hash=sha256:d96c98058717b99295b72f418f090c30fd6965ac297aa5f971a565c309a8995a \
+    --hash=sha256:db010d49ff7538c18ae46d81fbf423c66f3e206cdc0ccdfbcf3f7f5edae6f7d7 \
+    --hash=sha256:db5fe10838086031577688b7b88d2584900f95c418741c68a3ccc16e99357b61 \
+    --hash=sha256:dc3783b9a0a65034a3181571b90ec39cdd3676b7fd941ec20f64b527c72c1db4 \
+    --hash=sha256:dd24a2c663685626e768fb5b19277ef2f4a0fbf3581c6df68d73663d4e7805fc \
+    --hash=sha256:e0325480c031827bae238a5edc06c690cc1244cbd196f336c3e742ecfd49ff8e \
+    --hash=sha256:e24b680c17d867ee6f656a0607a4d8eef7f190663fb084699231c56fb66b5365 \
+    --hash=sha256:e6876766c4525da1041e01fe717efc0475f201ccae16d024524a6e485aec6c2f \
+    --hash=sha256:e7c1a3c181a632d98f5afc17539e4441ab045ba6d7064756b1ef6a113e01f23b \
+    --hash=sha256:eeaca5eab914ab64087e8f52f3b17d5f60578bd46a84afc0e3941c548cba37fe \
+    --hash=sha256:f164c04a2229dedae75eefb739a869d84ea55ed17c67718e3f76bbf9d353320a \
+    --hash=sha256:fef6d06eb361e67b8f65af55d7e4935f3962bbecd8a8f3a5792162c732240489 \
+    --hash=sha256:ff572af40ec1a27f1d3d7209619483154c2e5a41e12ac856e5bf14ad37ffe190
+    # via transformers
 kiwisolver==1.5.1 ; python_full_version < '3.13' or sys_platform != 'win32' \
     --hash=sha256:007a5553dfc4f4e8d184f588a0200e2cd4b63a59cc8796df3c39909e679dc7a0 \
     --hash=sha256:0324cd2567259b7a095f6cf18a52b0ffc6f3de9e69528ff1bc0e7a37bd43ff1a \
@@ -4224,6 +4280,7 @@ packaging==26.4 \
     #   google-cloud-aiplatform
     #   google-cloud-bigquery
     #   huggingface-hub
+    #   kernels
     #   langchain-core
     #   langsmith
     #   marshmallow
@@ -5242,10 +5299,11 @@ pyparsing==3.3.4 \
     # via
     #   httplib2
     #   matplotlib
-pypdf==6.21.4 \
-    --hash=sha256:33e4fb41ca352810eb4e9838aa0d82d6888a5f8bf682f43e99cce5faa666255c \
-    --hash=sha256:c8817e3f888d47a087872ded69812c1ef30cacb871d6e053e0c00bbaf0bc2163
+pypdf==7.3.1 \
+    --hash=sha256:2068a8b29c28e498eb1c1fe531c53ef8f9be323252cb42fb9b3d1d3190ea91c3 \
+    --hash=sha256:b4ff1c72c540a8491e7bab197e34eb4f21db5d92e4c962a66b1cf4abf336e234
     # via
+    #   -r backend/requirements.txt
     #   unstructured
     #   unstructured-client
 pypdfium2==5.15.2 \
@@ -5461,6 +5519,7 @@ pyyaml==6.0.5 \
     #   ctranslate2
     #   google-adk
     #   huggingface-hub
+    #   kernels
     #   langchain-classic
     #   langchain-community
     #   langchain-core
@@ -6014,9 +6073,9 @@ scipy==1.18.1 \
     #   scikit-learn
     #   sentence-transformers
     #   unstructured-inference
-sentence-transformers==6.0.1 \
-    --hash=sha256:1c3b8d9403f87ad0c879638554f36cc85744f38a6a70d150fd7e964ca0e9935b \
-    --hash=sha256:b8888d72c707ba33c63aa30845850702dd5acadf1dd0d051436380bcebe4fd0f
+sentence-transformers==6.3.0 \
+    --hash=sha256:a19acbf76a958817136ee4e89f90b483255d77f3dc9a7309814f7600592c450e \
+    --hash=sha256:fb89d876edb6cb3a82b7a90f74bd7eb1118412ffabe56b249bd1884d35e705db
     # via
     #   -r backend/requirements.txt
     #   llama-index-embeddings-huggingface
@@ -6456,6 +6515,10 @@ tokenizers==0.23.3 \
     #   faster-whisper
     #   sentence-transformers
     #   transformers
+tomlkit==0.15.3 \
+    --hash=sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1 \
+    --hash=sha256:b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81
+    # via kernels
 torch==2.16.0 \
     --hash=sha256:0c0a04486a9f69773b6ad4cf6e0edd6a1776986f76b4f8e02cc6649b601d0b05 \
     --hash=sha256:0e50a896653ab77ee572147f240692a7917c12ee4834c94c83592ef5767cce55 \
@@ -6511,9 +6574,9 @@ tqdm==4.70.2 \
     #   spacy
     #   transformers
     #   unstructured
-transformers==5.16.1 \
-    --hash=sha256:17b0eac726ddc55e84ac58946063e0c6d37fd000c456b581f050ea0f4e822869 \
-    --hash=sha256:2f2d5b98a5ad3718713653734298fa620754ed683702a635ebb587df3ed29c7e
+transformers==5.25.1 \
+    --hash=sha256:2663b9160b61c67dc4d2f37b72686bf1a9266d678632451314ff810b513f0e7c \
+    --hash=sha256:9fa2d4745d7adc0162afcd0a9b520dd8eed3b1e354c44e820c637abc1c0d821c
     # via
     #   -r backend/requirements.txt
     #   sentence-transformers
@@ -6615,9 +6678,9 @@ tzlocal==5.4.5 \
     --hash=sha256:ba976898bad27945178c9ca25c222c19e322b30c10342b9f40b46714f70d2d5f \
     --hash=sha256:ecab534f6d65d9deb4c4ea52c121ab6dd5958e9b878e71dcb102578269752454
     # via google-adk
-unstructured==0.27.39 \
-    --hash=sha256:18a02312c801ff34a3b5af40d1dee85771d82aa6d6d7f8e07e838114895bf9ca \
-    --hash=sha256:9bc9d13a7000fe0726ff1a7550e931f2b3b0049fe1566b4b279d3da13960a8be
+unstructured==0.27.40 \
+    --hash=sha256:9a706cbe79344e44b240390b32f93fac98dbf500ee6678a7d6d80c87ed577b43 \
+    --hash=sha256:f24d844ee674b3b4229f172417b260929cbd5fd93392744595386e14c9dcaa22
     # via -r backend/requirements.txt
 unstructured-client==0.42.12 \
     --hash=sha256:50eb6717d8c6513b14b309fce8d6551354e433da982b7a9161a889d8e6a11166 \

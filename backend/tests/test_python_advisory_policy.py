@@ -16,9 +16,24 @@ SPEC.loader.exec_module(audit)
 TODAY = date(2026, 9, 25)
 
 
+# Jeu de données figé : les tests du moteur ne dépendent pas des exceptions réellement en cours.
+SAMPLE_POLICY = {"schema_version": 1, "exceptions": [{
+    "package": "nltk", "version": "3.10.3",
+    "aliases": ["GHSA-8mgp-746c-j5xp", "CVE-2026-81726", "PYSEC-2026-3740"],
+    "reason": "sample", "exposure_assessment": "sample", "reviewed_on": "2026-09-08", "expires": "2026-10-08",
+}]}
+
+
 @pytest.fixture
 def policy():
-    return json.loads((ROOT / "security/dependency-exceptions.json").read_text(encoding="utf-8"))
+    return deepcopy(SAMPLE_POLICY)
+
+
+@pytest.fixture
+def policy_file(tmp_path):
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps(SAMPLE_POLICY), encoding="utf-8")
+    return str(path)
 
 
 @pytest.fixture
@@ -38,13 +53,15 @@ def fixed_review_date(monkeypatch):
     monkeypatch.setattr(audit, "datetime", ReviewDateTime)
 
 
-def test_policy_contains_only_original_python_records(policy):
+def test_real_policy_is_valid():
+    """Le fichier réel est bien formé, et chaque exception est examinée à sa propre date (durée de 30 jours au plus)."""
+    policy = json.loads((ROOT / "security/dependency-exceptions.json").read_text(encoding="utf-8"))
     assert set(policy) == {"schema_version", "exceptions"}
-    assert {(item["package"], item["version"]) for item in policy["exceptions"]} == {
-        ("nltk", "3.10.3"),
-    }
-    assert all(item["reviewed_on"] == "2026-09-08" and item["expires"] == "2026-10-08"
-               for item in policy["exceptions"])
+    assert {(item["package"], item["version"]) for item in policy["exceptions"]} == {("pillow", "13.0.0")}
+    for item in policy["exceptions"]:
+        single = {"schema_version": 1, "exceptions": [item]}
+        clean = {"dependencies": [{"name": "x", "version": "1.0", "vulns": []}]}
+        assert audit.assess(clean, single, 0, date.fromisoformat(item["reviewed_on"])) == ([], [])
 
 
 def test_exact_exception_passes_and_remains_visible(report, policy):
@@ -148,7 +165,7 @@ def test_invalid_exception_window_or_version_rejected(report, policy, field, val
     ("unassessed", 1, "UNASSESSED nltk==3.10.3: NEW-1"),
 ])
 def test_cli_result_paths_resolve_complete_manifest(
-    tmp_path, monkeypatch, capsys, report, mode, expected_status, expected_message,
+    policy_file, tmp_path, monkeypatch, capsys, report, mode, expected_status, expected_message,
 ):
     if mode == "clean":
         report["dependencies"][0]["vulns"] = []
@@ -163,7 +180,7 @@ def test_cli_result_paths_resolve_complete_manifest(
 
     monkeypatch.setattr(audit.subprocess, "run", scan)
     destination = tmp_path / "report.json"
-    assert audit.main(["--report", str(destination)]) == expected_status
+    assert audit.main(["--policy", policy_file, "--report", str(destination)]) == expected_status
     assert expected_message in capsys.readouterr().out
     assert destination.read_text(encoding="utf-8") == output
     assert len(calls) == 1
@@ -181,32 +198,32 @@ def test_cli_result_paths_resolve_complete_manifest(
     (0, '{"dependencies": []}'),
     (1, '{"dependencies": [{"name": "x", "version": "1.0", "skip_reason": "network"}]}'),
 ])
-def test_cli_errors_replace_stale_report_and_fail(tmp_path, monkeypatch, capsys, status, output):
+def test_cli_errors_replace_stale_report_and_fail(policy_file, tmp_path, monkeypatch, capsys, status, output):
     destination = tmp_path / "report.json"
     destination.write_text('{"dependencies": [{"name": "old", "version": "1.0", "vulns": []}]}')
     monkeypatch.setattr(audit.subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess([], status, output, "scanner diagnostic"))
-    assert audit.main(["--report", str(destination)]) == 2
+    assert audit.main(["--policy", policy_file, "--report", str(destination)]) == 2
     assert destination.read_text(encoding="utf-8") == output
     diagnostic = capsys.readouterr().err
     assert "AUDIT ERROR" in diagnostic and "scanner diagnostic" in diagnostic
 
 
 @pytest.mark.parametrize("failure", [subprocess.TimeoutExpired("pip_audit", 600), OSError("scanner unavailable")])
-def test_cli_process_failure_is_not_success(tmp_path, monkeypatch, capsys, failure):
+def test_cli_process_failure_is_not_success(policy_file, tmp_path, monkeypatch, capsys, failure):
     def scan(*args, **kwargs):
         raise failure
 
     monkeypatch.setattr(audit.subprocess, "run", scan)
-    assert audit.main(["--report", str(tmp_path / "report.json")]) == 2
+    assert audit.main(["--policy", policy_file, "--report", str(tmp_path / "report.json")]) == 2
     assert "AUDIT ERROR" in capsys.readouterr().err
 
 
-def test_cli_expired_policy_fails_even_on_clean_scan(tmp_path, monkeypatch, capsys, policy, report):
+def test_cli_expired_policy_fails_even_on_clean_scan(policy_file, tmp_path, monkeypatch, capsys, policy, report):
     for item in policy["exceptions"]:
         item["expires"] = "2026-09-25"
     policy_path = tmp_path / "policy.json"
     policy_path.write_text(json.dumps(policy))
     report["dependencies"][0]["vulns"] = []
     monkeypatch.setattr(audit.subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess([], 0, json.dumps(report), ""))
-    assert audit.main(["--report", str(tmp_path / "report.json"), "--policy", str(policy_path)]) == 1
+    assert audit.main(["--policy", policy_file, "--report", str(tmp_path / "report.json"), "--policy", str(policy_path)]) == 1
     assert "EXPIRED" in capsys.readouterr().out

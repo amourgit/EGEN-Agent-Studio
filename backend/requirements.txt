@@ -43,9 +43,10 @@ llama-index
 llama-index-vector-stores-postgres
 llama-index-embeddings-huggingface
 llama-index-embeddings-openai
-sentence-transformers==6.0.1  # Supports patched Transformers 5; pinned MiniLM vectors regression-tested
-huggingface-hub==1.30.0
-transformers==5.16.1  # Fixes reported Transformers 4.x advisories
+sentence-transformers>=6.0.1,<7  # Supports patched Transformers 5; pinned MiniLM vectors regression-tested
+huggingface-hub>=2.4.0,<3  # exigé par transformers >=5.25
+transformers==5.25.1  # >=5.25.0 : CVE-2026-145808 (serveur `transformers serve`)
+pypdf>=7.2.0  # indirecte (unstructured) ; >=7.2.0 : CVE-2026-150312 (mémoire sur PDF piégé)
 pgvector
 numpy
 

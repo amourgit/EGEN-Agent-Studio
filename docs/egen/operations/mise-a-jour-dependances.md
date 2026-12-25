@@ -49,3 +49,15 @@ Retour arrière : annuler le commit de verrouillage (`git revert`) et réinstall
 ## 6. Vérification faite lors de T0.8
 
 Voir le journal du suivi. En résumé : environnement reconstruit **uniquement** depuis le verrouillage (276 paquets installés avec vérification d'empreintes, identiques au verrou), `pip check` propre, 731 tests réussis ; régénération idempotente ; désynchronisation volontairement provoquée détectée.
+
+## 7. Avis du 24 décembre 2026 (découverts pendant T2.2)
+| Paquet | Avant → après | Raison |
+|---|---|---|
+| `pypdf` | 6.21.4 → 7.3.1 | CVE-2026-150312 (mémoire sur PDF piégé) |
+| `transformers` | 5.16.1 → 5.25.1 | CVE-2026-145808 |
+| `huggingface-hub` | 1.30.0 → 2.6.0 | exigé par `transformers` 5.25 (version majeure) |
+| `sentence-transformers` | 6.0.1 → 6.3.0 | compatibilité avec `huggingface-hub` 2 |
+| `unstructured` | 0.27.39 → 0.27.40 | seule version acceptant `pypdf` 7. Publiée le 20 décembre, donc récente : acceptée pour appliquer le correctif |
+| `pillow` | 13.0.0 (inchangé) | CVE-2026-137940 sans correctif : exception jusqu'au 23 janvier 2027 |
+
+Cause de la découverte tardive : `ci.yml` n'audite que `main`. Le workflow `EGEN images` audite désormais les branches `egen/**`.

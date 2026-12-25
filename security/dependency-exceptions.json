@@ -2,18 +2,17 @@
   "schema_version": 1,
   "exceptions": [
     {
-      "package": "nltk",
-      "version": "3.10.3",
+      "package": "pillow",
+      "version": "13.0.0",
       "aliases": [
-        "GHSA-8mgp-746c-j5xp",
-        "CVE-2026-81726",
-        "PYSEC-2026-3740"
+        "CVE-2026-137940",
+        "GHSA-rr9w-vmjp-9cg9"
       ],
-      "reason": "No patched release published as of 2026-09-08; retained through LlamaIndex/unstructured RAG dependencies. Upgrade and reassess as soon as a fix exists.",
-      "exposure_assessment": "The application exposes document ingestion through context_document_indexer, without NLTK model import/export path configuration. No direct TransitionParser, AveragedPerceptron, save_to_json, or save_maxent_params calls found. Document-controlled content reaches unstructured; transitive model-artifact paths were not dynamically proven unreachable. NLTK pathsec is not an application containment boundary.",
-      "reviewed_on": "2026-09-08",
-      "expires": "2026-10-08",
-      "source": "https://github.com/advisories/GHSA-8mgp-746c-j5xp"
+      "reason": "Aucune version corrigée publiée au 2026-12-24. Dépendance requise par la génération d'images et l'analyse de documents. Monter dès publication.",
+      "exposure_assessment": "La faille (arrêt du processus) exige une division ou un modulo ImageMath par -1. Aucune occurrence d'ImageMath dans backend/ ni dans les dépendances installées hors PIL (recherche textuelle du 2026-12-24 ; pile d'apprentissage automatique non inspectée).",
+      "reviewed_on": "2026-12-24",
+      "expires": "2027-01-23",
+      "source": "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
     }
   ]
 }
