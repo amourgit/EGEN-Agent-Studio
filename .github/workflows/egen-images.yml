@@ -71,10 +71,6 @@ jobs:
           DOCKER_BUILDKIT=1 docker build -f deploy/docker/web.Dockerfile -t egen-web:ci . 2>&1 | tee build.log \
             || { echo "::error title=build web::$(grep -E 'ERROR|error' build.log | tail -6 | tr '\n' ' ')"; exit 1; }
           size=$(docker image inspect -f '{{.Size}}' egen-web:ci)
-          for base in node:22-alpine nginxinc/nginx-unprivileged:1.28-alpine; do
-            docker pull -q "$base" >/dev/null
-            echo "::notice title=base $base::$(docker inspect -f '{{index .RepoDigests 0}}' "$base")"
-          done
           echo "::notice title=mesures web::taille=$((size/1000000)) Mo ; construction=$(( $(date +%s)-start )) s"
       - name: Vérifier (deux adresses d'API, lecture seule)
         run: |
