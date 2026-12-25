@@ -145,19 +145,26 @@ def build_empty_image() -> None:
     subprocess.run(["docker", "import", "-", IMAGE], input=buffer.getvalue(), check=True, capture_output=True)
 
 
-def check_docker(directory: Path) -> None:
-    build_empty_image()
+def check_docker(directory: Path, image: str | None) -> None:
+    if image is None:
+        build_empty_image()
     env = base_env(directory)
     env.pop("HOME", None)
     env["PATH"] = "/usr/bin:/bin"
     env["HOME"] = "/tmp"
-    mounts = {"/usr", str(Path(sys.prefix).resolve()), str(ROOT), str(directory)}
+    # Image officielle : seuls les secrets sont montés. Sinon, l'interpréteur et le dépôt de l'hôte.
+    mounts = {str(directory)} if image else {"/usr", str(Path(sys.prefix).resolve()), str(ROOT), str(directory)}
+    if image:
+        env = {k: v for k, v in env.items() if k not in ("PATH", "HOME", "PYTHONPATH")}
     command = ["docker", "run", "-d", "--name", NAME, "--network", "host"]
     for path in sorted(mounts):
         command += ["-v", f"{path}:{path}:ro"]
     for key, value in env.items():
         command += ["-e", f"{key}={value}"]
-    command += ["-w", str(BACKEND), IMAGE, f"{sys.prefix}/bin/python", "-m", "egen.bootstrap", "api", "--port", str(PORT)]
+    if image:
+        command += [image, "api", "--port", str(PORT)]
+    else:
+        command += ["-w", str(BACKEND), IMAGE, f"{sys.prefix}/bin/python", "-m", "egen.bootstrap", "api", "--port", str(PORT)]
     subprocess.run(["docker", "rm", "-f", NAME], capture_output=True)
     try:
         subprocess.run(command, check=True, capture_output=True, text=True)
@@ -179,12 +186,14 @@ def check_docker(directory: Path) -> None:
         check("docker : aucun secret dans `logs`", bool(output) and not leaked(output), str(leaked(output)))
     finally:
         subprocess.run(["docker", "rm", "-f", NAME], capture_output=True)
-        subprocess.run(["docker", "rmi", IMAGE], capture_output=True)
+        if image is None:
+            subprocess.run(["docker", "rmi", IMAGE], capture_output=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docker", action="store_true")
+    parser.add_argument("--image", help="image officielle du backend (implique --docker, sans les essais sur l'hôte)")
     args = parser.parse_args()
     admin_url = make_url(os.environ["DATABASE_URL"])
     admin = create_engine(admin_url, isolation_level="AUTOCOMMIT")
@@ -206,15 +215,29 @@ def main() -> int:
         (directory / "database_url").write_text(url.render_as_string(hide_password=False) + "\n")
         (directory / "app_encryption_key").write_text(CANARIES["cle"] + "\n")
         (directory / "openai_api_key").write_text(CANARIES["openai"] + "\n")
+        if args.image:
+            directory.chmod(0o755)  # lisible par l'utilisateur 10001 ; le dossier parent reste privé
+            for secret in directory.iterdir():
+                secret.chmod(0o444)
+            migration = ["docker", "run", "--rm", "--network", "host", "-v", f"{directory}:{directory}:ro"]
+            for key, value in base_env(directory).items():
+                if key not in ("PATH", "HOME", "PYTHONPATH"):
+                    migration += ["-e", f"{key}={value}"]
+            migration += [args.image, "migrate"]
+        else:
+            migration = [sys.executable, "-m", "egen.bootstrap", "migrate"]
         schema = subprocess.run(
-            [sys.executable, "-m", "egen.bootstrap", "migrate"],
-            cwd=BACKEND, env=base_env(directory), capture_output=True, text=True, timeout=180,
+            migration, cwd=BACKEND, env=None if args.image else base_env(directory),
+            capture_output=True, text=True, timeout=300,
         )
         output = schema.stdout + schema.stderr
         check("`migrate` en production avec secrets par fichiers, sans les journaliser", schema.returncode == 0 and not leaked(output), output[-500:] if schema.returncode else "")
-        check_processes(directory)
-        if args.docker:
-            check_docker(directory)
+        if args.image:
+            check_docker(directory, args.image)
+        else:
+            check_processes(directory)
+            if args.docker:
+                check_docker(directory, None)
     finally:
         drop()
         shutil.rmtree(work, ignore_errors=True)

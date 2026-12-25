@@ -23,10 +23,15 @@ http {
     uwsgi_temp_path /tmp/nginx-uwsgi;
     scgi_temp_path /tmp/nginx-scgi;
 
+    # Proxy de confiance (EGEN_WEB_TRUSTED_PROXY) : seul lui peut indiquer l'adresse et le protocole du client.
+    geo $realip_remote_addr $from_proxy { default 0; @@TRUSTED_GEO@@ }
+    map "$from_proxy:$http_x_forwarded_proto" $client_proto { default $scheme; "1:https" https; }
+
     server {
         listen @@PORT@@;
         root @@WEB_ROOT@@;
         client_max_body_size @@MAX_BODY@@;
+        @@REAL_IP@@
 
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options SAMEORIGIN always;
@@ -48,7 +53,7 @@ http {
             proxy_set_header Host $http_host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $remote_addr;
-            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto $client_proto;
             proxy_ssl_server_name on;
             proxy_ssl_verify on;
             proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;

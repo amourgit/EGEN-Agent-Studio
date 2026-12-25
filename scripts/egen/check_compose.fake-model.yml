@@ -1,0 +1,18 @@
+# Réservé à la vérification : faux fournisseur de modèle, sans appel externe.
+services:
+  fake-model:
+    image: ${EGEN_BACKEND_IMAGE:-egen-agent-studio:local}
+    pull_policy: never
+    entrypoint: ["python", "-m", "uvicorn", "--app-dir", "/x/scripts/egen/baseline", "fake_openai:app", "--host", "0.0.0.0", "--port", "8766"]
+    healthcheck:
+      disable: true
+    volumes: ["../../scripts/egen/baseline:/x/scripts/egen/baseline:ro"]
+    networks: [egress]
+  api:
+    environment: &fake
+      OPENAI_BASE_URL: http://fake-model:8766/v1
+      OPENAI_API_BASE: http://fake-model:8766/v1
+      OPENAI_API_KEY_FILE: /run/providers/openai_api_key
+    volumes: ["../../scripts/egen/baseline:/x/scripts/egen/baseline:ro"]
+  worker:
+    environment: *fake

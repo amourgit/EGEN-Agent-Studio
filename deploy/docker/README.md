@@ -27,6 +27,7 @@ Vérification : `scripts/egen/check_image.sh egen-backend` (aussi exécutée par
 | `EGEN_API_UPSTREAM` | **obligatoire** | adresse du backend, `http(s)://hôte[:port]`, relayée pour `/api` et `/health` |
 | `PORT` | `8080` | port d'écoute |
 | `EGEN_WEB_MAX_BODY` | `100m` | taille maximale d'un envoi |
+| `EGEN_WEB_TRUSTED_PROXY` | — | adresse IPv4 du proxy placé devant : lui seul fixe l'adresse et le protocole du client |
 
 Utilisateur non-root, utilisable avec `--read-only`. Un nom d'hôte est résolu par le DNS du conteneur (`/etc/hosts` n'est pas consulté). Exemple : `docker run --read-only -p 127.0.0.1:8080:8080 -e EGEN_API_UPSTREAM=http://api:8780 egen-web`.
 

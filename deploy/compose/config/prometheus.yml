@@ -1,0 +1,7 @@
+# Les métriques de l'application arriveront avec T8.1 : seul Prometheus se surveille pour l'instant.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

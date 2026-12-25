@@ -41,6 +41,13 @@ def fake_api(name: str, port: int) -> ThreadingHTTPServer:
             pass
 
         def do_GET(self) -> None:
+            if self.path.startswith("/api/client"):
+                body = f"{self.headers.get('X-Forwarded-For')}|{self.headers.get('X-Forwarded-Proto')}".encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             self.send_response(200)
             if self.path.startswith("/api/stream"):
                 self.send_header("Content-Type", "text/event-stream")
@@ -131,8 +138,22 @@ def main() -> int:
                 log = web.stop()
             check(f"{name} : paramètres absents du journal d'accès", "jeton-canari" not in log)
 
+        spoof = {"X-Forwarded-For": "203.0.113.7", "X-Forwarded-Proto": "https"}
+        for label, trusted, expected in (
+            ("en-têtes d'un client ignorés", {}, "127.0.0.1|http"),
+            ("proxy de confiance pris en compte", {"EGEN_WEB_TRUSTED_PROXY": "127.0.0.1"}, "203.0.113.7|https"),
+            ("autre proxy ignoré", {"EGEN_WEB_TRUSTED_PROXY": "192.0.2.9"}, "127.0.0.1|http"),
+        ):
+            web = Web(image, {"EGEN_API_UPSTREAM": "http://127.0.0.1:8794", **trusted})
+            try:
+                seen = httpx.get(f"http://127.0.0.1:{WEB_PORT}/api/client", headers=spoof, timeout=10).text if web.ready() else "?"
+                check(label, seen == expected, seen)
+            finally:
+                web.stop()
+
         for label, env in {
             "adresse absente": {},
+            "proxy de confiance mal formé": {"EGEN_API_UPSTREAM": "http://a", "EGEN_WEB_TRUSTED_PROXY": "1.2.3.4;x"},
             "injection de configuration": {"EGEN_API_UPSTREAM": "http://a; return 200"},
             "adresse sur deux lignes": {"EGEN_API_UPSTREAM": "http://a\nhttp://b"},
             "identifiants dans l'adresse": {"EGEN_API_UPSTREAM": "http://u:p@api:8780"},

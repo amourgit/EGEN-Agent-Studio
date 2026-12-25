@@ -10,6 +10,7 @@ Les constats connus de l'amont (voir docs/egen/rapports/baseline.md) sont signal
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -19,7 +20,7 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "backend"))
 from core.templates.workflow_recipes import get_recipe_by_id, recipe_to_dict  # noqa: E402
 
-BASE = "http://127.0.0.1:8765"
+BASE = os.getenv("SMOKE_BASE", "http://127.0.0.1:8765")
 failures: list[str] = []
 
 

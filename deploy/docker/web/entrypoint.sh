@@ -25,6 +25,15 @@ matches "$UPSTREAM" 'https?://([A-Za-z0-9._-]+|\[[0-9A-Fa-f:]+\])(:[0-9]{1,5})?'
 matches "$PORT" '[0-9]{1,5}' || fail "PORT doit être un numéro de port."
 matches "$MAX_BODY" '[0-9]{1,6}[kKmMgG]?' || fail "EGEN_WEB_MAX_BODY doit être une taille (exemple : 100m)."
 
+TRUSTED="${EGEN_WEB_TRUSTED_PROXY:-}"
+TRUSTED_GEO=""
+REAL_IP=""
+if [ -n "$TRUSTED" ]; then
+    matches "$TRUSTED" '([0-9]{1,3}\.){3}[0-9]{1,3}' || fail "EGEN_WEB_TRUSTED_PROXY doit être une adresse IPv4."
+    TRUSTED_GEO="$TRUSTED 1;"
+    REAL_IP="set_real_ip_from $TRUSTED; real_ip_header X-Forwarded-For;"
+fi
+
 # Résolveur DNS du conteneur ; inutile si l'hôte est une adresse ou « localhost ».
 HOST="${UPSTREAM#*://}"
 HOST="${HOST%:*}"
@@ -37,7 +46,7 @@ elif [ "$HOST" = localhost ]; then
     UPSTREAM="$(printf '%s' "$UPSTREAM" | sed 's#://localhost#://127.0.0.1#')"
 fi
 
-sed -e "s#@@UPSTREAM@@#$UPSTREAM#" -e "s#@@RESOLVER@@#$RESOLVER#" -e "s#@@PORT@@#$PORT#" \
+sed -e "s#@@UPSTREAM@@#$UPSTREAM#" -e "s#@@TRUSTED_GEO@@#$TRUSTED_GEO#" -e "s#@@REAL_IP@@#$REAL_IP#" -e "s#@@RESOLVER@@#$RESOLVER#" -e "s#@@PORT@@#$PORT#" \
     -e "s#@@MAX_BODY@@#$MAX_BODY#" -e "s#@@WEB_ROOT@@#$WEB_ROOT#" -e "s#@@MIME_TYPES@@#$MIME_TYPES#" \
     "$TEMPLATE" > "$OUT"
 

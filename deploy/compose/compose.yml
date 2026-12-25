@@ -1,0 +1,238 @@
+# Copyright (c) 2026 CIVITAS. Tous droits réservés.
+# Plateforme complète sur un serveur (T2.4). Mode d'emploi : README.md de ce dossier.
+# Aucun port n'est publié hors de 127.0.0.1 tant que l'authentification n'existe pas (docs/egen/05-SECURITE.md).
+name: egen
+
+x-backend: &backend
+  image: ${EGEN_BACKEND_IMAGE:-egen-agent-studio:local}
+  pull_policy: ${EGEN_PULL_POLICY:-never}
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment: &backend-env
+    ENVIRONMENT: ${ENVIRONMENT:-production}
+    DEBUG: "false"
+    DATABASE_URL_FILE: /run/secrets/database_url
+    APP_ENCRYPTION_KEY_FILE: /run/secrets/app_encryption_key
+    # Clés de fournisseurs (facultatives) : déposer le fichier dans secrets/providers/.
+    OPENAI_API_KEY_FILE: ${OPENAI_API_KEY_FILE:-}
+    ANTHROPIC_API_KEY_FILE: ${ANTHROPIC_API_KEY_FILE:-}
+    GOOGLE_API_KEY_FILE: ${GOOGLE_API_KEY_FILE:-}
+    FORWARDED_ALLOW_IPS: ${EGEN_WEB_PREFIX:-172.30.250}.10
+  secrets: [database_url, app_encryption_key]
+  volumes: &backend-volumes
+    - app_data:/app/data
+    - app_outputs:/app/backend/outputs
+    - app_storage:/app/backend/storage
+    - ${EGEN_SECRETS_DIR:-./secrets}/providers:/run/providers:ro
+
+x-role: &role
+  <<: *backend
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: langconfig
+      POSTGRES_DB: langconfig
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U langconfig -d langconfig"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    build:
+      context: ../..
+      dockerfile: deploy/docker/backend.Dockerfile
+    pull_policy: ${EGEN_PULL_POLICY:-build}
+    command: ["migrate", "--wait", "120"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data]
+
+  api:
+    <<: *role
+    command: ["api"]
+    networks:
+      data: {}
+      egress: {}
+      web:
+        ipv4_address: ${EGEN_WEB_PREFIX:-172.30.250}.11
+
+  worker:
+    <<: *role
+    command: ["worker"]
+    networks: [data, egress]
+
+  scheduler:
+    <<: *role
+    command: ["scheduler"]
+    networks: [data, egress]
+
+  frontend:
+    image: ${EGEN_WEB_IMAGE:-egen-agent-studio-web:local}
+    build:
+      context: ../..
+      dockerfile: deploy/docker/web.Dockerfile
+    pull_policy: ${EGEN_PULL_POLICY:-build}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    environment:
+      EGEN_API_UPSTREAM: http://api:8780
+      EGEN_WEB_TRUSTED_PROXY: ${EGEN_WEB_PREFIX:-172.30.250}.20
+    ports: ["127.0.0.1:${EGEN_WEB_PORT:-8080}:8080"]
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      web:
+        ipv4_address: ${EGEN_WEB_PREFIX:-172.30.250}.10
+
+  # ---- Profil redis (aucun usage par l'application avant P3 et P5)
+  redis:
+    profiles: [redis]
+    image: redis:7-alpine
+    restart: unless-stopped
+    user: redis
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    command:
+      - sh
+      - -c
+      - 'umask 077; printf "requirepass %s\n" "$$(cat /run/secrets/redis_password)" > /tmp/redis.conf; exec redis-server /tmp/redis.conf --dir /data --appendonly yes'
+    secrets: [redis_password]
+    volumes: [redis_data:/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$(cat /run/secrets/redis_password)" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # ---- Profil local-models (les modèles sont téléchargés par l'opérateur)
+  ollama:
+    profiles: [local-models]
+    image: ollama/ollama:0.40.22
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    volumes: [ollama_data:/root/.ollama]
+    networks: [egress]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---- Profil observability (métriques de l'application : T8.1 ; collecte des journaux : T8.6)
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.13.7
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks: [observe]
+
+  loki:
+    profiles: [observability]
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    volumes: [loki_data:/loki]
+    networks: [observe]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    secrets: [grafana_password]
+    volumes:
+      - ./config/grafana-datasources.yml:/etc/grafana/provisioning/datasources/egen.yml:ro
+      - grafana_data:/var/lib/grafana
+    ports: ["127.0.0.1:${EGEN_GRAFANA_PORT:-3000}:3000"]
+    networks: [observe]
+
+  # ---- Profil proxy (TLS avec une autorité locale)
+  proxy:
+    profiles: [proxy]
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports: ["127.0.0.1:${EGEN_PROXY_PORT:-8443}:8443"]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      web:
+        ipv4_address: ${EGEN_WEB_PREFIX:-172.30.250}.20
+
+networks:
+  data:
+    internal: true
+  egress: {}
+  observe: {}
+  web:
+    ipam:
+      config:
+        - subnet: ${EGEN_WEB_PREFIX:-172.30.250}.0/24
+          ip_range: ${EGEN_WEB_PREFIX:-172.30.250}.128/25
+
+volumes:
+  postgres_data:
+  app_data:
+  app_outputs:
+  app_storage:
+  redis_data:
+  ollama_data:
+  prometheus_data:
+  loki_data:
+  grafana_data:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  database_url:
+    file: ${EGEN_SECRETS_DIR:-./secrets}/database_url
+  app_encryption_key:
+    file: ${EGEN_SECRETS_DIR:-./secrets}/app_encryption_key
+  postgres_password:
+    file: ${EGEN_SECRETS_DIR:-./secrets}/postgres_password
+  redis_password:
+    file: ${EGEN_SECRETS_DIR:-./secrets}/redis_password
+  grafana_password:
+    file: ${EGEN_SECRETS_DIR:-./secrets}/grafana_password
