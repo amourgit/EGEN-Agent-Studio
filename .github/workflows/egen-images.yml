@@ -17,6 +17,11 @@ concurrency:
 permissions:
   contents: read
 
+# `bash` explicite : active `pipefail`, sans quoi `commande | tee` masque l'échec.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   python-audit:
     name: Audit des dépendances Python
@@ -91,13 +96,11 @@ jobs:
       - name: Installer depuis zéro et vérifier chaque profil
         run: |
           scripts/egen/check_compose.sh
-          for image in $(grep -E '^    image: [a-z]' deploy/compose/compose.yml | awk '{print $2}' | sort -u); do
-            echo "::notice title=base $image::$(docker image inspect -f '{{index .RepoDigests 0}}' "$image")"
-          done
       - name: Rejouer le contrôle des secrets sur l'image officielle (T2.7)
         run: |
           python -m pip install httpx==0.28.1 sqlalchemy psycopg2-binary
           docker run -d --name egen-admin-db -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=ci-only pgvector/pgvector:pg16
           for _ in $(seq 1 60); do docker exec egen-admin-db pg_isready -h 127.0.0.1 -q && break; sleep 2; done
           DATABASE_URL=postgresql://postgres:ci-only@127.0.0.1:5432/postgres \
-            python scripts/egen/check_secrets.py --image egen-agent-studio:local
+            python scripts/egen/check_secrets.py --image egen-agent-studio:local 2>&1 | tee secrets.log \
+            || { echo "::error title=secrets::$(tail -c 1100 secrets.log | tr '\n' ' ')"; exit 1; }
