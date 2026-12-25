@@ -1,0 +1,71 @@
+# Copyright (c) 2026 CIVITAS. Tous droits réservés.
+# Interface statique et relais de l'API (T2.3, ADR-026). Les @@...@@ sont remplacés au démarrage.
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events { worker_connections 1024; }
+
+http {
+    include @@MIME_TYPES@@;
+    default_type application/octet-stream;
+    # Chemin sans paramètres : un jeton passé en paramètre ne doit pas être journalisé.
+    log_format path_only '$remote_addr [$time_iso8601] "$request_method $uri" $status $body_bytes_sent $request_time';
+    access_log /dev/stdout path_only;
+    server_tokens off;
+    sendfile on;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    client_body_temp_path /tmp/nginx-client;
+    proxy_temp_path /tmp/nginx-proxy;
+    fastcgi_temp_path /tmp/nginx-fastcgi;
+    uwsgi_temp_path /tmp/nginx-uwsgi;
+    scgi_temp_path /tmp/nginx-scgi;
+
+    server {
+        listen @@PORT@@;
+        root @@WEB_ROOT@@;
+        client_max_body_size @@MAX_BODY@@;
+
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+        location = /healthz {
+            access_log off;
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+
+        location ~ ^/(api|health)(/|$) {
+            # Une variable force la résolution DNS à chaque expiration : le backend peut être recréé.
+            @@RESOLVER@@
+            set $egen_upstream "@@UPSTREAM@@";
+            proxy_pass $egen_upstream$request_uri;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_ssl_server_name on;
+            proxy_ssl_verify on;
+            proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+            # Flux d'événements (SSE) : aucun tampon, connexions longues.
+            proxy_buffering off;
+            proxy_read_timeout 1h;
+        }
+
+        location /assets/ {
+            # Noms de fichiers à empreinte : mise en cache longue sans risque.
+            expires 1y;
+            try_files $uri =404;
+        }
+
+        location / {
+            expires -1;
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}

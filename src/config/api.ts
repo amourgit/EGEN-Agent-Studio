@@ -14,10 +14,10 @@
 
 // Get API base URL from environment variable.
 // - Vite dev server: default to '' so the dev proxy (vite.config.ts) routes /api.
-// - Production / Tauri builds: there is no proxy, so default to the local
-//   backend (http://localhost:8780) unless VITE_API_BASE_URL overrides it.
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '' : 'http://localhost:8780');
+// - Production: '' (same origin). The web server relays /api and /health to the
+//   backend chosen when it starts (EGEN_API_UPSTREAM), so one build works anywhere
+//   (ADR-026). VITE_API_BASE_URL still overrides it at build time.
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || '';
 
 /**
  * API Endpoints

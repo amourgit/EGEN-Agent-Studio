@@ -6,7 +6,7 @@ name: EGEN images
 on:
   push:
     branches: [main, 'egen/**']
-    paths: ['backend/**', 'deploy/**', 'security/**', 'scripts/check-python-advisories.py', 'scripts/egen/check_image.sh', '.github/workflows/egen-images.yml']
+    paths: ['backend/**', 'src/**', 'public/**', 'index.html', 'package.json', 'package-lock.json', 'vite.config.ts', 'scripts/egen/check_web.py', 'deploy/**', 'security/**', 'scripts/check-python-advisories.py', 'scripts/egen/check_image.sh', '.github/workflows/egen-images.yml']
   pull_request:
   workflow_dispatch:
 
@@ -55,3 +55,28 @@ jobs:
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p: p.chromium.launch().close()" || { echo "::error title=navigateur::Chromium ne démarre pas"; exit 1; }
           echo "::notice title=navigateur::Chromium démarre en lecture seule"
+
+  web-image:
+    name: Image de l'interface
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Construire
+        run: |
+          start=$(date +%s)
+          DOCKER_BUILDKIT=1 docker build -f deploy/docker/web.Dockerfile -t egen-web:ci . 2>&1 | tee build.log \
+            || { echo "::error title=build web::$(grep -E 'ERROR|error' build.log | tail -6 | tr '\n' ' ')"; exit 1; }
+          size=$(docker image inspect -f '{{.Size}}' egen-web:ci)
+          for base in node:22-alpine nginxinc/nginx-unprivileged:1.28-alpine; do
+            docker pull -q "$base" >/dev/null
+            echo "::notice title=base $base::$(docker inspect -f '{{index .RepoDigests 0}}' "$base")"
+          done
+          echo "::notice title=mesures web::taille=$((size/1000000)) Mo ; construction=$(( $(date +%s)-start )) s"
+      - name: Vérifier (deux adresses d'API, lecture seule)
+        run: |
+          python -m pip install httpx==0.28.1
+          python scripts/egen/check_web.py --image egen-web:ci

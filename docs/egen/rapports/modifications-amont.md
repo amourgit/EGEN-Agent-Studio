@@ -28,3 +28,17 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | `backend/services/encryption.py` | Même appel avant la lecture de `APP_ENCRYPTION_KEY` | Jamais de repli silencieux sur la clé publique |
 | `backend/scripts/backup_database.py` | Même appel avant la lecture de `DATABASE_URL` | Sauvegarde avec secrets par fichiers |
 | `.env.example` | Exemples `*_FILE` commentés | Documentation |
+
+## T2.2 — Avis de sécurité Python
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/requirements.txt` | `transformers` 5.25.1 ; `huggingface-hub` 2.x ; `sentence-transformers` devient une borne ; `pypdf>=7.2.0` ajouté | CVE-2026-145808, CVE-2026-150312 |
+| `security/dependency-exceptions.json` | Exception `nltk` expirée retirée ; exception `pillow` ajoutée | CVE-2026-137940 sans correctif |
+| `backend/tests/test_python_advisory_policy.py` | Jeu de données figé ; contrôle séparé du fichier réel | Les tests du moteur ne dépendent plus des exceptions en cours |
+
+## T2.3 — Image de l'interface
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `src/config/api.ts` | En production, adresse vide (même origine) au lieu de `http://localhost:8780` | Adresse choisie au démarrage du serveur web (ADR-026) |

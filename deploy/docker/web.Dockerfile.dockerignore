@@ -1,0 +1,17 @@
+# Liste blanche : seulement ce que la compilation de l'interface lit.
+*
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!tsconfig.node.json
+!postcss.config.js
+!biome.json
+!src
+!public
+!scripts/check-build.mjs
+!deploy/docker/web
+!LICENSE
+!NOTICE
+**/.env*

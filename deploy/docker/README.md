@@ -18,3 +18,16 @@ Rôle : dernier argument (`all` par défaut, `api`, `worker`, `scheduler`, `migr
 **Règle d'exposition** ([05-SECURITE.md](../../docs/egen/05-SECURITE.md)) : sans authentification (T4.1 à T4.3), ne publier le port que sur `127.0.0.1` (`-p 127.0.0.1:8780:8780`).
 
 Vérification : `scripts/egen/check_image.sh egen-backend` (aussi exécutée par le workflow `EGEN images`).
+
+## Image de l'interface
+`docker build -f deploy/docker/web.Dockerfile -t egen-web .`
+
+| Variable (au démarrage) | Défaut | Rôle |
+|---|---|---|
+| `EGEN_API_UPSTREAM` | **obligatoire** | adresse du backend, `http(s)://hôte[:port]`, relayée pour `/api` et `/health` |
+| `PORT` | `8080` | port d'écoute |
+| `EGEN_WEB_MAX_BODY` | `100m` | taille maximale d'un envoi |
+
+Utilisateur non-root, utilisable avec `--read-only`. Un nom d'hôte est résolu par le DNS du conteneur (`/etc/hosts` n'est pas consulté). Exemple : `docker run --read-only -p 127.0.0.1:8080:8080 -e EGEN_API_UPSTREAM=http://api:8780 egen-web`.
+
+Vérification : `python scripts/egen/check_web.py --image egen-web`.

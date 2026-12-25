@@ -159,6 +159,14 @@
 
 ---
 
+## ADR-026 — Interface : même origine, API relayée par le serveur web
+**Statut :** Acceptée
+**Décision :** L'interface compilée appelle des adresses relatives. Le serveur web de son image relaie `/api` et `/health` vers `EGEN_API_UPSTREAM`, lue au démarrage.
+**Raisons :** une seule compilation pour tous les environnements ; une partie des appels hérités est déjà relative ; aucune ouverture CORS tant que l'authentification n'existe pas.
+**Conséquences :** le backend doit être joignable par le serveur web, pas par le navigateur. Exposer l'interface expose l'API : la règle de `05-SECURITE.md` s'applique. Le backend voit l'adresse du serveur web ; sa limitation de débit par adresse exige `FORWARDED_ALLOW_IPS` (T2.4).
+
+---
+
 ## Comment ajouter une décision
 1. Copier un bloc ci-dessus avec le numéro suivant.
 2. Renseigner statut, décision, raisons, conséquences.
