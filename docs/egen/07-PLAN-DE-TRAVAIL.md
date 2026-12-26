@@ -350,10 +350,10 @@
 - **Validation** : tests de démarrage pour chaque combinaison `ENVIRONMENT` × `EGEN_AUTH_MODE`.
 
 ### T4.3 — Authentification de toutes les routes
-- **Dépend de** : T1.1, T3.6, T4.1
-- **Objet** : intergiciel global ; liste explicite des routes publiques (`/healthz`, `/readyz`, éventuellement `/metrics`) ; adaptation de l'interface web ; branchement du jeton comme clé de limitation de débit.
+- **Dépend de** : T1.1, T4.1
+- **Objet** : intergiciel global ; liste explicite des routes publiques (`/healthz`, `/readyz`, éventuellement `/metrics`) ; adaptation de l'interface web ; jeton comme clé de la limitation de débit en place (une seule réplique `api` tant que T3.1 et T3.6 ne sont pas faites).
 - **Livrables** : intergiciel ; test de parcours de toutes les routes déclarées.
-- **Validation** : le test échoue si une route non listée répond sans authentification ; l'interface fonctionne avec un jeton ; la limitation de débit (T3.6) utilise désormais le jeton comme clé.
+- **Validation** : le test échoue si une route non listée répond sans authentification ; l'interface fonctionne avec un jeton ; la limitation de débit en place utilise le jeton comme clé (limitation partagée entre répliques : T3.6).
 
 ### T4.4 — Portées techniques et `AuthorizationPort`
 - **Dépend de** : T4.3

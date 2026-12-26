@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T3.1 — Rôles réellement répliquables**
+**T4.3 — Authentification de toutes les routes**
 
 ## Avancement par phase
 
@@ -68,14 +68,14 @@
 
 ### PHASE P3 — Fiabilité d'exécution et montée en charge
 
-- [ ] **T3.1** — Rôles réellement répliquables
-- [ ] **T3.2** — Bus d'événements interchangeable
-- [ ] **T3.3** — Sessions d'agents sans état local ; fin du repli silencieux
-- [ ] **T3.4** — File de tâches durable
-- [ ] **T3.5** — Annulation et échéances
-- [ ] **T3.6** — Limitation de débit et quotas partagés
-- [ ] **T3.7** — Planificateur et déclencheurs fiables
-- [ ] **T3.8** — Arrêt gracieux
+- [-] **T3.1** — Rôles réellement répliquables
+- [-] **T3.2** — Bus d'événements interchangeable
+- [-] **T3.3** — Sessions d'agents sans état local ; fin du repli silencieux
+- [-] **T3.4** — File de tâches durable
+- [-] **T3.5** — Annulation et échéances
+- [-] **T3.6** — Limitation de débit et quotas partagés
+- [-] **T3.7** — Planificateur et déclencheurs fiables
+- [-] **T3.8** — Arrêt gracieux
 - [ ] **T3.9** — Budgets, garde-fous et interrupteur général
 - [ ] **T3.10** — Tests de résilience
 
@@ -220,3 +220,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T2.9 | `backup.sh` / `restore.sh` (Compose) : base par les outils du serveur, volumes, rétention, refus d'une sauvegarde altérée ou d'une autre clé avant toute écriture. Testé en CI : sauvegarde, destruction, restauration, intégrité, agent exécuté. La clé est à sauvegarder à part. `backup_database.py` (hors Compose) reste limité à la base : écart avec l'objet de la tâche. `operations/sauvegarde-restauration.md` | `2aae7a5` |
 | 2026-12-26 | T2.10 à T2.14 | **Différées** sur décision du responsable (« chemin court », à reprendre ensuite) : chaîne de livraison, versions, hors ligne, Kubernetes, procédures | — |
 | 2026-12-26 | T4.2 | Hors développement, démarrage refusé sans authentification valide (indépendamment du mode strict) ; `EGEN_CORS_ORIGINS` (aucune origine par défaut en production, `*` refusé) ; avertissements. Les routes restent ouvertes jusqu'à T4.3. `operations/authentification.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | Ordre | T4.3 avancée : sa dépendance à T3.6 est retirée du plan, pour protéger l'API au plus tôt. **Phase P3 différée.** Constat : l'interface exécute les workflows dans le processus `api` (tâche d'arrière-plan), pas dans le `worker` ; événements en direct et approbations humaines vivent en mémoire. Le critère de T3.1 exige donc d'abord T3.2 et T3.4. **Une seule réplique `api`** jusque-là | — |
