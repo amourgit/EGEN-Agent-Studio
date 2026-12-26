@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("create")
     create.add_argument("--name", required=True)
-    create.add_argument("--scopes", required=True, help="portées séparées par des virgules")
+    create.add_argument("--scopes", required=True, help="parmi read, execute, write, approve, admin (séparées par des virgules)")
     create.add_argument("--ttl-days", type=int, default=90)
     commands.add_parser("list")
     rotate = commands.add_parser("rotate")
@@ -55,7 +55,12 @@ def main(argv: list[str] | None = None) -> int:
             print("Jeton révoqué.", file=sys.stderr)
         else:
             if args.command == "create":
-                identifier, token = tokens.create(args.name, [s.strip() for s in args.scopes.split(",") if s.strip()], args.ttl_days)
+                from egen.authorization import SCOPES
+
+                scopes = [s.strip() for s in args.scopes.split(",") if s.strip()]
+                if set(scopes) - set(SCOPES):
+                    raise ValueError(f"portées connues : {', '.join(SCOPES)}")
+                identifier, token = tokens.create(args.name, scopes, args.ttl_days)
             else:
                 identifier, token = tokens.rotate(args.id, args.ttl_days, args.overlap_hours)
             print(f"Jeton {identifier} créé. Le conserver maintenant : il ne sera plus affiché.", file=sys.stderr)

@@ -14,12 +14,18 @@ from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 from fastapi.testclient import TestClient
 
+from egen.authorization import audit
 from egen.identity.http import AuthenticationMiddleware, Authenticator, authenticator, is_public
 from egen.identity.oauth_state import new_state, valid_state
 from egen.identity.ports import IdentityError, Principal
 from egen.identity.session import build_router
 
 GOOD = "egen_bon"
+
+
+@pytest.fixture(autouse=True)
+def no_audit_database(monkeypatch):
+    monkeypatch.setattr(audit, "record", lambda *args: None)
 
 
 class FakeIdentity:

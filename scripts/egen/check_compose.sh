@@ -41,6 +41,13 @@ web="http://127.0.0.1:$EGEN_WEB_PORT"
   || fail "connexion du navigateur"
 curl -fsS -b "$WORK/jar" "$web/api/projects/" >/dev/null || fail "le cookie de session n'ouvre pas l'API"
 ok "sans jeton : refus ; connexion par cookie à travers l'interface"
+TOKEN_R="$("${FAKE[@]}" exec -T api python -m egen.identity create --name lecteur --scopes read 2>/dev/null | tail -1)"
+curl -fsS -H "Authorization: Bearer $TOKEN_R" "$web/api/projects/" >/dev/null || fail "lecture refusée au jeton de lecture"
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN_R" -H 'Content-Type: application/json' -d '{"name":"x"}' "$web/api/projects/")" = 403 ] \
+  || fail "un jeton de lecture peut écrire"
+[ "$("${FAKE[@]}" exec -T postgres psql -U langconfig -d langconfig -Atc "SELECT count(*) FROM egen_audit_log WHERE subject='service:lecteur' AND NOT allowed")" = 1 ] \
+  || fail "refus absent du journal d'audit"
+ok "portées : lecture permise, écriture refusée et journalisée"
 "${FAKE[@]}" exec -T -e SMOKE_TOKEN="$TOKEN_A" -e SMOKE_BASE=http://frontend:8080 -e PYTHONPATH=/app/backend api \
   python /x/scripts/egen/baseline/smoke_baseline.py || fail "test de fumée (agent, flux, workflow) via l'interface"
 ok "agent, flux d'événements et workflow exécutés à travers l'interface"

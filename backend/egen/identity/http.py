@@ -23,6 +23,9 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
+from egen.authorization import audit
+from egen.authorization.policy import AuthorizationPort, ScopePolicy
+from egen.authorization.tools import act_as, release
 from egen.config.cors import cors_origins
 from egen.config.variables import HARDENED_ENVIRONMENTS
 from egen.identity.factory import build_identity
@@ -57,6 +60,7 @@ class Authenticator:
         self._env = env
         self._identity = identity
         self._failures: dict[str, deque[float]] = {}
+        self.policy: AuthorizationPort = ScopePolicy()
 
     @property
     def env(self) -> Mapping[str, str]:
@@ -75,6 +79,22 @@ class Authenticator:
 
             self._identity = build_identity(self.env, engine)
         return self._identity
+
+    def authorize(self, principal: Principal, method: str, path: str) -> JSONResponse | None:
+        """``None`` : autorisé ; sinon la réponse de refus."""
+        decision = self.policy.route(principal, method, path)
+        if audit.must_record(decision):
+            try:
+                audit.record(principal, f"{method} {path}", decision)
+            except Exception:  # noqa: BLE001 - une action sensible sans trace n'est pas exécutée
+                logger.error("Journal d'audit indisponible : action refusée.", exc_info=True)
+                return JSONResponse({"message": "Audit indisponible.", "status_code": 503}, status_code=503)
+        if decision.allowed:
+            return None
+        return JSONResponse(
+            {"error": "AuthorizationError", "message": f"La portée « {decision.required} » est requise.", "status_code": 403},
+            status_code=403,
+        )
 
     def throttled(self, client: str) -> bool:
         history = self._failures.get(client)
@@ -166,7 +186,17 @@ class AuthenticationMiddleware:
             )
             return await response(scope, receive, send)
         scope.setdefault("state", {})["principal"] = principal
-        return await self.app(scope, receive, send)
+        if not public:
+            refusal = await run_in_threadpool(self.auth.authorize, principal, method if scope["type"] == "http" else "GET", scope["path"])
+            if refusal is not None:
+                if scope["type"] == "websocket":
+                    return await send({"type": "websocket.close", "code": 1008})
+                return await refusal(scope, receive, send)
+        restriction = act_as(principal)  # les outils lancés par cette requête ont les droits de l'appelant (T4.4)
+        try:
+            return await self.app(scope, receive, send)
+        finally:
+            release(restriction)
 
 
 authenticator = Authenticator()

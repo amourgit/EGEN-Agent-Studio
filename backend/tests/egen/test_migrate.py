@@ -108,7 +108,7 @@ def test_upstream_installation_is_adopted_without_data_loss(database):
     url, engine = database
     assert _migrate(url).returncode == 0
     with engine.begin() as connection:
-        connection.execute(text("DROP TABLE alembic_version_egen, egen_api_tokens"))
+        connection.execute(text("DROP TABLE alembic_version_egen, egen_api_tokens, egen_audit_log"))
         connection.execute(text("INSERT INTO projects (name) VALUES ('conservé')"))
     assert _state(engine) is SchemaState.OUTDATED
     result = _migrate(url)
@@ -186,3 +186,18 @@ def test_token_commands_after_migration(database):
         assert token not in str(connection.execute(text("SELECT * FROM egen_api_tokens")).fetchall())
     assert _run(url, "egen.identity", "revoke", identifier).returncode == 0
     assert "révoqué" in _run(url, "egen.identity", "list").stdout
+
+
+def test_audit_log_is_written(database, monkeypatch):
+    url, engine = database
+    assert _migrate(url).returncode == 0
+    import db.database
+    from egen.authorization import audit
+    from egen.authorization.policy import Decision
+    from egen.identity.ports import Principal
+
+    monkeypatch.setattr(db.database, "engine", engine)
+    audit.record(Principal("service:t", "service", frozenset(), "id"), "POST /api/x", Decision(False, "write", "portee_manquante"))
+    with engine.connect() as connection:
+        row = connection.execute(text("SELECT subject, action, required, allowed, reason FROM egen_audit_log")).one()
+    assert tuple(row) == ("service:t", "POST /api/x", "write", False, "portee_manquante")
