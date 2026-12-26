@@ -133,7 +133,12 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 | Variable | Type | Défaut | Obligatoire en | Secret | Rôle |
 |---|---|---|---|---|---|
 | `EGEN_ROLE` | choice (all, api, worker, scheduler, delivery, migrate) | `all` | — | non | Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation. |
+| `EGEN_AUTH_MODE` | choice (tokens, oidc, tokens+oidc, none) | — | — | non | Authentification : jetons de service, OIDC, les deux, ou aucune (développement seulement). |
+| `EGEN_OIDC_ISSUER` | str | — | — | non | Émetteur attendu des jetons OIDC. |
+| `EGEN_OIDC_AUDIENCE` | str | — | — | non | Audience attendue des jetons OIDC. |
+| `EGEN_OIDC_JWKS_URL` | str | — | — | non | Adresse des clés publiques de signature (JWKS). |
+| `EGEN_OIDC_ALGORITHMS` | str | — | — | non | Algorithmes de signature acceptés, séparés par des virgules (défaut `RS256`). |
 | `EGEN_SECRETS_FROM_FILE` | str | — | — | non | Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir. |
 | `EGEN_STRICT_STARTUP` | bool | — | — | non | Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon. |
 
-Total : 65 variables.
+Total : 70 variables.

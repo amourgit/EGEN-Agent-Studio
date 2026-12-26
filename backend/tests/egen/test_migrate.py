@@ -108,7 +108,7 @@ def test_upstream_installation_is_adopted_without_data_loss(database):
     url, engine = database
     assert _migrate(url).returncode == 0
     with engine.begin() as connection:
-        connection.execute(text("DROP TABLE alembic_version_egen"))
+        connection.execute(text("DROP TABLE alembic_version_egen, egen_api_tokens"))
         connection.execute(text("INSERT INTO projects (name) VALUES ('conservé')"))
     assert _state(engine) is SchemaState.OUTDATED
     result = _migrate(url)
@@ -148,7 +148,41 @@ def test_concurrent_migrations(database):
     assert _state(engine) is SchemaState.CURRENT
 
 
+def test_roles_can_start_together_after_migrate(database):
+    """La création simultanée des tables LangGraph faisait échouer un rôle : `migrate` les crée désormais seul."""
+    url, engine = database
+    assert _migrate(url).returncode == 0
+    tables = set(inspect(engine).get_table_names())
+    assert {"checkpoints", "checkpoint_migrations", "store", "store_migrations"} <= tables
+    code = ("import asyncio; import config\n"
+            "from core.workflows.checkpointing.manager import setup_checkpointing\n"
+            "asyncio.run(setup_checkpointing())")
+    env = {**os.environ, "DATABASE_URL": url, "ENVIRONMENT": "development"}
+    processes = [subprocess.Popen([sys.executable, "-c", code], cwd=BACKEND, env=env,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for _ in range(4)]
+    outputs = [(p.communicate(timeout=180)[0], p.returncode) for p in processes]
+    assert [code for _, code in outputs] == [0, 0, 0, 0], outputs[0][0][-800:]
+    assert not any("Store initialization failed" in output for output, _ in outputs)
+
+
 def test_unreachable_database_fails_without_leaking_the_password():
     result = _migrate("postgresql://u:canari-mdp@127.0.0.1:1/x", "--wait", "1")
     assert result.returncode == 2
     assert "canari-mdp" not in result.stdout + result.stderr
+
+
+def test_token_commands_after_migration(database):
+    """T4.1 : de la base vide au jeton utilisable, puis révoqué ; le jeton n'est écrit qu'une fois."""
+    url, engine = database
+    assert _migrate(url).returncode == 0
+    created = _run(url, "egen.identity", "create", "--name", "ci", "--scopes", "admin")
+    assert created.returncode == 0, created.stderr
+    token = created.stdout.strip()
+    assert token.startswith("egen_") and token not in created.stderr
+    listed = _run(url, "egen.identity", "list").stdout
+    assert "ci" in listed and token not in listed
+    identifier = listed.split()[0]
+    with engine.connect() as connection:
+        assert token not in str(connection.execute(text("SELECT * FROM egen_api_tokens")).fetchall())
+    assert _run(url, "egen.identity", "revoke", identifier).returncode == 0
+    assert "révoqué" in _run(url, "egen.identity", "list").stdout

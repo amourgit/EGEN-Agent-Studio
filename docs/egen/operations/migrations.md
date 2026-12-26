@@ -23,6 +23,8 @@ python -m egen.bootstrap migrate --check      # n'écrit rien ; code 0 : à jour
 | révision inconnue (`unknown`) | **refus** : la base est plus récente que le code |
 | tables sans révision (`unversioned`) | **refus** : voir §5 |
 
+Dans tous les cas, `migrate` crée ou met à jour ensuite les tables de reprise et de mémoire de LangGraph : créées au démarrage par plusieurs rôles à la fois, elles provoquaient des collisions.
+
 Un verrou consultatif PostgreSQL fait attendre toute migration lancée en même temps.
 
 ## 3. Garde de démarrage

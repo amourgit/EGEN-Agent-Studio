@@ -42,3 +42,9 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | Fichier | Modification | Raison |
 |---|---|---|
 | `src/config/api.ts` | En production, adresse vide (même origine) au lieu de `http://localhost:8780` | Adresse choisie au démarrage du serveur web (ADR-026) |
+
+## T4.1 — Identité
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/requirements.txt` | `PyJWT[crypto]` déclaré (déjà présent comme dépendance indirecte) | Vérification des jetons OIDC |

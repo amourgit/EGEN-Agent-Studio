@@ -16,6 +16,7 @@ Un verrou consultatif PostgreSQL empêche deux migrations simultanées.
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -75,6 +76,26 @@ def _upgrade_egen(engine: Engine) -> None:
         connection.commit()
 
 
+def _setup_checkpoint_tables(database_url: str) -> None:
+    """Tables de reprise et de mémoire de LangGraph. Créées ici, par un seul processus : lancés ensemble, les rôles se
+    heurteraient en les créant au démarrage. Rejoué à chaque fois (une mise à jour de LangGraph peut en ajouter)."""
+    from langgraph.checkpoint.postgres import PostgresSaver
+    from langgraph.store.postgres import PostgresStore
+
+    url = os.getenv("ASYNC_DB_URL") or database_url
+    url = url.replace("postgresql+asyncpg://", "postgresql://").replace("postgresql+psycopg2://", "postgresql://")
+    for factory in (PostgresSaver, PostgresStore):
+        with factory.from_conn_string(url) as component:
+            component.setup()
+
+
+def _acquire_lock(connection) -> None:
+    # Attente par essais successifs : une requête bloquée garderait un instantané, et `CREATE INDEX CONCURRENTLY`
+    # (tables LangGraph) l'attendrait à son tour (interblocage).
+    while not connection.execute(text("SELECT pg_try_advisory_lock(:key)"), {"key": LOCK_KEY}).scalar():
+        time.sleep(0.5)
+
+
 def migrate(database_url: str, wait_seconds: float = 0) -> SchemaStatus:
     """Applique ce qui manque et retourne l'état final. Sans effet si le schéma est à jour."""
     from db.database import Base
@@ -83,7 +104,7 @@ def migrate(database_url: str, wait_seconds: float = 0) -> SchemaStatus:
     try:
         _wait_for_database(engine, wait_seconds)
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
-            lock.execute(text("SELECT pg_advisory_lock(:key)"), {"key": LOCK_KEY})  # libéré à la fermeture
+            _acquire_lock(lock)  # libéré à la fermeture
             with engine.connect() as connection:
                 status = inspect_schema(connection)
             logger.info("État du schéma : %s (%s)", status.state.value, status.details)
@@ -98,6 +119,7 @@ def migrate(database_url: str, wait_seconds: float = 0) -> SchemaStatus:
                 _upgrade_upstream()
                 _upgrade_egen(engine)
                 Base.metadata.create_all(bind=engine)
+            _setup_checkpoint_tables(database_url)
             with engine.connect() as connection:
                 status = inspect_schema(connection)
     finally:

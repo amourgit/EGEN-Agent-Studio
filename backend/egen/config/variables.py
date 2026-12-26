@@ -109,6 +109,11 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("PORT", G_LAUNCH, "int", "Port d'écoute du lanceur (défaut selon le rôle : 8780, 8781, 8782).", owner="egen"),
     # ---- EGEN
     Variable("EGEN_ROLE", G_EGEN, "choice", "Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation.", "all", owner="egen", choices=("all", "api", "worker", "scheduler", "delivery", "migrate")),
+    Variable("EGEN_AUTH_MODE", G_EGEN, "choice", "Authentification : jetons de service, OIDC, les deux, ou aucune (développement seulement).", choices=("tokens", "oidc", "tokens+oidc", "none"), owner="egen"),
+    Variable("EGEN_OIDC_ISSUER", G_EGEN, "str", "Émetteur attendu des jetons OIDC.", owner="egen"),
+    Variable("EGEN_OIDC_AUDIENCE", G_EGEN, "str", "Audience attendue des jetons OIDC.", owner="egen"),
+    Variable("EGEN_OIDC_JWKS_URL", G_EGEN, "str", "Adresse des clés publiques de signature (JWKS).", owner="egen"),
+    Variable("EGEN_OIDC_ALGORITHMS", G_EGEN, "str", "Algorithmes de signature acceptés, séparés par des virgules (défaut `RS256`).", owner="egen"),
     Variable("EGEN_SECRETS_FROM_FILE", G_EGEN, "str", "Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir.", owner="egen"),
     Variable("EGEN_STRICT_STARTUP", G_EGEN, "bool", "Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon.", owner="egen"),
 )
