@@ -18,6 +18,7 @@ from typing import Dict, Any, List, Optional, Callable
 from pydantic import BaseModel, Field, ValidationError, create_model
 from urllib.parse import urlparse
 import httpx
+from egen.egress.client import check_connection_string, egress_client
 import json
 import re
 import os
@@ -601,7 +602,7 @@ class ToolFactory:
                         body = json.dumps(body_template)
 
                 # Make the initial request
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.request(
                         method=method,
                         url=url,
@@ -691,7 +692,7 @@ class ToolFactory:
                         else:
                             poll_url = poll_url_template.format(**kwargs) if poll_url_template else url
 
-                        async with httpx.AsyncClient(timeout=timeout) as poll_client:
+                        async with egress_client(timeout=timeout) as poll_client:
                             response = await poll_client.get(
                                 url=poll_url,
                                 headers=formatted_headers
@@ -813,7 +814,7 @@ class ToolFactory:
                     payload["channel"] = default_channel
 
                 # Send to Slack
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.post(
                         webhook_url,
                         json=payload
@@ -946,7 +947,7 @@ class ToolFactory:
                     payload["embeds"] = [embed]
 
                 # Send to Discord
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.post(
                         target_webhook,
                         json=payload
@@ -1076,7 +1077,7 @@ class ToolFactory:
                         if tag_ids:
                             payload["tags"] = tag_ids
 
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    async with egress_client(timeout=timeout) as client:
                         response = await client.post(
                             f"{api_base}/posts",
                             headers=headers,
@@ -1104,7 +1105,7 @@ class ToolFactory:
                     if status:
                         payload["status"] = status
 
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    async with egress_client(timeout=timeout) as client:
                         response = await client.post(
                             f"{api_base}/posts/{post_id}",
                             headers=headers,
@@ -1120,7 +1121,7 @@ class ToolFactory:
                     if not post_id:
                         return "Error: post_id is required for publish_post action"
 
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    async with egress_client(timeout=timeout) as client:
                         response = await client.post(
                             f"{api_base}/posts/{post_id}",
                             headers=headers,
@@ -1136,7 +1137,7 @@ class ToolFactory:
                     if not post_id:
                         return "Error: post_id is required for delete_post action"
 
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    async with egress_client(timeout=timeout) as client:
                         response = await client.delete(
                             f"{api_base}/posts/{post_id}",
                             headers=headers
@@ -1150,7 +1151,7 @@ class ToolFactory:
                     if not post_id:
                         return "Error: post_id is required for get_post action"
 
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    async with egress_client(timeout=timeout) as client:
                         response = await client.get(
                             f"{api_base}/posts/{post_id}",
                             headers=headers
@@ -1180,7 +1181,7 @@ class ToolFactory:
             """Convert category names to IDs"""
             try:
                 cat_ids = []
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     for cat in category_names:
                         if isinstance(cat, int):
                             cat_ids.append(cat)
@@ -1203,7 +1204,7 @@ class ToolFactory:
             """Convert tag names to IDs, creating new tags if needed"""
             try:
                 tag_ids = []
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     for tag in tag_names:
                         if isinstance(tag, int):
                             tag_ids.append(tag)
@@ -1341,7 +1342,7 @@ class ToolFactory:
             }
 
             try:
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.post(
                         "https://api.openai.com/v1/images/generations",
                         json=payload,
@@ -1433,7 +1434,7 @@ class ToolFactory:
                 }
 
                 # Call OpenAI API
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.post(
                         "https://api.openai.com/v1/images/generations",
                         json=payload,
@@ -1516,7 +1517,7 @@ class ToolFactory:
                 }
 
                 # Call OpenAI Sora API (endpoint subject to change)
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.post(
                         "https://api.openai.com/v1/videos/generations",
                         json=payload,
@@ -1694,7 +1695,7 @@ class ToolFactory:
                     url = endpoint
 
                 # Call the appropriate API
-                async with httpx.AsyncClient(timeout=timeout) as client:
+                async with egress_client(timeout=timeout) as client:
                     response = await client.post(
                         url,
                         json=payload,
@@ -1902,7 +1903,7 @@ class ToolFactory:
                 logger.info(f"Calling Veo API: mode={mode}, model={model}, endpoint=predictLongRunning")
 
                 # Call Google AI Studio API - this starts an async operation
-                async with httpx.AsyncClient(timeout=60) as client:
+                async with egress_client(timeout=60) as client:
                     response = await client.post(
                         endpoint,
                         json=payload,
@@ -2066,6 +2067,7 @@ class ToolFactory:
                         return f"Error: Read-only mode enabled. Query contains forbidden keyword."
 
                 # Connect and execute
+                await check_connection_string(connection_string, 5432)  # T4.7
                 conn = await asyncpg.connect(connection_string, timeout=timeout)
 
                 # Limit rows
@@ -2142,6 +2144,7 @@ class ToolFactory:
                 # Format: mysql://user:pass@host:port/database
                 parsed = urlparse(connection_string)
 
+                await check_connection_string(connection_string, 3306)  # T4.7
                 conn = await aiomysql.connect(
                     host=parsed.hostname,
                     port=parsed.port or 3306,
@@ -2229,6 +2232,7 @@ class ToolFactory:
                     return "Error: database and collection parameters are required"
 
                 # Connect to MongoDB
+                await check_connection_string(connection_string, 27017)  # T4.7
                 client = AsyncIOMotorClient(connection_string, serverSelectionTimeoutMS=timeout * 1000)
                 db = client[database_name]
                 collection = db[collection_name]

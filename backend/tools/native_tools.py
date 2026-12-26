@@ -27,6 +27,7 @@ import sys
 from langchain_core.tools import StructuredTool, tool
 from langchain_community.tools import DuckDuckGoSearchRun
 import httpx
+from egen.egress.client import egress_client
 import os
 from tools.public_http import public_http_client
 
@@ -194,7 +195,7 @@ async def web_search(query: str, max_results: int = 5) -> str:
             "Upgrade-Insecure-Requests": "1",
         }
 
-        async with httpx.AsyncClient(timeout=15, headers=headers) as client:
+        async with egress_client(timeout=15, headers=headers) as client:
             response = await client.post(url, data=params)
             response.raise_for_status()
 
@@ -289,7 +290,7 @@ async def _yahoo_search_fallback(query: str, max_results: int = 5) -> Optional[s
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         }
         
-        async with httpx.AsyncClient(timeout=10, headers=headers) as client:
+        async with egress_client(timeout=10, headers=headers) as client:
             response = await client.get(url)
             if response.status_code != 200:
                 return None
@@ -1444,7 +1445,7 @@ async def generate_image(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=120) as client:
+        async with egress_client(timeout=120) as client:
             response = await client.post(
                 "https://api.openai.com/v1/images/generations",
                 json=payload,

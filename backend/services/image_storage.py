@@ -13,6 +13,7 @@ Ensures images persist beyond API URL expiration and can be bundled with exports
 import os
 import hashlib
 import httpx
+from egen.egress.client import egress_client
 import logging
 from pathlib import Path
 from typing import Optional, Dict, Any, List
@@ -71,7 +72,7 @@ class ImageStorageService:
 
             # Download image
             logger.info(f"Downloading image from: {image_url}")
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with egress_client(timeout=30) as client:
                 response = await client.get(image_url)
                 response.raise_for_status()
 

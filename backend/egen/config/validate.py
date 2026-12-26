@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from egen.config.cors import parse_origins
+from egen.egress.policy import parse_rule
 from egen.config.variables import BY_NAME, ENVIRONMENTS, HARDENED_ENVIRONMENTS, Variable
 from egen.identity.factory import MODES
 from egen.identity.oidc import ALLOWED_ALGORITHMS
@@ -142,6 +143,11 @@ def _check_access(env: Mapping[str, str], environment: str | None, report: Repor
     elif environment == "development" and mode in ("", "none"):
         report.warnings.append("AUCUNE AUTHENTIFICATION : quiconque atteint l'API peut tout faire. Poste local uniquement.")
 
+    for entry in filter(str.strip, env.get("EGEN_EGRESS_ALLOW", "").split(",")):
+        try:
+            parse_rule(entry)
+        except ValueError:
+            errors.append(f"EGEN_EGRESS_ALLOW : entrée invalide {entry.strip()!r}.")
     refused = parse_origins(env.get("EGEN_CORS_ORIGINS", ""))[1]
     if refused:
         errors.append(f"EGEN_CORS_ORIGINS : origine(s) refusée(s) {', '.join(map(repr, refused))} (forme schéma://hôte[:port], sans « * »).")

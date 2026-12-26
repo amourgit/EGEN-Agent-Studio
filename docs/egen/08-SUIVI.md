@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T4.7 — Contrôle de sortie réseau**
+**T4.8 — Durcissement des outils fichiers et processus**
 
 ## Avancement par phase
 
@@ -87,7 +87,7 @@
 - [x] **T4.4** — Portées techniques et `AuthorizationPort`
 - [-] **T4.5** — Contexte d'acteur et `scope_ref`
 - [-] **T4.6** — Classes de risque et approbations configurables
-- [ ] **T4.7** — Contrôle de sortie réseau
+- [x] **T4.7** — Contrôle de sortie réseau
 - [ ] **T4.8** — Durcissement des outils fichiers et processus
 - [ ] **T4.9** — Secrets : rotation et non-fuite
 - [ ] **T4.10** — Journal d'audit renforcé
@@ -224,3 +224,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T4.3 | Toutes les routes exigent une identité (liste publique figée par un test qui parcourt les routes) ; cookie de session `HttpOnly` et écran de connexion, vérifié dans un vrai navigateur (`check_login.mjs`) ; limitation de débit par jeton, `X-Forwarded-For` plus cru ; webhook anonyme : signature exigée. **Failles corrigées** : XSS et absence de `state` au retour Google. Portées : T4.4. `operations/authentification.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T4.4 | `AuthorizationPort` et portées `read`/`execute`/`write`/`approve`/`admin` ; non classé = `admin`. Table par route générée et contrôlée par test, matrice route × portée. Outils : contrôle avant tout outil LangChain avec les droits du lanceur, y compris en tâche d'arrière-plan. Journal `egen_audit_log` (refus et actions ; écriture impossible = refus). `operations/authentification.md`, `portees.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T4.5, T4.6 | **Différées** (« chemin court ») : cloisonnement des données par `scope_ref`, politique d'approbation par classe de risque | — |
+| 2026-12-26 | T4.7 | `egen/egress` : public sur ports web, privé seulement si listé (`EGEN_EGRESS_ALLOW`), lien local refusé, vérification à la connexion. Appliqué aux outils natifs et personnalisés, images, bases de données ; un test interdit tout nouvel appel direct. Non couverts : fournisseurs de modèles, processus MCP (T4.8). Webhooks sortants et connecteurs n'existent pas encore. `operations/sorties-reseau.md` | branche `egen/p0-cadrage-socle` |

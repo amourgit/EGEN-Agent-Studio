@@ -110,6 +110,9 @@ VARIABLES: tuple[Variable, ...] = (
     # ---- EGEN
     Variable("EGEN_ROLE", G_EGEN, "choice", "Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation.", "all", owner="egen", choices=("all", "api", "worker", "scheduler", "delivery", "migrate")),
     Variable("EGEN_AUTH_MODE", G_EGEN, "choice", "Authentification : jetons de service, OIDC, les deux, ou aucune (développement seulement).", choices=("tokens", "oidc", "tokens+oidc", "none"), owner="egen"),
+    Variable("EGEN_EGRESS_ALLOW", G_EGEN, "str", "Destinations internes autorisées aux outils : `hôte[:port]`, `*.domaine`, plages CIDR, séparées par des virgules.", owner="egen"),
+    Variable("EGEN_EGRESS_PUBLIC", G_EGEN, "bool", "`false` : aucune sortie publique pour les outils (défaut `true`).", owner="egen"),
+    Variable("EGEN_EGRESS_PUBLIC_PORTS", G_EGEN, "str", "Ports admis vers des destinations publiques (défaut `80,443,8080,8443`).", owner="egen"),
     Variable("EGEN_CORS_ORIGINS", G_EGEN, "str", "Origines web admises, séparées par des virgules. Vide : outils de développement en `development`, aucune ailleurs.", owner="egen"),
     Variable("EGEN_OIDC_ISSUER", G_EGEN, "str", "Émetteur attendu des jetons OIDC.", owner="egen"),
     Variable("EGEN_OIDC_AUDIENCE", G_EGEN, "str", "Audience attendue des jetons OIDC.", owner="egen"),

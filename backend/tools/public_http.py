@@ -8,49 +8,18 @@ their normal behavior. Redirects use the same connection pool and policy.
 """
 
 from contextlib import contextmanager
-from ipaddress import ip_address, ip_network
+from ipaddress import ip_address
 import socket
 
 import anyio
 import httpcore
 import httpx
 
+from egen.egress.policy import EgressDenied, EgressPolicy
+
 
 class OutboundHTTPBlocked(httpx.RequestError):
     """An untrusted URL cannot be contacted under the public-network policy."""
-
-
-_TRANSLATION_NETWORKS = (
-    ip_network("64:ff9b::/96"),
-    ip_network("64:ff9b:1::/48"),
-)
-
-
-def _public_address(value: str) -> str:
-    if "%" in value:
-        raise OutboundHTTPBlocked("Outbound HTTP blocked: scoped IP addresses are not allowed")
-    try:
-        address = ip_address(value)
-    except ValueError as exc:
-        raise OutboundHTTPBlocked("Outbound HTTP blocked: invalid resolved address") from exc
-    if address.version == 6 and address.ipv4_mapped:
-        return _public_address(str(address.ipv4_mapped))
-    if (
-        not address.is_global
-        or address.is_multicast
-        or address.is_reserved
-        or address.is_loopback
-        or address.is_link_local
-        or address.is_unspecified
-    ):
-        raise OutboundHTTPBlocked("Outbound HTTP blocked: destination is not a public address")
-    if address.version == 6:
-        # Transition/translation mechanisms can embed a non-public IPv4 target.
-        if address.sixtofour or address.teredo or any(
-            address in network for network in _TRANSLATION_NETWORKS
-        ):
-            raise OutboundHTTPBlocked("Outbound HTTP blocked: IPv6 transition addresses are not allowed")
-    return str(address)
 
 
 class PublicNetworkBackend(httpcore.AsyncNetworkBackend):
@@ -58,6 +27,13 @@ class PublicNetworkBackend(httpcore.AsyncNetworkBackend):
 
     def __init__(self):
         self._backend = httpcore.AnyIOBackend()
+        self._policy = EgressPolicy.from_env()  # T4.7 : liste blanche interne, ports publics
+
+    def _check(self, host, address, port):
+        try:
+            return self._policy.check(host, address, port)
+        except EgressDenied as exc:
+            raise OutboundHTTPBlocked(f"Outbound HTTP blocked: {exc}") from None
 
     async def connect_tcp(
         self, host, port, timeout=None, local_address=None, socket_options=None
@@ -71,7 +47,7 @@ class PublicNetworkBackend(httpcore.AsyncNetworkBackend):
                 except ValueError:
                     literal = None
                 if literal is not None:
-                    addresses = [_public_address(str(literal))]
+                    addresses = [self._check(host, str(literal), port)]
                 else:
                     try:
                         answers = await anyio.getaddrinfo(host, port, type=socket.SOCK_STREAM)
@@ -81,7 +57,7 @@ class PublicNetworkBackend(httpcore.AsyncNetworkBackend):
                     for family, _, _, _, sockaddr in answers:
                         if family not in (socket.AF_INET, socket.AF_INET6):
                             raise OutboundHTTPBlocked("Outbound HTTP blocked: unsupported address family")
-                        address = _public_address(sockaddr[0])
+                        address = self._check(host, sockaddr[0], port)
                         if address not in addresses:
                             addresses.append(address)
                     if not addresses:

@@ -28,6 +28,8 @@ from core.model_validators import workflow_validator
 from core.versioning import check_version_conflict, format_lock_version_error
 
 logger = logging.getLogger(__name__)
+from egen.egress.client import egress_get
+
 router = APIRouter(prefix="/api/workflows", tags=["workflows"])
 
 
@@ -2104,9 +2106,9 @@ async def export_execution_to_word(
                         image_url = match.group(1)
                         try:
                             # Download image
-                            response = requests.get(image_url, timeout=10)
-                            if response.status_code == 200:
-                                image_stream = io.BytesIO(response.content)
+                            status, content = egress_get(image_url, timeout=10)  # T4.7
+                            if status == 200:
+                                image_stream = io.BytesIO(content)
                                 doc.add_picture(image_stream, width=Inches(5))
                                 # Add caption
                                 caption = doc.add_paragraph()

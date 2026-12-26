@@ -18,6 +18,10 @@ x-backend: &backend
     EGEN_OIDC_AUDIENCE: ${EGEN_OIDC_AUDIENCE:-}
     EGEN_OIDC_JWKS_URL: ${EGEN_OIDC_JWKS_URL:-}
     EGEN_CORS_ORIGINS: ${EGEN_CORS_ORIGINS:-}
+    # Sorties réseau des outils (T4.7) : destinations internes permises.
+    EGEN_EGRESS_ALLOW: ${EGEN_EGRESS_ALLOW:-}
+    EGEN_EGRESS_PUBLIC: ${EGEN_EGRESS_PUBLIC:-}
+    EGEN_EGRESS_PUBLIC_PORTS: ${EGEN_EGRESS_PUBLIC_PORTS:-}
     DATABASE_URL_FILE: /run/secrets/database_url
     APP_ENCRYPTION_KEY_FILE: /run/secrets/app_encryption_key
     # Clés de fournisseurs (facultatives) : déposer le fichier dans secrets/providers/.

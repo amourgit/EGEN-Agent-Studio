@@ -12,6 +12,7 @@ in LangChain agents. Converts various attachment formats to LangChain message co
 
 import base64
 import httpx
+from egen.egress.client import egress_client
 import logging
 from typing import List, Dict, Any, Optional, Union
 
@@ -80,7 +81,7 @@ async def fetch_url_as_base64(url: str, timeout: float = 30.0) -> Optional[str]:
         Base64-encoded content or None if failed
     """
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with egress_client(timeout=timeout) as client:
             response = await client.get(url)
             response.raise_for_status()
             return base64.b64encode(response.content).decode("utf-8")
