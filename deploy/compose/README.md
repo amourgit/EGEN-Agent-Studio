@@ -27,5 +27,8 @@ Tous les ports sont liés à `127.0.0.1`. Ne pas les ouvrir avant l'authentifica
 - `down` conserve les données ; `down -v` les **détruit**.
 - Secrets : [secrets.md](../../docs/egen/operations/secrets.md). Le mot de passe PostgreSQL n'est lu qu'à la création de la base.
 
+## Sauvegarde
+`deploy/compose/backup.sh`, puis `deploy/compose/restore.sh <dossier> --yes` : voir [sauvegarde-restauration.md](../../docs/egen/operations/sauvegarde-restauration.md).
+
 ## Vérification
 `scripts/egen/check_compose.sh` (aussi dans le workflow `EGEN images`).

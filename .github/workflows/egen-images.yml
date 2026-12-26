@@ -96,6 +96,8 @@ jobs:
       - name: Installer depuis zéro et vérifier chaque profil
         run: |
           scripts/egen/check_compose.sh
+      - name: Sauvegarder, détruire, restaurer (T2.9)
+        run: scripts/egen/check_backup.sh
       - name: Rejouer le contrôle des secrets sur l'image officielle (T2.7)
         run: |
           # Mêmes versions que le verrouillage : un paquet non figé a changé de pilote par défaut.
