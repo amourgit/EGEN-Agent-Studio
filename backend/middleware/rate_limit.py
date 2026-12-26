@@ -155,18 +155,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         Returns:
             str: Client IP address
         """
-        # Check X-Forwarded-For header (proxy/load balancer)
-        forwarded_for = request.headers.get("X-Forwarded-For")
-        if forwarded_for:
-            # Take the first IP in the list (original client)
-            return forwarded_for.split(",")[0].strip()
-
-        # Check X-Real-IP header
-        real_ip = request.headers.get("X-Real-IP")
-        if real_ip:
-            return real_ip
-
-        # Fallback to client.host
+        # T4.3 : le jeton vérifié est la clé. Sinon l'adresse, telle qu'établie par le serveur à partir des seuls
+        # proxys de confiance (FORWARDED_ALLOW_IPS) : un en-tête fourni par le client n'est jamais cru ici.
+        principal = request.scope.get("state", {}).get("principal")
+        if principal is not None:
+            return f"{principal.subject}:{principal.token_id or ''}"
         return request.client.host if request.client else "unknown"
 
     def _is_rate_limited(self, ip_address: str) -> bool:

@@ -19,8 +19,8 @@ ok() { echo "OK     $1"; }
 cleanup() { docker compose down -v --remove-orphans >/dev/null 2>&1 || true; rm -rf "$WORK" 2>/dev/null || sudo -n rm -rf "$WORK" || true; }
 trap cleanup EXIT
 
-smoke() {
-  docker compose exec -T -e SMOKE_BASE=http://frontend:8080 -e PYTHONPATH=/app/backend api \
+smoke() {  # le jeton créé avant la sauvegarde doit rester valable après la restauration
+  docker compose exec -T -e SMOKE_TOKEN="$TOKEN" -e SMOKE_BASE=http://frontend:8080 -e PYTHONPATH=/app/backend api \
     python /x/scripts/egen/baseline/smoke_baseline.py || fail "$1"
 }
 sql() { docker compose exec -T postgres psql -U langconfig -d langconfig -Atc "$1"; }
@@ -34,6 +34,8 @@ counts() {
 printf 'fake-key\n' > "$EGEN_SECRETS_DIR/providers/openai_api_key"
 chmod 444 "$EGEN_SECRETS_DIR/providers/openai_api_key"
 docker compose up -d --wait --wait-timeout 420 || fail "démarrage"
+TOKEN="$(docker compose exec -T api python -m egen.identity create --name check --scopes admin 2>/dev/null | tail -1)"
+[[ "$TOKEN" == egen_* ]] || fail "création du jeton"
 smoke "données initiales"
 for volume in data backend/outputs backend/storage; do
   docker compose exec -T api sh -c "echo temoin-$volume > '/app/$volume/temoin egen.txt'" || fail "témoin $volume"

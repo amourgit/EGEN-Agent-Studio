@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T4.3 — Authentification de toutes les routes**
+**T4.4 — Portées techniques et `AuthorizationPort`**
 
 ## Avancement par phase
 
@@ -83,7 +83,7 @@
 
 - [x] **T4.1** — Identité : port, jetons de service, OIDC
 - [x] **T4.2** — Démarrage sécurisé par défaut
-- [ ] **T4.3** — Authentification de toutes les routes
+- [x] **T4.3** — Authentification de toutes les routes
 - [ ] **T4.4** — Portées techniques et `AuthorizationPort`
 - [ ] **T4.5** — Contexte d'acteur et `scope_ref`
 - [ ] **T4.6** — Classes de risque et approbations configurables
@@ -221,3 +221,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T2.10 à T2.14 | **Différées** sur décision du responsable (« chemin court », à reprendre ensuite) : chaîne de livraison, versions, hors ligne, Kubernetes, procédures | — |
 | 2026-12-26 | T4.2 | Hors développement, démarrage refusé sans authentification valide (indépendamment du mode strict) ; `EGEN_CORS_ORIGINS` (aucune origine par défaut en production, `*` refusé) ; avertissements. Les routes restent ouvertes jusqu'à T4.3. `operations/authentification.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | Ordre | T4.3 avancée : sa dépendance à T3.6 est retirée du plan, pour protéger l'API au plus tôt. **Phase P3 différée.** Constat : l'interface exécute les workflows dans le processus `api` (tâche d'arrière-plan), pas dans le `worker` ; événements en direct et approbations humaines vivent en mémoire. Le critère de T3.1 exige donc d'abord T3.2 et T3.4. **Une seule réplique `api`** jusque-là | — |
+| 2026-12-26 | T4.3 | Toutes les routes exigent une identité (liste publique figée par un test qui parcourt les routes) ; cookie de session `HttpOnly` et écran de connexion, vérifié dans un vrai navigateur (`check_login.mjs`) ; limitation de débit par jeton, `X-Forwarded-For` plus cru ; webhook anonyme : signature exigée. **Failles corrigées** : XSS et absence de `state` au retour Google. Portées : T4.4. `operations/authentification.md` | branche `egen/p0-cadrage-socle` |

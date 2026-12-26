@@ -72,6 +72,8 @@ class APIClient {
     this.client.interceptors.response.use(
       (response) => response,
       (error: AxiosError<ApiError>) => {
+        // Session expirée ou jeton révoqué : l'écran de connexion réapparaît (AuthGate, T4.3).
+        if (error.response?.status === 401) window.dispatchEvent(new CustomEvent('egen:unauthorized'));
         return this.handleError(error);
       }
     );

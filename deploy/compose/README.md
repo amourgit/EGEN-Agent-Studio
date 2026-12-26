@@ -5,7 +5,10 @@
 deploy/compose/init.sh                                        # construit l'image et crée les secrets
 docker compose -f deploy/compose/compose.yml up -d --wait     # base, migration, rôles, interface
 ```
-Interface : <http://127.0.0.1:8080>.
+Interface : <http://127.0.0.1:8080>. Elle demande un jeton d'accès, à créer une fois :
+```
+docker compose -f deploy/compose/compose.yml exec api python -m egen.identity create --name moi --scopes admin
+```
 
 Services : `postgres` → `migrate` (s'exécute puis s'arrête) → `api`, `worker`, `scheduler` → `frontend`. Le service `delivery` du plan n'existe pas avant T5.7.
 

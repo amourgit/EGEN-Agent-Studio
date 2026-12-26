@@ -31,23 +31,35 @@ curl -fsS "http://127.0.0.1:$EGEN_WEB_PORT/health/" >/dev/null || fail "API injo
 printf 'fake-key\n' > "$EGEN_SECRETS_DIR/providers/openai_api_key"
 chmod 444 "$EGEN_SECRETS_DIR/providers/openai_api_key"
 "${FAKE[@]}" up -d --wait --wait-timeout 420 || fail "redémarrage avec le faux modèle"
-"${FAKE[@]}" exec -T -e SMOKE_BASE=http://frontend:8080 -e PYTHONPATH=/app/backend api \
+mint() { "${FAKE[@]}" exec -T api python -m egen.identity create --name "$1" --scopes admin 2>/dev/null | tail -1; }
+TOKEN_A="$(mint check-a)"
+TOKEN_B="$(mint check-b)"
+[[ "$TOKEN_A" == egen_* && "$TOKEN_B" == egen_* ]] || fail "création des jetons"
+web="http://127.0.0.1:$EGEN_WEB_PORT"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$web/api/projects/")" = 401 ] || fail "l'API répond sans authentification"
+[ "$(curl -s -o /dev/null -w '%{http_code}' -c "$WORK/jar" -H "Authorization: Bearer $TOKEN_A" -H "Origin: $web" -X POST "$web/api/auth/session")" = 204 ] \
+  || fail "connexion du navigateur"
+curl -fsS -b "$WORK/jar" "$web/api/projects/" >/dev/null || fail "le cookie de session n'ouvre pas l'API"
+ok "sans jeton : refus ; connexion par cookie à travers l'interface"
+"${FAKE[@]}" exec -T -e SMOKE_TOKEN="$TOKEN_A" -e SMOKE_BASE=http://frontend:8080 -e PYTHONPATH=/app/backend api \
   python /x/scripts/egen/baseline/smoke_baseline.py || fail "test de fumée (agent, flux, workflow) via l'interface"
 ok "agent, flux d'événements et workflow exécutés à travers l'interface"
 
-# Deux utilisateurs distincts (deux conteneurs) : compteurs distincts, en-tête falsifié sans effet.
-client() {  # <dernier octet de l'adresse> <expression>
+# La limite suit le jeton : ni l'adresse ni un en-tête ne permettent de la contourner, et deux jetons sont indépendants.
+client() {  # <dernier octet de l'adresse> <jeton> <expression>
   docker run --rm --network egen-check_web --ip "172.30.250.$1" --entrypoint python "${EGEN_BACKEND_IMAGE:-egen-agent-studio:local}" -c "
 import urllib.request, urllib.error
 def code(headers):
+    headers = {'Authorization': 'Bearer $2', **headers}
     try: return urllib.request.urlopen(urllib.request.Request('http://frontend:8080/api/projects/', headers=headers), timeout=10).status
     except urllib.error.HTTPError as e: return e.code
-print($2)"
+print($3)"
 }
-[ "$(client 201 "[code({'X-Forwarded-For': '198.51.100.%d' % i}) for i in range(75)].count(429) > 0 and 'limite'")" = limite ] \
+[ "$(client 201 "$TOKEN_B" "429 in [code({'X-Forwarded-For': '198.51.100.%d' % i}) for i in range(75)] and 'limite'")" = limite ] \
   || fail "la limite de débit est contournable ou absente"
-[ "$(client 202 "code({})")" = 200 ] || fail "deux utilisateurs partagent le même compteur de débit"
-ok "limite de débit par utilisateur, non contournable par en-tête"
+[ "$(client 202 "$TOKEN_B" "code({})")" = 429 ] || fail "changer d'adresse contourne la limite"
+[ "$(client 203 "$(mint check-c)" "code({})")" = 200 ] || fail "deux jetons partagent le même compteur"
+ok "limite de débit par jeton, non contournable"
 
 for id in $("${FAKE[@]}" ps -aq); do
   for name in database_url app_encryption_key postgres_password; do

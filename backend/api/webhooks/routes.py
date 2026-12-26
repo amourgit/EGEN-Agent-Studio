@@ -29,6 +29,8 @@ from db.database import get_db
 
 logger = logging.getLogger(__name__)
 
+from egen.identity.http import authenticator
+
 router = APIRouter(prefix="/api/webhooks", tags=["webhooks"])
 
 
@@ -143,8 +145,13 @@ async def receive_webhook(
     # Get raw body for signature verification
     body = await request.body()
 
+    # T4.3 : un appelant non authentifié doit toujours prouver qu'il connaît le secret du déclencheur.
+    anonymous = authenticator.enforced and request.scope.get("state", {}).get("principal") is None
+    if anonymous and not trigger.webhook_secret:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
     # Verify signature if required
-    if config.get("require_signature", False) and trigger.webhook_secret:
+    if anonymous or (config.get("require_signature", False) and trigger.webhook_secret):
         signature = (
             request.headers.get("X-Webhook-Signature") or
             request.headers.get("X-Hub-Signature-256") or  # GitHub

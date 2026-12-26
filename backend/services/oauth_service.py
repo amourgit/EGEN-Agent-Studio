@@ -25,6 +25,9 @@ from services.encryption import encryption_service
 logger = logging.getLogger(__name__)
 
 
+from egen.identity.oauth_state import new_state
+
+
 class GoogleOAuthService:
     """
     Manages Google OAuth 2.0 authentication for Google Slides and Drive APIs.
@@ -79,6 +82,7 @@ class GoogleOAuthService:
         )
 
         authorization_url, state = flow.authorization_url(
+                state=new_state(),
             access_type='offline',  # Request refresh token
             include_granted_scopes='true',
             prompt='consent'  # Always show consent screen for refresh token

@@ -8,6 +8,8 @@ Google OAuth API Endpoints
 
 Handles Google OAuth 2.0 flow for Google Slides and Drive API access.
 """
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
@@ -17,6 +19,9 @@ from typing import Optional
 from db.database import get_db
 from services.oauth_service import google_oauth_service
 
+from egen.identity.oauth_state import valid_state
+
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth/google", tags=["auth"])
 
 
@@ -66,6 +71,14 @@ async def get_authorization_url():
         raise HTTPException(status_code=500, detail=f"Failed to generate authorization URL: {str(e)}")
 
 
+def _error_page(message: str) -> HTMLResponse:
+    """Page d'erreur à messages **fixes** : rien de ce que fournit l'appelant n'y est recopié (XSS)."""
+    return HTMLResponse(content=f"""<!DOCTYPE html>
+<html><head><title>OAuth Error</title></head><body><h1>OAuth Error</h1><p>{message}</p>
+<script>if (window.opener) {{ window.opener.postMessage({{type: 'google-oauth-error', error: '{message}'}}, '*'); window.close(); }}</script>
+</body></html>""")
+
+
 @router.get("/callback")
 async def oauth_callback(
     code: str = Query(..., description="Authorization code from Google"),
@@ -81,32 +94,10 @@ async def oauth_callback(
 
     Returns an HTML page that posts a message to the opener window.
     """
+    if not valid_state(state):
+        return _error_page("Invalid or expired authorization request.")
     if error:
-        # Return error page that notifies the opener
-        return HTMLResponse(content=f"""
-        <!DOCTYPE html>
-        <html>
-        <head><title>OAuth Error</title></head>
-        <body>
-            <script>
-                if (window.opener) {{
-                    window.opener.postMessage({{
-                        type: 'google-oauth-error',
-                        error: '{error}'
-                    }}, '*');
-                    window.close();
-                }} else {{
-                    document.body.innerHTML = '<h1>OAuth Error</h1><p>{error}</p><p>You can close this window.</p>';
-                }}
-            </script>
-            <noscript>
-                <h1>OAuth Error</h1>
-                <p>{error}</p>
-                <p>Please close this window and try again.</p>
-            </noscript>
-        </body>
-        </html>
-        """)
+        return _error_page("Authorization was refused.")
 
     try:
         # Exchange code for tokens
@@ -137,30 +128,9 @@ async def oauth_callback(
         </html>
         """)
 
-    except Exception as e:
-        return HTMLResponse(content=f"""
-        <!DOCTYPE html>
-        <html>
-        <head><title>OAuth Error</title></head>
-        <body>
-            <script>
-                if (window.opener) {{
-                    window.opener.postMessage({{
-                        type: 'google-oauth-error',
-                        error: 'Token exchange failed: {str(e)}'
-                    }}, '*');
-                    window.close();
-                }} else {{
-                    document.body.innerHTML = '<h1>OAuth Error</h1><p>Failed to complete authentication.</p><p>You can close this window.</p>';
-                }}
-            </script>
-            <noscript>
-                <h1>OAuth Error</h1>
-                <p>Failed to complete authentication. Please try again.</p>
-            </noscript>
-        </body>
-        </html>
-        """, status_code=200)
+    except Exception:
+        logger.warning("Google OAuth token exchange failed", exc_info=True)
+        return _error_page("Failed to complete authentication.")
 
 
 @router.post("/callback", response_model=ConnectionStatusResponse)

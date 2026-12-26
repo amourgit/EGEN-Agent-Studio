@@ -1,6 +1,6 @@
 # Authentification (T4.1)
 
-> **État : la vérification d'identité existe, les routes ne sont pas encore protégées** (T4.3). La règle d'exposition de [05-SECURITE.md](../05-SECURITE.md) reste entière.
+Toutes les routes exigent une identité dès que `EGEN_AUTH_MODE` vaut `tokens`, `oidc` ou `tokens+oidc` (et toujours hors développement).
 
 ## Modes (`EGEN_AUTH_MODE`)
 | Valeur | Jetons acceptés |
@@ -34,3 +34,17 @@ Les portées sont lues dans `scope` ou `scp`. Leur effet sera défini par T4.4.
 `EGEN_CORS_ORIGINS` : origines de navigateur admises (`https://app.exemple.org,…`), jamais `*`. Vide : outils de développement en `development`, aucune ailleurs. L'interface Compose n'en a pas besoin (même origine).
 
 L'installation Compose utilise `tokens` par défaut.
+
+## Routes protégées (T4.3)
+Programmes : `Authorization: Bearer <jeton>`. Navigateur : écran de connexion, qui pose un cookie `egen_session` (`HttpOnly`, `SameSite=Strict`, 8 h ; `Secure` en HTTPS). Une requête modifiante par cookie doit venir de la même origine.
+
+| Route publique | Protection propre |
+|---|---|
+| `/healthz`, `/health/` | aucune donnée détaillée |
+| `/api/auth/session` | vérifie le jeton présenté |
+| `GET /api/auth/google/callback` | `state` signé, valable 10 min |
+| `POST /api/webhooks/trigger/{id}` | signature HMAC **exigée** pour un appelant non authentifié |
+
+Après 20 jetons faux en une minute depuis une adresse : `429`. La limitation de débit suit le jeton (en mémoire : une seule réplique `api`, partage entre répliques en T3.6).
+
+Limites : toute identité valide a tous les droits (portées : T4.4) ; pas de bouton de déconnexion dans l'interface (`DELETE /api/auth/session`, ou révoquer le jeton) ; l'écran de connexion attend un jeton de service (pas de redirection vers un fournisseur OIDC).

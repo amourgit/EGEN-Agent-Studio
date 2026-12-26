@@ -54,3 +54,13 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | Fichier | Modification | Raison |
 |---|---|---|
 | `backend/main.py` | Liste CORS figée remplacée par `cors_origins()` | Origines réglables (`EGEN_CORS_ORIGINS`), aucune par défaut hors développement |
+
+## T4.3 — Authentification
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/main.py` | Intergiciel d'authentification et route de session | Toutes les routes protégées |
+| `backend/middleware/rate_limit.py` | Clé = jeton vérifié, sinon adresse du client ; `X-Forwarded-For` n'est plus cru | Contournement possible |
+| `backend/api/webhooks/routes.py` | Signature exigée pour un appelant non authentifié | Déclenchement anonyme possible |
+| `backend/api/auth/google.py`, `backend/services/oauth_service.py` | `state` signé et vérifié ; pages d'erreur à messages fixes | Injection de code (XSS) et absence de contrôle anti-falsification |
+| `src/main.tsx` | Écran de connexion (`features/auth/AuthGate.tsx`) | Interface avec authentification |

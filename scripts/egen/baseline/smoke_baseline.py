@@ -89,7 +89,7 @@ def workflow_scenario(client: httpx.Client) -> None:
 
 
 def main() -> int:
-    with httpx.Client(base_url=BASE, timeout=120) as client:
+    with httpx.Client(headers={"Authorization": f"Bearer {os.environ['SMOKE_TOKEN']}"} if os.getenv("SMOKE_TOKEN") else {}, base_url=BASE, timeout=120) as client:
         check("API joignable", client.get("/").status_code == 200)
         chat_scenarios(client)
         workflow_scenario(client)

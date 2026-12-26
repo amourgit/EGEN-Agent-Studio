@@ -139,7 +139,6 @@ def _check_access(env: Mapping[str, str], environment: str | None, report: Repor
             algorithms = {a.strip() for a in env.get("EGEN_OIDC_ALGORITHMS", "RS256").split(",") if a.strip()}
             if not algorithms or algorithms - set(ALLOWED_ALGORITHMS):
                 errors.append(f"EGEN_OIDC_ALGORITHMS : valeurs permises {', '.join(ALLOWED_ALGORITHMS)}.")
-        report.warnings.append("Les routes de l'API ne sont pas encore protégées (T4.3) : ne pas l'exposer au réseau.")
     elif environment == "development" and mode in ("", "none"):
         report.warnings.append("AUCUNE AUTHENTIFICATION : quiconque atteint l'API peut tout faire. Poste local uniquement.")
 
