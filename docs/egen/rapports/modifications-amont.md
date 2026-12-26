@@ -48,3 +48,9 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | Fichier | Modification | Raison |
 |---|---|---|
 | `backend/requirements.txt` | `PyJWT[crypto]` déclaré (déjà présent comme dépendance indirecte) | Vérification des jetons OIDC |
+
+## T4.2 — Démarrage sécurisé
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/main.py` | Liste CORS figée remplacée par `cors_origins()` | Origines réglables (`EGEN_CORS_ORIGINS`), aucune par défaut hors développement |

@@ -12,6 +12,12 @@ x-backend: &backend
   environment: &backend-env
     ENVIRONMENT: ${ENVIRONMENT:-production}
     DEBUG: "false"
+    # Authentification (T4.1, T4.2). Les routes ne seront protégées qu'à partir de T4.3.
+    EGEN_AUTH_MODE: ${EGEN_AUTH_MODE:-tokens}
+    EGEN_OIDC_ISSUER: ${EGEN_OIDC_ISSUER:-}
+    EGEN_OIDC_AUDIENCE: ${EGEN_OIDC_AUDIENCE:-}
+    EGEN_OIDC_JWKS_URL: ${EGEN_OIDC_JWKS_URL:-}
+    EGEN_CORS_ORIGINS: ${EGEN_CORS_ORIGINS:-}
     DATABASE_URL_FILE: /run/secrets/database_url
     APP_ENCRYPTION_KEY_FILE: /run/secrets/app_encryption_key
     # Clés de fournisseurs (facultatives) : déposer le fichier dans secrets/providers/.

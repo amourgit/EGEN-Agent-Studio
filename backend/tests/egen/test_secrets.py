@@ -110,6 +110,7 @@ def test_strict_production_accepts_file_only_secrets(tmp_path):
         "EGEN_ROLE": "api",
         "ENVIRONMENT": "production",
         "DEBUG": "false",
+        "EGEN_AUTH_MODE": "tokens",
         "APP_ENCRYPTION_KEY_FILE": _file(tmp_path, CANARY, "key"),
         "DATABASE_URL_FILE": _file(tmp_path, f"postgresql://u:{CANARY}@db:5432/x", "url"),
     }

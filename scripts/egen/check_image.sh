@@ -29,7 +29,7 @@ docker run -d --name egen-db --network "$NET" -v "$WORK/secrets/postgres_passwor
 RUN_ARGS=(--read-only --network "$NET"
   -v "$WORK/secrets/database_url:/run/secrets/database_url:ro"
   -v "$WORK/secrets/app_encryption_key:/run/secrets/app_encryption_key:ro"
-  -e ENVIRONMENT=production -e DEBUG=false
+  -e ENVIRONMENT=production -e DEBUG=false -e EGEN_AUTH_MODE=tokens
   -e DATABASE_URL_FILE=/run/secrets/database_url
   -e APP_ENCRYPTION_KEY_FILE=/run/secrets/app_encryption_key)
 

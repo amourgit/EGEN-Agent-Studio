@@ -244,16 +244,11 @@ app.add_middleware(RateLimitMiddleware)
 logger.info("Performance monitoring and rate limiting enabled")
 
 # CORS middleware (allow Tauri frontend)
+from egen.config.cors import cors_origins  # noqa: E402
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "tauri://localhost",
-        "http://tauri.localhost",
-        "http://localhost:1425",  # Tauri default port
-        "http://127.0.0.1:1425",  # localhost IP equivalent
-        "http://localhost:5173",  # Vite dev server
-        "http://127.0.0.1:5173",  # Vite dev server IP equivalent
-    ],
+    allow_origins=cors_origins(),  # EGEN_CORS_ORIGINS (T4.2)
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With", "Cache-Control"],

@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T2.9 — Sauvegarde et restauration**
+**T3.1 — Rôles réellement répliquables**
 
 ## Avancement par phase
 
@@ -59,12 +59,12 @@
 - [x] **T2.2** — Image backend
 - [x] **T2.3** — Image frontend
 - [x] **T2.4** — Compose complet avec profils
-- [ ] **T2.9** — Sauvegarde et restauration
-- [ ] **T2.10** — Chaîne de livraison (CI/CD)
-- [ ] **T2.11** — Versionnement et publication
-- [ ] **T2.12** — Mode hors ligne
-- [ ] **T2.13** — Kubernetes
-- [ ] **T2.14** — Procédures d'installation, de mise à jour et de retour arrière
+- [x] **T2.9** — Sauvegarde et restauration
+- [-] **T2.10** — Chaîne de livraison (CI/CD)
+- [-] **T2.11** — Versionnement et publication
+- [-] **T2.12** — Mode hors ligne
+- [-] **T2.13** — Kubernetes
+- [-] **T2.14** — Procédures d'installation, de mise à jour et de retour arrière
 
 ### PHASE P3 — Fiabilité d'exécution et montée en charge
 
@@ -82,7 +82,7 @@
 ### PHASE P4 — Socle de sécurité
 
 - [x] **T4.1** — Identité : port, jetons de service, OIDC
-- [ ] **T4.2** — Démarrage sécurisé par défaut
+- [x] **T4.2** — Démarrage sécurisé par défaut
 - [ ] **T4.3** — Authentification de toutes les routes
 - [ ] **T4.4** — Portées techniques et `AuthorizationPort`
 - [ ] **T4.5** — Contexte d'acteur et `scope_ref`
@@ -217,3 +217,6 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-25 | T2.3 | Image de l'interface (`deploy/docker/web.Dockerfile`), nginx non-root en lecture seule, bases figées. `EGEN_API_UPSTREAM` choisie au démarrage et validée strictement ; `/api` et `/health` relayés, flux sans tampon (ADR-026). Même image testée avec deux adresses d'API (`check_web.py`, run 51715209046) : **29 Mo, 57 s**. `src/config/api.ts` ne fige plus `localhost:8780`. Liste des écarts avec l'amont complétée (T2.2, T2.3) | `dc77a81` |
 | 2026-12-25 | T4.1 | `IdentityPort` : jetons de service (hachés, expiration, rotation, révocation), OIDC (liste blanche d'algorithmes, clés injoignables = refus), mode développement. Table `egen_api_tokens` (chaîne du fork, `egen_0002`), commandes `python -m egen.identity`. Routes non encore protégées (T4.3). Ordre modifié à la demande du responsable : « chemin court » (T2.4, T4.1 à T4.3 avec T3.1 et T3.6, T4.8, T2.9, connecteurs P6 et leurs dépendances). `operations/authentification.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T2.4 | `deploy/compose/` : `init.sh` (secrets), base → `migrate` → rôles → interface, profils `redis`, `local-models`, `observability`, `proxy` ; ports sur `127.0.0.1` seulement ; images tierces figées. `check_compose.sh` : installation depuis zéro, agent, flux et workflow via l'interface, limite de débit par utilisateur, aucun secret visible, chaque profil seul ; contrôle T2.7 rejoué sur l'image officielle. Défaut corrigé : rôles en collision sur les tables LangGraph. Limites : `delivery` absent (T5.7) ; Redis sans usage ; pas encore de métriques applicatives (T8.1) | `11a3dc0` |
+| 2026-12-26 | T2.9 | `backup.sh` / `restore.sh` (Compose) : base par les outils du serveur, volumes, rétention, refus d'une sauvegarde altérée ou d'une autre clé avant toute écriture. Testé en CI : sauvegarde, destruction, restauration, intégrité, agent exécuté. La clé est à sauvegarder à part. `backup_database.py` (hors Compose) reste limité à la base : écart avec l'objet de la tâche. `operations/sauvegarde-restauration.md` | `2aae7a5` |
+| 2026-12-26 | T2.10 à T2.14 | **Différées** sur décision du responsable (« chemin court », à reprendre ensuite) : chaîne de livraison, versions, hors ligne, Kubernetes, procédures | — |
+| 2026-12-26 | T4.2 | Hors développement, démarrage refusé sans authentification valide (indépendamment du mode strict) ; `EGEN_CORS_ORIGINS` (aucune origine par défaut en production, `*` refusé) ; avertissements. Les routes restent ouvertes jusqu'à T4.3. `operations/authentification.md` | branche `egen/p0-cadrage-socle` |

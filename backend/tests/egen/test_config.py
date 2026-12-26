@@ -22,7 +22,7 @@ from egen.config.variables import OS_VARIABLES
 BACKEND = Path(__file__).resolve().parents[2]
 ROOT = BACKEND.parent
 GOOD_PROD = {
-    "ENVIRONMENT": "production", "DEBUG": "false", "APP_ENCRYPTION_KEY": "k" * 44,
+    "ENVIRONMENT": "production", "DEBUG": "false", "EGEN_AUTH_MODE": "tokens", "APP_ENCRYPTION_KEY": "k" * 44,
     "DATABASE_URL": "postgresql://egen:secret@db:5432/egen",
 }
 

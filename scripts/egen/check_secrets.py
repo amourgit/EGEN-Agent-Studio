@@ -68,6 +68,7 @@ def base_env(directory: Path) -> dict[str, str]:
     return keep | {
         "ENVIRONMENT": "production",
         "DEBUG": "false",
+        "EGEN_AUTH_MODE": "tokens",
         "DATABASE_URL_FILE": str(directory / "database_url"),
         "APP_ENCRYPTION_KEY_FILE": str(directory / "app_encryption_key"),
         "OPENAI_API_KEY_FILE": str(directory / "openai_api_key"),

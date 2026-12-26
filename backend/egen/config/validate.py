@@ -19,7 +19,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from egen.config.cors import parse_origins
 from egen.config.variables import BY_NAME, ENVIRONMENTS, HARDENED_ENVIRONMENTS, Variable
+from egen.identity.factory import MODES
+from egen.identity.oidc import ALLOWED_ALGORITHMS
 from egen.secrets import resolve_file_secrets, secret_names
 
 logger = logging.getLogger("egen.config")
@@ -118,6 +121,33 @@ def _truthy(env: Mapping[str, str], name: str, default: bool) -> bool:
     return raw.strip().lower() in TRUE_VALUES
 
 
+def _check_access(env: Mapping[str, str], environment: str | None, report: Report, problems: list[str]) -> None:
+    """Authentification et CORS (T4.2). Hors développement, les erreurs bloquent **quel que soit le mode de démarrage**."""
+    hardened = environment in HARDENED_ENVIRONMENTS
+    errors = report.errors if hardened else problems
+    mode = env.get("EGEN_AUTH_MODE", "").strip()
+
+    if hardened:
+        if mode not in MODES or mode == "none":
+            errors.append(f"EGEN_AUTH_MODE doit valoir tokens, oidc ou tokens+oidc en {environment} (actuel : {mode or 'absent'}).")
+        elif "oidc" in mode:
+            for name in ("EGEN_OIDC_ISSUER", "EGEN_OIDC_AUDIENCE", "EGEN_OIDC_JWKS_URL"):
+                if not env.get(name, "").strip():
+                    errors.append(f"{name} est obligatoire avec EGEN_AUTH_MODE={mode}.")
+            if not env.get("EGEN_OIDC_JWKS_URL", "https://").strip().startswith("https://"):
+                errors.append(f"EGEN_OIDC_JWKS_URL doit être en https en {environment}.")
+            algorithms = {a.strip() for a in env.get("EGEN_OIDC_ALGORITHMS", "RS256").split(",") if a.strip()}
+            if not algorithms or algorithms - set(ALLOWED_ALGORITHMS):
+                errors.append(f"EGEN_OIDC_ALGORITHMS : valeurs permises {', '.join(ALLOWED_ALGORITHMS)}.")
+        report.warnings.append("Les routes de l'API ne sont pas encore protégées (T4.3) : ne pas l'exposer au réseau.")
+    elif environment == "development" and mode in ("", "none"):
+        report.warnings.append("AUCUNE AUTHENTIFICATION : quiconque atteint l'API peut tout faire. Poste local uniquement.")
+
+    refused = parse_origins(env.get("EGEN_CORS_ORIGINS", ""))[1]
+    if refused:
+        errors.append(f"EGEN_CORS_ORIGINS : origine(s) refusée(s) {', '.join(map(repr, refused))} (forme schéma://hôte[:port], sans « * »).")
+
+
 def validate(env: Mapping[str, str], strict: bool, file_keys: set[str] | None = None) -> Report:
     """Contrôle une configuration. ``env`` : valeurs effectives ; ``file_keys`` : clés présentes dans le fichier `.env`."""
     report = Report(strict=strict)
@@ -145,6 +175,8 @@ def validate(env: Mapping[str, str], strict: bool, file_keys: set[str] | None = 
             close = difflib.get_close_matches(name, list(BY_NAME), n=1, cutoff=0.8)
             hint = f" Vouliez-vous dire {close[0]} ?" if close else ""
             problems.append(f"Variable inconnue : {name}.{hint}")
+
+    _check_access(env, environment, report, problems)
 
     # Contrôles des environnements durcis
     if environment in HARDENED_ENVIRONMENTS:
