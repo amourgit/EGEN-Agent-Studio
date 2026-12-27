@@ -91,6 +91,15 @@ READ_TOOLS = {
 WRITE_TOOLS = {"write_file", "edit_file", "generate_image", "langconfig_create_draft", "langconfig_apply_draft"}
 
 
+# Classes déclarées par l'opérateur pour des outils distants (T5.11).
+_DECLARED: dict[str, str] = {}
+_SCOPE_OF_RISK = {"read": "read", "write": "write", "destructive": "admin"}
+
+
+def declare_tool_risk(name: str, risk: str) -> None:
+    _DECLARED[name] = _SCOPE_OF_RISK.get(risk, "admin")
+
+
 def tool_scope(name: str, inputs: Mapping[str, Any] | None) -> str | None:
     """Portée exigée pour un outil ; ``None`` : sans effet. Outil inconnu (MCP, personnalisé) : ``admin``."""
     if name in NEUTRAL_TOOLS:
@@ -102,7 +111,7 @@ def tool_scope(name: str, inputs: Mapping[str, Any] | None) -> str | None:
     if name == "http_request":
         method = str((inputs or {}).get("method", "GET")).upper()
         return "read" if method in ("GET", "HEAD") else "write" if method in ("POST", "PUT", "PATCH") else "admin"
-    return "admin"
+    return _DECLARED.get(name, "admin")
 
 
 class ScopePolicy:

@@ -47,6 +47,8 @@ except ImportError:
     LANGFUSE_AVAILABLE = False
     CallbackHandler = None
 
+from egen.tools.mcp_http import PREFIX as MCP_PREFIX, load_mcp_tools
+
 logger = logging.getLogger(__name__)
 
 # =============================================================================
@@ -1482,6 +1484,12 @@ You have been equipped with the following tools: {', '.join(tool_names)}
             return []
         try:
             all_tools = []
+
+            # T5.11 : outils de serveurs MCP distants (mcp__<serveur>__<outil>)
+            remote = [t for t in native_tool_names if t.startswith(MCP_PREFIX)]
+            if remote:
+                all_tools.extend(await load_mcp_tools(remote))
+                native_tool_names = [t for t in native_tool_names if t not in remote]
 
             # Check if browser tools are requested (requires special async handling)
             browser_requested = "browser" in native_tool_names

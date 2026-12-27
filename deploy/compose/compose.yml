@@ -20,6 +20,10 @@ x-backend: &backend
     EGEN_CORS_ORIGINS: ${EGEN_CORS_ORIGINS:-}
     # Sorties réseau des outils (T4.7) : destinations internes permises.
     EGEN_EGRESS_ALLOW: ${EGEN_EGRESS_ALLOW:-}
+    # Serveurs MCP distants : déposer mcp.json dans secrets/providers/, puis /run/providers/mcp.json.
+    EGEN_MCP_HTTP_CONFIG: ${EGEN_MCP_HTTP_CONFIG:-}
+    MCP_SECRET_1_FILE: ${MCP_SECRET_1_FILE:-}
+    MCP_SECRET_2_FILE: ${MCP_SECRET_2_FILE:-}
     EGEN_RISKY_TOOLS: ${EGEN_RISKY_TOOLS:-}
     EGEN_TOOLS_ALLOWED_PATHS: ${EGEN_TOOLS_ALLOWED_PATHS:-}
     EGEN_EGRESS_PUBLIC: ${EGEN_EGRESS_PUBLIC:-}

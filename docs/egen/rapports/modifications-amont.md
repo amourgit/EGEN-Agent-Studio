@@ -82,3 +82,9 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | `backend/tools/native_tools.py` | Fichiers confinés, exposant borné, Codex contrôlé | Lecture libre du disque, blocage du serveur |
 | `backend/core/tools/factory.py` | Requêtes à paramètres liés, lecture seule réelle | Injection SQL |
 | `backend/services/mcp_manager.py`, `codex_harness.py` | Profil, commandes admises, environnement purgé, limites | Secrets transmis aux sous-processus |
+
+## T5.11 — Client MCP HTTP
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/core/agents/factory.py` | Chargement des outils `mcp__…` | Aucun outil MCP n'atteignait les agents |

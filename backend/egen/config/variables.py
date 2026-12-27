@@ -114,6 +114,7 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("EGEN_TOOLS_CONFINE", G_EGEN, "bool", "Confiner la lecture de fichiers à l'espace de travail (défaut : hors développement ou avec authentification).", owner="egen"),
     Variable("EGEN_TOOLS_ALLOWED_PATHS", G_EGEN, "str", "Dossiers absolus supplémentaires lisibles par les outils.", owner="egen"),
     Variable("EGEN_MCP_ALLOWED_COMMANDS", G_EGEN, "str", "Exécutables admis pour les serveurs MCP (défaut `npx,node,uvx,python,python3`).", owner="egen"),
+    Variable("EGEN_MCP_HTTP_CONFIG", G_EGEN, "str", "Fichier JSON des serveurs MCP distants (voir `operations/mcp-distant.md`).", owner="egen"),
     Variable("EGEN_EGRESS_ALLOW", G_EGEN, "str", "Destinations internes autorisées aux outils : `hôte[:port]`, `*.domaine`, plages CIDR, séparées par des virgules.", owner="egen"),
     Variable("EGEN_EGRESS_PUBLIC", G_EGEN, "bool", "`false` : aucune sortie publique pour les outils (défaut `true`).", owner="egen"),
     Variable("EGEN_EGRESS_PUBLIC_PORTS", G_EGEN, "str", "Ports admis vers des destinations publiques (défaut `80,443,8080,8443`).", owner="egen"),
