@@ -27,6 +27,8 @@ from typing import Any, AsyncIterator, Dict, List, Optional
 
 import psutil
 
+from egen.sandbox.profile import risky_enabled
+
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -220,6 +222,8 @@ class CodexHarness:
         metadata: Optional[Dict[str, Any]] = None,
     ) -> CodexRun:
         """Start `codex exec --json` in a validated sandbox directory."""
+        if not risky_enabled("codex"):  # T4.8 : couvre l'outil d'agent et les routes
+            raise CodexHarnessError("The Codex harness is disabled in this environment (EGEN_RISKY_TOOLS).")
         if not prompt or not prompt.strip():
             raise CodexHarnessError("prompt is required")
 

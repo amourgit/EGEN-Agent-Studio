@@ -110,6 +110,10 @@ VARIABLES: tuple[Variable, ...] = (
     # ---- EGEN
     Variable("EGEN_ROLE", G_EGEN, "choice", "Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation.", "all", owner="egen", choices=("all", "api", "worker", "scheduler", "delivery", "migrate")),
     Variable("EGEN_AUTH_MODE", G_EGEN, "choice", "Authentification : jetons de service, OIDC, les deux, ou aucune (développement seulement).", choices=("tokens", "oidc", "tokens+oidc", "none"), owner="egen"),
+    Variable("EGEN_RISKY_TOOLS", G_EGEN, "str", "Outils à risque activés hors développement : `mcp`, `codex` (séparés par des virgules).", owner="egen"),
+    Variable("EGEN_TOOLS_CONFINE", G_EGEN, "bool", "Confiner la lecture de fichiers à l'espace de travail (défaut : hors développement ou avec authentification).", owner="egen"),
+    Variable("EGEN_TOOLS_ALLOWED_PATHS", G_EGEN, "str", "Dossiers absolus supplémentaires lisibles par les outils.", owner="egen"),
+    Variable("EGEN_MCP_ALLOWED_COMMANDS", G_EGEN, "str", "Exécutables admis pour les serveurs MCP (défaut `npx,node,uvx,python,python3`).", owner="egen"),
     Variable("EGEN_EGRESS_ALLOW", G_EGEN, "str", "Destinations internes autorisées aux outils : `hôte[:port]`, `*.domaine`, plages CIDR, séparées par des virgules.", owner="egen"),
     Variable("EGEN_EGRESS_PUBLIC", G_EGEN, "bool", "`false` : aucune sortie publique pour les outils (défaut `true`).", owner="egen"),
     Variable("EGEN_EGRESS_PUBLIC_PORTS", G_EGEN, "str", "Ports admis vers des destinations publiques (défaut `80,443,8080,8443`).", owner="egen"),

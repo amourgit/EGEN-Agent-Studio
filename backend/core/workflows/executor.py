@@ -60,6 +60,8 @@ from core.workflows.events.progress import clear_execution_context
 from core.workflows.checkpointing.manager import get_store
 from core.runtimes.base import normalize_dynamic_subagent_event
 
+from egen.sandbox.expressions import evaluate as evaluate_expression
+
 logger = logging.getLogger(__name__)
 
 
@@ -2873,7 +2875,7 @@ When your work is complete, deliver the final result and END."""
                         # Supports expressions like: state.get("retry_count", 0) < 3
                         #                           state.get("validation_passed") == True
                         #                           len(state.get("messages", [])) > 0
-                        result = eval(condition_expr, {"__builtins__": {}}, eval_context)
+                        result = evaluate_expression(condition_expr, eval_context)  # T4.8
 
                         # Convert to boolean
                         condition_met = bool(result)
@@ -2957,7 +2959,7 @@ When your work is complete, deliver the final result and END."""
                             }
 
                             # Evaluate exit condition
-                            result = eval(exit_condition, {"__builtins__": {}}, eval_context)
+                            result = evaluate_expression(exit_condition, eval_context)  # T4.8
                             should_exit = bool(result)
 
                             if should_exit:

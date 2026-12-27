@@ -18,6 +18,11 @@ import logging
 from typing import Dict, Any, List, Optional
 from textwrap import indent, dedent
 
+import ast
+import re
+
+from egen.sandbox.expressions import ExpressionError, parse_expression
+
 logger = logging.getLogger(__name__)
 
 
@@ -299,7 +304,8 @@ class LangGraphCodeGenerator:
     def _generate_node_method(self, node: Dict) -> str:
         """Generate a single node method."""
         node_id = node.get('node_id', 'unknown')
-        display_name = node.get('display_name', node_id)
+        # T4.8 : texte libre recopié dans le code exporté, réduit à des caractères sans effet
+        display_name = re.sub(r'[^\w .,()-]', '', str(node.get('display_name', node_id)))[:80] or 'node'
         node_type = node.get('node_type')
         config = node.get('metadata', {})
 
@@ -316,16 +322,20 @@ class LangGraphCodeGenerator:
 
         if node_type == 'CONDITIONAL_NODE':
             condition = config.get('condition', 'True')
+            try:  # T4.8 : seule une expression admise est écrite dans le code exporté
+                tree = parse_expression(condition, {'state', 'len', 'str', 'int', 'bool'})
+                safe_condition = ast.unparse(tree)
+            except ExpressionError:
+                safe_condition = 'False'
             lines.extend([
-                f'    # Evaluate condition: {condition}',
-                f'    condition_expr = "{condition}"',
+                f'    # Evaluate condition: {condition!r}',
                 '    try:',
                 '        # Safe evaluation of basic conditions',
-                '        result = eval(condition_expr, {"state": state, "len": len, "str": str, "int": int, "bool": bool})',
+                f'        result = {safe_condition}',
                 '        route = "true" if bool(result) else "false"',
-                '        logger.info(f"[{display_name}] Condition evaluated to: {{route}}")',
+                f'        logger.info(f"[{display_name}] Condition evaluated to: {{route}}")',
                 '    except Exception as e:',
-                '        logger.error(f"[{display_name}] Condition evaluation failed: {{e}}")',
+                f'        logger.error(f"[{display_name}] Condition evaluation failed: {{e}}")',
                 '        route = "false"',
                 '    ',
                 '    return {',
@@ -337,7 +347,7 @@ class LangGraphCodeGenerator:
         else:
             output_field = f'{self._sanitize_name(node_id)}_output'
             lines.extend([
-                f'    # TODO: Implement {display_name} logic using {config.get("model", "default model")}',
+                f'    # TODO: Implement {display_name} logic using {re.sub(r"[^\w .:/-]", "", str(config.get("model", "default model")))}',
                 f'    output = f"Output from {display_name}"',
                 '    ',
                 '    return {',

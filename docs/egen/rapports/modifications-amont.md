@@ -72,3 +72,13 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | `backend/tools/public_http.py` | La vérification d'adresse passe par `egen.egress` | Liste blanche interne, ports publics |
 | `backend/core/tools/factory.py`, `tools/native_tools.py`, `services/image_storage.py`, `core/agents/multimodal.py` | `httpx.AsyncClient` remplacé par `egress_client` ; bases de données vérifiées avant connexion | Appels sortants sans contrôle |
 | `backend/api/workflows/routes.py` | `requests.get` remplacé par `egress_get` | Image d'un document exporté : adresse libre |
+
+## T4.8 — Durcissement
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/core/workflows/executor.py` | Deux `eval` remplacés | Exécution de code à distance (M18) |
+| `backend/core/codegen/langgraph.py` | Condition vérifiée puis réécrite ; noms assainis ; chaînes corrigées | Injection de code ; export d'un nœud conditionnel qui plantait toujours |
+| `backend/tools/native_tools.py` | Fichiers confinés, exposant borné, Codex contrôlé | Lecture libre du disque, blocage du serveur |
+| `backend/core/tools/factory.py` | Requêtes à paramètres liés, lecture seule réelle | Injection SQL |
+| `backend/services/mcp_manager.py`, `codex_harness.py` | Profil, commandes admises, environnement purgé, limites | Secrets transmis aux sous-processus |

@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, ValidationError, create_model
 from urllib.parse import urlparse
 import httpx
 from egen.egress.client import check_connection_string, egress_client
+from egen.sandbox.sql import bind
 import json
 import re
 import os
@@ -2056,8 +2057,8 @@ class ToolFactory:
                 # Import asyncpg for PostgreSQL
                 import asyncpg
 
-                # Format the query with provided parameters
-                query = query_template.format(**kwargs)
+                # T4.8 : les valeurs sont liées, jamais recopiées dans le texte de la requête
+                query, arguments = bind(query_template, kwargs, "numeric")
 
                 # Check if read-only mode is enforced
                 if read_only:
@@ -2072,9 +2073,10 @@ class ToolFactory:
 
                 # Limit rows
                 if "LIMIT" not in query.upper():
-                    query = f"{query} LIMIT {max_rows}"
+                    query = f"{query} LIMIT {int(max_rows)}"
 
-                rows = await conn.fetch(query)
+                async with conn.transaction(readonly=bool(read_only)):
+                    rows = await conn.fetch(query, *arguments)
 
                 # Format results
                 if not rows:
@@ -2130,8 +2132,8 @@ class ToolFactory:
                 # Import aiomysql for MySQL
                 import aiomysql
 
-                # Format the query
-                query = query_template.format(**kwargs)
+                # T4.8 : les valeurs sont liées, jamais recopiées dans le texte de la requête
+                query, arguments = bind(query_template, kwargs, "format")
 
                 # Read-only check
                 if read_only:
@@ -2156,10 +2158,12 @@ class ToolFactory:
 
                 # Limit rows
                 if "LIMIT" not in query.upper():
-                    query = f"{query} LIMIT {max_rows}"
+                    query = f"{query} LIMIT {int(max_rows)}"
 
                 async with conn.cursor(aiomysql.DictCursor) as cursor:
-                    await cursor.execute(query)
+                    if read_only:
+                        await cursor.execute("SET SESSION TRANSACTION READ ONLY")
+                    await cursor.execute(query, arguments)
                     rows = await cursor.fetchall()
 
                 if not rows:

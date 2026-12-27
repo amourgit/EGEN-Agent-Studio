@@ -20,6 +20,8 @@ x-backend: &backend
     EGEN_CORS_ORIGINS: ${EGEN_CORS_ORIGINS:-}
     # Sorties réseau des outils (T4.7) : destinations internes permises.
     EGEN_EGRESS_ALLOW: ${EGEN_EGRESS_ALLOW:-}
+    EGEN_RISKY_TOOLS: ${EGEN_RISKY_TOOLS:-}
+    EGEN_TOOLS_ALLOWED_PATHS: ${EGEN_TOOLS_ALLOWED_PATHS:-}
     EGEN_EGRESS_PUBLIC: ${EGEN_EGRESS_PUBLIC:-}
     EGEN_EGRESS_PUBLIC_PORTS: ${EGEN_EGRESS_PUBLIC_PORTS:-}
     DATABASE_URL_FILE: /run/secrets/database_url

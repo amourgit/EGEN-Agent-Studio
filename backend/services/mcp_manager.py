@@ -33,6 +33,9 @@ from schemas.mcp_tools import (
     BUILTIN_MCP_SERVERS
 )
 
+from egen.sandbox.process import check_command, clean_env, limit_resources
+from egen.sandbox.profile import risky_enabled
+
 logger = logging.getLogger(__name__)
 
 
@@ -258,12 +261,16 @@ class MCPServer:
                     )
 
                 # Start the MCP server as a subprocess
+                if not risky_enabled("mcp"):  # T4.8
+                    raise PermissionError("MCP servers are disabled in this environment (EGEN_RISKY_TOOLS)")
+                check_command(self.config.command)
                 self.process = await asyncio.create_subprocess_exec(
                     *self.config.command,
                     stdin=asyncio.subprocess.PIPE,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
-                    env={**os.environ, **env_vars}
+                    env=clean_env(env_vars),  # aucun secret de la plateforme
+                    preexec_fn=limit_resources if os.name == 'posix' else None,
                 )
 
                 # Wait a bit to ensure it started successfully

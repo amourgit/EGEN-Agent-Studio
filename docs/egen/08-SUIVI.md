@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T4.8 — Durcissement des outils fichiers et processus**
+**T5.1 — Spécification OpenAPI `/v1`**
 
 ## Avancement par phase
 
@@ -88,13 +88,13 @@
 - [-] **T4.5** — Contexte d'acteur et `scope_ref`
 - [-] **T4.6** — Classes de risque et approbations configurables
 - [x] **T4.7** — Contrôle de sortie réseau
-- [ ] **T4.8** — Durcissement des outils fichiers et processus
-- [ ] **T4.9** — Secrets : rotation et non-fuite
-- [ ] **T4.10** — Journal d'audit renforcé
-- [ ] **T4.11** — Défense contre l'injection de consignes par le contenu des outils
-- [ ] **T4.12** — Webhooks entrants durcis
-- [ ] **T4.13** — En-têtes, transport, tailles
-- [ ] **T4.14** — Modèle de menaces final et tests de sécurité automatisés
+- [x] **T4.8** — Durcissement des outils fichiers et processus
+- [-] **T4.9** — Secrets : rotation et non-fuite
+- [-] **T4.10** — Journal d'audit renforcé
+- [-] **T4.11** — Défense contre l'injection de consignes par le contenu des outils
+- [-] **T4.12** — Webhooks entrants durcis
+- [-] **T4.13** — En-têtes, transport, tailles
+- [-] **T4.14** — Modèle de menaces final et tests de sécurité automatisés
 
 ### PHASE P5 — Interfaces externes
 
@@ -225,3 +225,5 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T4.4 | `AuthorizationPort` et portées `read`/`execute`/`write`/`approve`/`admin` ; non classé = `admin`. Table par route générée et contrôlée par test, matrice route × portée. Outils : contrôle avant tout outil LangChain avec les droits du lanceur, y compris en tâche d'arrière-plan. Journal `egen_audit_log` (refus et actions ; écriture impossible = refus). `operations/authentification.md`, `portees.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T4.5, T4.6 | **Différées** (« chemin court ») : cloisonnement des données par `scope_ref`, politique d'approbation par classe de risque | — |
 | 2026-12-26 | T4.7 | `egen/egress` : public sur ports web, privé seulement si listé (`EGEN_EGRESS_ALLOW`), lien local refusé, vérification à la connexion. Appliqué aux outils natifs et personnalisés, images, bases de données ; un test interdit tout nouvel appel direct. Non couverts : fournisseurs de modèles, processus MCP (T4.8). Webhooks sortants et connecteurs n'existent pas encore. `operations/sorties-reseau.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T4.8 | Évaluateur à liste blanche (plus aucun `eval`), fichiers confinés, SQL à paramètres liés, calculatrice bornée, MCP et Codex désactivés par défaut hors développement, environnement des sous-processus purgé. Corrigé aussi : injection dans le code exporté, export conditionnel cassé. Limites : filtre MongoDB par substitution, paquets MCP non figés, cloisonnement par projet (T4.5). `operations/durcissement-outils.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T4.9 à T4.14 | **Différées** (« chemin court ») : masquage des secrets, audit chaîné, injection de consignes, anti-rejeu des webhooks, limites de taille, analyse statique | — |

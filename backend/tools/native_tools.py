@@ -31,6 +31,9 @@ from egen.egress.client import egress_client
 import os
 from tools.public_http import public_http_client
 
+from egen.sandbox.files import allowed, confine
+from egen.sandbox.profile import risky_enabled
+
 logger = logging.getLogger(__name__)
 
 # Playwright imports - conditional to avoid import errors if not available
@@ -501,7 +504,7 @@ def read_file(file_path: str, offset: int = 0, limit: int = None, max_chars: int
         >>> read_file("logs/app.log", offset=100, limit=50)
     """
     try:
-        path = Path(file_path).resolve()
+        path = confine(file_path)  # T4.8
 
         if not path.exists():
             return f"Error: File not found: {file_path}"
@@ -935,7 +938,7 @@ def ls(directory_path: str = ".") -> str:
         >>> ls("/home/user/projects")
     """
     try:
-        path = Path(directory_path).resolve()
+        path = confine(directory_path)  # T4.8
 
         if not path.exists():
             return f"Error: Directory not found: {directory_path}"
@@ -998,7 +1001,7 @@ def _edit_file_impl(
         Success message or error if old_string not found/not unique
     """
     try:
-        path = Path(file_path).resolve()
+        path = confine(file_path)  # T4.8
 
         if not path.exists():
             return f"Error: File not found: {file_path}"
@@ -1091,12 +1094,12 @@ def glob(pattern: str, path: str = ".") -> str:
         >>> glob("src/**/*.tsx")
     """
     try:
-        base_path = Path(path).resolve()
+        base_path = confine(path)  # T4.8
 
         if not base_path.exists():
             return f"Error: Path not found: {path}"
 
-        matches = list(base_path.glob(pattern))
+        matches = [m for m in base_path.glob(pattern) if allowed(m)]
 
         if not matches:
             return f"No files found matching pattern '{pattern}' in {path}"
@@ -1141,7 +1144,7 @@ def grep(pattern: str, path: str = ".", file_pattern: str = None) -> str:
     import re
 
     try:
-        base_path = Path(path).resolve()
+        base_path = confine(path)  # T4.8
 
         if not base_path.exists():
             return f"Error: Path not found: {path}"
@@ -1159,7 +1162,7 @@ def grep(pattern: str, path: str = ".", file_pattern: str = None) -> str:
             files_to_search = [base_path]
         else:
             glob_pattern = file_pattern or "**/*"
-            files_to_search = [f for f in base_path.glob(glob_pattern) if f.is_file()]
+            files_to_search = [f for f in base_path.glob(glob_pattern) if f.is_file() and allowed(f)]
 
         # Search through files
         for file_path in files_to_search:
@@ -1290,6 +1293,13 @@ Note: This is a reasoning framework. The agent should fill in the actual analysi
     return reasoning_template
 
 
+def _bounded_pow(base, exponent):
+    """T4.8 : un exposant sans borne permet un calcul géant qui bloque le serveur."""
+    if abs(exponent) > 1000 or (isinstance(base, int) and base.bit_length() * max(exponent, 0) > 100_000):
+        raise ValueError("exponent too large")
+    return base ** exponent
+
+
 @tool
 def calculator(expression: str) -> str:
     """
@@ -1308,7 +1318,7 @@ def calculator(expression: str) -> str:
         ast.Div: operator.truediv,
         ast.FloorDiv: operator.floordiv,
         ast.Mod: operator.mod,
-        ast.Pow: operator.pow,
+        ast.Pow: _bounded_pow,
         ast.USub: operator.neg,
         ast.UAdd: operator.pos,
     }
@@ -1811,6 +1821,8 @@ def codex_run_task(prompt: str, model: Optional[str] = None) -> str:
     from services.codex_harness import codex_harness
 
     try:
+        if not risky_enabled("codex"):  # T4.8
+            return "Error: the Codex harness is disabled in this environment."
         run = codex_harness.start_exec_run(prompt, model=model)
         return _json_tool_result(codex_harness.serialize_run(run))
     except Exception as exc:

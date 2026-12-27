@@ -134,6 +134,10 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 |---|---|---|---|---|---|
 | `EGEN_ROLE` | choice (all, api, worker, scheduler, delivery, migrate) | `all` | — | non | Rôle du processus (voir `operations/roles-de-processus.md`). Sa présence active le mode **strict** de validation. |
 | `EGEN_AUTH_MODE` | choice (tokens, oidc, tokens+oidc, none) | — | — | non | Authentification : jetons de service, OIDC, les deux, ou aucune (développement seulement). |
+| `EGEN_RISKY_TOOLS` | str | — | — | non | Outils à risque activés hors développement : `mcp`, `codex` (séparés par des virgules). |
+| `EGEN_TOOLS_CONFINE` | bool | — | — | non | Confiner la lecture de fichiers à l'espace de travail (défaut : hors développement ou avec authentification). |
+| `EGEN_TOOLS_ALLOWED_PATHS` | str | — | — | non | Dossiers absolus supplémentaires lisibles par les outils. |
+| `EGEN_MCP_ALLOWED_COMMANDS` | str | — | — | non | Exécutables admis pour les serveurs MCP (défaut `npx,node,uvx,python,python3`). |
 | `EGEN_EGRESS_ALLOW` | str | — | — | non | Destinations internes autorisées aux outils : `hôte[:port]`, `*.domaine`, plages CIDR, séparées par des virgules. |
 | `EGEN_EGRESS_PUBLIC` | bool | — | — | non | `false` : aucune sortie publique pour les outils (défaut `true`). |
 | `EGEN_EGRESS_PUBLIC_PORTS` | str | — | — | non | Ports admis vers des destinations publiques (défaut `80,443,8080,8443`). |
@@ -145,4 +149,4 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 | `EGEN_SECRETS_FROM_FILE` | str | — | — | non | Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir. |
 | `EGEN_STRICT_STARTUP` | bool | — | — | non | Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon. |
 
-Total : 74 variables.
+Total : 78 variables.
