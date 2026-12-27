@@ -16,7 +16,12 @@ from typing import Any, Protocol
 
 from egen.identity.ports import Principal
 
-SCOPES = ("read", "execute", "write", "approve", "admin")  # `admin` vaut toutes les autres
+SCOPES = ("read", "execute", "write", "approve", "admin")  # API interne `/api` ; `admin` vaut toutes les autres
+# API publique `/v1` (03-INTERFACES-EXTERNES §2.3) : appliquées par ses routes, à partir de T5.2.
+V1_SCOPES = (
+    "runs:create", "runs:read", "runs:cancel", "approvals:read", "approvals:resolve", "agents:read", "agents:write",
+    "workflows:read", "workflows:write", "connectors:read", "connectors:write", "webhooks:manage", "tokens:manage",
+)
 
 
 @dataclass(frozen=True)

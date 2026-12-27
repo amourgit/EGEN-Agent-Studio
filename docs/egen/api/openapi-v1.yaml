@@ -1,0 +1,1682 @@
+# Spécification de l'API publique /v1 (T5.1). Voir 03-INTERFACES-EXTERNES.md.
+openapi: 3.1.0
+info:
+  title: EGEN Agent Gateway API
+  version: 1.0.0-draft
+  license:
+    name: Propriétaire CIVITAS
+  description: 'Contrat écrit avant le code (T5.1). /v1 est stable : ajouts compatibles permis, ruptures en /v2,
+    dépréciation annoncée par l''en-tête Deprecation une version mineure à l''avance. `x-required-scope` : portée
+    technique exigée (`admin` vaut toutes).'
+servers:
+- url: /
+security:
+- bearer: []
+paths:
+  /v1/runs:
+    post:
+      operationId: createRun
+      summary: Lancer une exécution (asynchrone)
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: runs:create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunCreate'
+    get:
+      operationId: listRuns
+      summary: Lister les exécutions
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: state
+        in: query
+        schema:
+          $ref: '#/components/schemas/RunState'
+      - name: agent
+        in: query
+        schema:
+          type: string
+      - name: actor_id
+        in: query
+        schema:
+          type: string
+      - name: created_after
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: created_before
+        in: query
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: runs:read
+  /v1/runs/{id}:
+    get:
+      operationId: getRun
+      summary: État, résultat et usage
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-required-scope: runs:read
+  /v1/runs/{id}/events:
+    get:
+      operationId: getRunEvents
+      summary: 'Événements : flux SSE (reprise par Last-Event-ID) ou liste avec ?after='
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: after
+        in: query
+        schema:
+          type: string
+      - name: Last-Event-ID
+        in: header
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: Flux text/event-stream d'objets Event.
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: runs:read
+  /v1/runs/{id}/cancel:
+    post:
+      operationId: cancelRun
+      summary: Demander l'annulation
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '202':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: runs:cancel
+  /v1/approvals:
+    get:
+      operationId: listApprovals
+      summary: Approbations
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: state
+        in: query
+        schema:
+          type: string
+      - name: run_id
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: approvals:read
+  /v1/approvals/{id}:
+    post:
+      operationId: resolveApproval
+      summary: Approuver, rejeter ou modifier
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: approvals:resolve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecision'
+  /v1/agents/{name}:
+    get:
+      operationId: getAgent
+      summary: Lire la définition
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-required-scope: agents:read
+    put:
+      operationId: putAgent
+      summary: Créer ou remplacer la définition
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: agents:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Definition'
+    delete:
+      operationId: deleteAgent
+      summary: Supprimer l'agent
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: agents:write
+  /v1/workflows/{name}:
+    get:
+      operationId: getWorkflow
+      summary: Lire la définition
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-required-scope: workflows:read
+    put:
+      operationId: putWorkflow
+      summary: Créer ou remplacer la définition
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: workflows:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Definition'
+  /v1/agents:import:
+    post:
+      operationId: importAgents
+      summary: Importer des définitions versionnées
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DefinitionPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: agents:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DefinitionPage'
+  /v1/agents:export:
+    get:
+      operationId: exportAgents
+      summary: Exporter les définitions
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DefinitionPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: agents:read
+  /v1/tools:
+    get:
+      operationId: listTools
+      summary: Outils disponibles et classe de risque
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: agents:read
+  /v1/connectors:
+    get:
+      operationId: listConnectors
+      summary: Registre des connecteurs
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: connectors:read
+    post:
+      operationId: registerConnector
+      summary: Enregistrer un connecteur ou une version
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: connectors:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorCreate'
+  /v1/connectors/{id}/health:
+    get:
+      operationId: getConnectorHealth
+      summary: Santé d'un connecteur
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-required-scope: connectors:read
+  /v1/webhook-subscriptions:
+    get:
+      operationId: listSubscriptions
+      summary: Abonnements
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: webhooks:manage
+    post:
+      operationId: createSubscription
+      summary: S'abonner
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: webhooks:manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCreate'
+  /v1/webhook-subscriptions/{id}:
+    delete:
+      operationId: deleteSubscription
+      summary: Se désabonner
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: webhooks:manage
+  /v1/webhook-deliveries:
+    get:
+      operationId: listDeliveries
+      summary: Journal des livraisons
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: webhooks:manage
+  /v1/webhook-deliveries/{id}/redeliver:
+    post:
+      operationId: redeliver
+      summary: Rejouer une livraison
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: webhooks:manage
+  /v1/tokens:
+    get:
+      operationId: listTokens
+      summary: Jetons de service
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      x-required-scope: tokens:manage
+    post:
+      operationId: createToken
+      summary: Créer un jeton
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenCreated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: tokens:manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenCreate'
+  /v1/tokens/{id}:
+    delete:
+      operationId: revokeToken
+      summary: Révoquer
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: tokens:manage
+  /v1/tokens/{id}/rotate:
+    post:
+      operationId: rotateToken
+      summary: Remplacer par un nouveau jeton
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenCreated'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-required-scope: tokens:manage
+  /v1/version:
+    get:
+      operationId: getVersion
+      summary: Version, commit, schéma
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-required-scope: runs:read
+  /healthz:
+    get:
+      operationId: healthz
+      summary: Processus vivant
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+      security: []
+  /readyz:
+    get:
+      operationId: readyz
+      summary: Prêt à servir
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+      security: []
+  /metrics:
+    get:
+      operationId: metrics
+      summary: Métriques (réseau restreint)
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            text/plain:
+              schema:
+                type: string
+      security: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Jeton de service ou OIDC.
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+          description: Code stable, lisible par un programme.
+      required:
+      - type
+      - title
+      - status
+      - code
+    Target:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - agent
+          - workflow
+        name:
+          type: string
+        version:
+          type: string
+      required:
+      - kind
+      - name
+      additionalProperties: false
+    RunCreate:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/Target'
+        input:
+          type: object
+          additionalProperties: true
+        thread_id:
+          type: string
+        options:
+          type: object
+          properties:
+            dry_run:
+              type: boolean
+              default: false
+            deadline_seconds:
+              type: integer
+              minimum: 1
+            max_cost_usd:
+              type: number
+              minimum: 0
+            max_tokens:
+              type: integer
+              minimum: 1
+          additionalProperties: false
+        metadata:
+          type: object
+          additionalProperties: true
+      required:
+      - target
+      - input
+      additionalProperties: false
+    RunState:
+      type: string
+      enum:
+      - queued
+      - running
+      - waiting_approval
+      - succeeded
+      - failed
+      - cancelled
+      - timed_out
+    Run:
+      type: object
+      properties:
+        id:
+          type: string
+        state:
+          $ref: '#/components/schemas/RunState'
+        target:
+          $ref: '#/components/schemas/Target'
+        input:
+          type: object
+          additionalProperties: true
+        result:
+          type:
+          - object
+          - 'null'
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/Problem'
+          - type: 'null'
+        usage:
+          type: object
+          properties:
+            input_tokens:
+              type: integer
+            output_tokens:
+              type: integer
+            cost_usd:
+              type: number
+        actor_id:
+          type: string
+        thread_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        finished_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties: true
+      required:
+      - id
+      - state
+      - target
+      - actor_id
+      - created_at
+    Event:
+      type: object
+      properties:
+        specversion:
+          type: string
+          const: '1.0'
+        id:
+          type: string
+        source:
+          type: string
+        type:
+          type: string
+        time:
+          type: string
+          format: date-time
+        subject:
+          type: string
+        datacontenttype:
+          type: string
+        traceparent:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - time
+      - data
+      description: Enveloppe CloudEvents.
+    Approval:
+      type: object
+      properties:
+        id:
+          type: string
+        run_id:
+          type: string
+        tool:
+          type: string
+        risk:
+          $ref: '#/components/schemas/Risk'
+        arguments:
+          type: object
+          additionalProperties: true
+        state:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - edited
+          - expired
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - run_id
+      - tool
+      - risk
+      - state
+      - created_at
+    ApprovalDecision:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+          - edit
+        arguments:
+          type: object
+          additionalProperties: true
+        reason:
+          type: string
+          maxLength: 2000
+      required:
+      - decision
+      additionalProperties: false
+    Risk:
+      type: string
+      enum:
+      - read
+      - write
+      - destructive
+    Definition:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+        spec:
+          type: object
+          additionalProperties: true
+          description: 'Schéma détaillé : T7.2.'
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - name
+      - spec
+    Tool:
+      type: object
+      properties:
+        name:
+          type: string
+        source:
+          type: string
+          enum:
+          - native
+          - custom
+          - mcp
+          - openapi
+          - connector
+        risk:
+          $ref: '#/components/schemas/Risk'
+        description:
+          type: string
+        input_schema:
+          type: object
+          additionalProperties: true
+      required:
+      - name
+      - source
+      - risk
+    Connector:
+      type: object
+      properties:
+        id:
+          type: string
+        version:
+          type: string
+        enabled:
+          type: boolean
+        manifest:
+          type: object
+          additionalProperties: true
+          description: 'Contrat de connecteur : T6.1.'
+        health:
+          $ref: '#/components/schemas/Health'
+      required:
+      - id
+      - version
+      - enabled
+    ConnectorCreate:
+      type: object
+      properties:
+        manifest:
+          type: object
+          additionalProperties: true
+        secret_refs:
+          type: object
+          additionalProperties:
+            type: string
+          description: Noms de secrets (jamais leur valeur).
+        enabled:
+          type: boolean
+          default: false
+      required:
+      - manifest
+      additionalProperties: false
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - healthy
+          - unhealthy
+          - unknown
+        checked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        detail:
+          type: string
+      required:
+      - status
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+          format: uri
+        event_types:
+          type: array
+          items:
+            type: string
+        enabled:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - url
+      - event_types
+    SubscriptionCreate:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        event_types:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        secret:
+          type: string
+          writeOnly: true
+          minLength: 32
+      required:
+      - url
+      - event_types
+      - secret
+      additionalProperties: false
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+        subscription_id:
+          type: string
+        event_id:
+          type: string
+        state:
+          type: string
+          enum:
+          - pending
+          - delivered
+          - failed
+          - dead
+        attempts:
+          type: integer
+        last_status:
+          type:
+          - integer
+          - 'null'
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - subscription_id
+      - event_id
+      - state
+    Token:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        hint:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - id
+      - name
+      - scopes
+      - expires_at
+    TokenCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        scopes:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        ttl_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+          default: 90
+      required:
+      - name
+      - scopes
+      additionalProperties: false
+    TokenCreated:
+      allOf:
+      - $ref: '#/components/schemas/Token'
+      - type: object
+        properties:
+          token:
+            type: string
+            description: Montré une seule fois.
+            readOnly: true
+        required:
+        - token
+    Version:
+      type: object
+      properties:
+        version:
+          type: string
+        commit:
+          type: string
+        database_schema:
+          type: string
+      required:
+      - version
+      - commit
+      - database_schema
+    RunPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Run'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    ApprovalPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Approval'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    DefinitionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Definition'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    ToolPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tool'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    ConnectorPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connector'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    SubscriptionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    DeliveryPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+    TokenPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Token'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          description: 'Curseur opaque ; null : dernière page.'
+      required:
+      - items
+      - next_cursor
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+      description: 'Même clé et même contenu : même réponse. Contenu différent : 409.'
+    Traceparent:
+      name: traceparent
+      in: header
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Requête invalide
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Jeton absent ou refusé
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Portée manquante
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Ressource absente
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Conflit (idempotence ou état)
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Limite de débit atteinte
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

@@ -60,6 +60,8 @@ Limites : pas de bouton de déconnexion dans l'interface (`DELETE /api/auth/sess
 
 Aucune portée n'en implique une autre, sauf `admin`. Un jeton courant d'utilisation : `--scopes read,execute,write,approve`. Détail par route : [portees.md](portees.md).
 
+**API publique `/v1`** : elle emploiera les portées fines de [03-INTERFACES-EXTERNES.md](../03-INTERFACES-EXTERNES.md) §2.3 (`runs:create`, `agents:write`…), déjà attribuables à un jeton. Contrat : [openapi-v1.yaml](../api/openapi-v1.yaml).
+
 **Journal** (`egen_audit_log`) : tous les refus et toute autorisation autre qu'une lecture, avec sujet, jeton, action et raison. S'il ne peut pas être écrit, l'action est refusée. Chaînage et export : T4.10.
 
 **Limites :** les exécutions planifiées ou déclenchées sans appelant authentifié ne sont pas restreintes (seul `admin` peut les créer) ; le contrôle porte sur les outils LangChain (le harnais Codex, réservé à `admin`, lance ses propres commandes) ; tant que T4.8 n'est pas faite, qui peut écrire et exécuter un workflow peut exécuter du code sur le serveur : **n'accorder `write` qu'à des personnes de confiance**.

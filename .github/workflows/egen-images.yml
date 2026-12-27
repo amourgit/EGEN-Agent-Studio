@@ -6,7 +6,7 @@ name: EGEN images
 on:
   push:
     branches: [main, 'egen/**']
-    paths: ['backend/**', 'src/**', 'public/**', 'index.html', 'package.json', 'package-lock.json', 'vite.config.ts', 'deploy/**', 'security/**', 'scripts/check-python-advisories.py', 'scripts/egen/**', '.github/workflows/egen-images.yml']
+    paths: ['backend/**', 'src/**', 'public/**', 'index.html', 'package.json', 'package-lock.json', 'vite.config.ts', 'deploy/**', 'security/**', 'docs/egen/api/**', 'scripts/check-python-advisories.py', 'scripts/egen/**', '.github/workflows/egen-images.yml']
   pull_request:
   workflow_dispatch:
 
@@ -36,6 +36,10 @@ jobs:
           python -m pip install pip-audit==2.10.1
           python scripts/check-python-advisories.py
           python scripts/egen/audit_lock.py
+      - name: Valider la spécification de l'API publique (T5.1)
+        run: |
+          python -m pip install openapi-spec-validator==0.7.2
+          openapi-spec-validator docs/egen/api/openapi-v1.yaml
   backend-image:
     name: Image backend
     runs-on: ubuntu-latest

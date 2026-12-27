@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T5.1 — Spécification OpenAPI `/v1`**
+**T5.11 — Client MCP HTTP et sessions fiables**
 
 ## Avancement par phase
 
@@ -98,16 +98,16 @@
 
 ### PHASE P5 — Interfaces externes
 
-- [ ] **T5.1** — Spécification OpenAPI `/v1`
-- [ ] **T5.2** — Exécutions `/v1/runs`
-- [ ] **T5.3** — Idempotence
-- [ ] **T5.4** — Flux d'événements reprenable
-- [ ] **T5.5** — Approbations
-- [ ] **T5.6** — Agents et workflows comme ressources
-- [ ] **T5.7** — Webhooks sortants et outbox
-- [ ] **T5.8** — Enveloppe CloudEvents et catalogue d'événements
-- [ ] **T5.9** — Adaptateurs de bus externes (entrée et sortie)
-- [ ] **T5.10** — Serveur MCP
+- [x] **T5.1** — Spécification OpenAPI `/v1`
+- [-] **T5.2** — Exécutions `/v1/runs`
+- [-] **T5.3** — Idempotence
+- [-] **T5.4** — Flux d'événements reprenable
+- [-] **T5.5** — Approbations
+- [-] **T5.6** — Agents et workflows comme ressources
+- [-] **T5.7** — Webhooks sortants et outbox
+- [-] **T5.8** — Enveloppe CloudEvents et catalogue d'événements
+- [-] **T5.9** — Adaptateurs de bus externes (entrée et sortie)
+- [-] **T5.10** — Serveur MCP
 - [ ] **T5.11** — Client MCP HTTP et sessions fiables
 - [ ] **T5.12** — Import d'outils depuis OpenAPI
 - [ ] **T5.13** — Ligne de commande
@@ -227,3 +227,5 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T4.7 | `egen/egress` : public sur ports web, privé seulement si listé (`EGEN_EGRESS_ALLOW`), lien local refusé, vérification à la connexion. Appliqué aux outils natifs et personnalisés, images, bases de données ; un test interdit tout nouvel appel direct. Non couverts : fournisseurs de modèles, processus MCP (T4.8). Webhooks sortants et connecteurs n'existent pas encore. `operations/sorties-reseau.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T4.8 | Évaluateur à liste blanche (plus aucun `eval`), fichiers confinés, SQL à paramètres liés, calculatrice bornée, MCP et Codex désactivés par défaut hors développement, environnement des sous-processus purgé. Corrigé aussi : injection dans le code exporté, export conditionnel cassé. Limites : filtre MongoDB par substitution, paquets MCP non figés, cloisonnement par projet (T4.5). `operations/durcissement-outils.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T4.9 à T4.14 | **Différées** (« chemin court ») : masquage des secrets, audit chaîné, injection de consignes, anti-rejeu des webhooks, limites de taille, analyse statique | — |
+| 2026-12-26 | T5.1 | `docs/egen/api/openapi-v1.yaml` (OpenAPI 3.1) : toutes les ressources de 03-INTERFACES §2.2, erreurs, pagination, idempotence, portées fines ; validée (`openapi-spec-validator`) et testée. **Revue par le responsable : en attente.** Écart corrigé : les portées documentées §2.3 n'étaient pas reprises par T4.4 ; elles sont désormais attribuables pour `/v1` | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T5.2 à T5.10 | **Différées** (« chemin court ») : l'API `/v1` est spécifiée mais pas implémentée | — |
