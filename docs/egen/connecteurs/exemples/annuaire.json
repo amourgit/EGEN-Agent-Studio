@@ -1,0 +1,33 @@
+{
+  "contract": "egen.connector/v1",
+  "connector": {
+    "id": "annuaire",
+    "version": "1.2.0",
+    "description": "Accès à l'annuaire des collaborateurs",
+    "endpoint": "https://annuaire.interne/mcp",
+    "health": "https://annuaire.interne/health",
+    "auth": {"mode": "bearer", "secret_ref": "MCP_SECRET_ANNUAIRE"}
+  },
+  "tools": [
+    {
+      "name": "rechercher_personne",
+      "description": "Recherche des collaborateurs par leur nom",
+      "input_schema": {"type": "object", "required": ["nom"], "additionalProperties": false,
+                       "properties": {"nom": {"type": "string", "minLength": 2}, "cursor": {"type": "string"}}},
+      "risk": "read",
+      "idempotent": true,
+      "supports_dry_run": false,
+      "timeout_seconds": 10,
+      "rate_limit": {"per_minute": 60}
+    },
+    {
+      "name": "creer_fiche",
+      "description": "Crée la fiche d'un nouveau collaborateur",
+      "input_schema": {"type": "object", "required": ["nom"], "additionalProperties": false,
+                       "properties": {"nom": {"type": "string"}}},
+      "risk": "write",
+      "idempotent": false,
+      "supports_dry_run": true
+    }
+  ]
+}

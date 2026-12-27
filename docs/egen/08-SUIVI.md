@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T6.1 — Spécification du contrat de connecteur**
+**T6.2 — Registre de connecteurs**
 
 ## Avancement par phase
 
@@ -117,7 +117,7 @@
 
 ### PHASE P6 — Contrat de connecteur côté agent
 
-- [ ] **T6.1** — Spécification du contrat de connecteur
+- [x] **T6.1** — Spécification du contrat de connecteur
 - [ ] **T6.2** — Registre de connecteurs
 - [ ] **T6.3** — Enveloppe d'appel standard
 - [ ] **T6.4** — Résilience par connecteur
@@ -231,3 +231,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T5.2 à T5.10 | **Différées** (« chemin court ») : l'API `/v1` est spécifiée mais pas implémentée | — |
 | 2026-12-26 | T5.11 | `egen/tools/mcp_http.py` : transport HTTP (bibliothèque officielle), en-têtes par secrets `MCP_SECRET_*`, TLS obligatoire hors développement, échéance, concurrence, aucune relance, changement de schéma journalisé, sorties contrôlées, classe de risque par outil. **Branché aux agents** (`mcp__serveur__outil`) : jusqu'ici aucun outil MCP ne leur parvenait. Testé contre un vrai serveur. L'interface ne les propose pas encore. `operations/mcp-distant.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T5.12, T5.13, T5.14, T5.15, T5.16 | **Différées** (« chemin court ») : import OpenAPI, SDK/CLI et autres interfaces de P5 | — |
+| 2026-12-26 | T6.1 | `docs/egen/connecteurs/contrat-v1.md`, schémas du manifeste et de la réponse, exemple ; testés (abus refusés). Choix : noms d'outils sans point (contrainte des modèles), secrets `MCP_SECRET_*`, outils `destructive` **bloqués** tant que T4.6 manque. **Revue par le responsable : en attente** | branche `egen/p0-cadrage-socle` |
