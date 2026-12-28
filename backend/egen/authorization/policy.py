@@ -64,6 +64,8 @@ EXCEPTIONS: tuple[tuple[set[str], re.Pattern[str], str], ...] = tuple(
         ({"GET"}, r"^/api/settings/(api-keys|browse-directories|local-models)/?$", "admin"),
         ({"GET"}, r"^/(docs|redoc)(/.*)?$|^/openapi\.json$|^/$", "read"),
         ({"GET"}, r"^/health/(detailed|metrics)$", "read"),
+        ({"GET"}, r"^/v1/connectors(/.*)?$", "connectors:read"),
+        ({"POST", "PATCH"}, r"^/v1/connectors(/.*)?$", "connectors:write"),
     )
 )
 

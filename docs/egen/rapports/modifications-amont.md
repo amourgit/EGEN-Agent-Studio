@@ -88,3 +88,9 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | Fichier | Modification | Raison |
 |---|---|---|
 | `backend/core/agents/factory.py` | Chargement des outils `mcp__…` | Aucun outil MCP n'atteignait les agents |
+
+## T6.2 — Registre des connecteurs
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/main.py` | Route `/v1/connectors` | Registre |

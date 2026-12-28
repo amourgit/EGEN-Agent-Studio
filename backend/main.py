@@ -246,9 +246,11 @@ logger.info("Performance monitoring and rate limiting enabled")
 # Authentification de toutes les routes (T4.3) : ajoutée après la limitation de débit, elle s'exécute avant elle.
 from egen.identity.http import AuthenticationMiddleware, authenticator  # noqa: E402
 from egen.identity.session import build_router as build_session_router  # noqa: E402
+from egen.connectors.api import router as connectors_router  # noqa: E402
 
 app.add_middleware(AuthenticationMiddleware, authenticator=authenticator)
 app.include_router(build_session_router())
+app.include_router(connectors_router)  # /v1/connectors (T6.2)
 
 # CORS middleware (allow Tauri frontend)
 from egen.config.cors import cors_origins  # noqa: E402

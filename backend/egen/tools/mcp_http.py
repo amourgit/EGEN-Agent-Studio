@@ -65,6 +65,8 @@ class McpServer:
     timeout: float = 30
     concurrency: int = 8
     risk: Mapping[str, str] = field(default_factory=dict)  # outil -> read | write | destructive
+    declared: frozenset[str] | None = None  # connecteur enregistré : seuls ces outils sont exposés
+    managed: bool = False  # issu du registre : son activation est revérifiée à chaque appel
 
 
 def parse_config(data: Any) -> dict[str, McpServer]:
@@ -103,6 +105,38 @@ def load_config(path: str | None = None) -> dict[str, McpServer]:
     if not path:
         return {}
     return parse_config(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def from_manifest(manifest: dict) -> McpServer:
+    """Connecteur enregistré (T6.2) vu comme un serveur MCP."""
+    info, tools = manifest["connector"], manifest["tools"]
+    auth = info["auth"]
+    headers = {"Authorization": {"secret": auth["secret_ref"], "prefix": "Bearer "}} if auth["mode"] == "bearer" else {}
+    return McpServer(
+        info["id"], info["endpoint"], headers, max(float(t.get("timeout_seconds", 30)) for t in tools),
+        info.get("concurrency", 8), {t["name"]: t["risk"] for t in tools}, frozenset(t["name"] for t in tools), True,
+    )
+
+
+def _active_connectors() -> dict[str, dict]:
+    from egen.connectors.registry import default_registry
+
+    return default_registry().active()
+
+
+async def all_servers() -> dict[str, McpServer]:
+    """Fichier de configuration puis registre ; à identifiant égal, le registre l'emporte."""
+    try:
+        servers = load_config()
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        logger.error("Configuration MCP refusée : %s", exc)
+        servers = {}
+    try:
+        for identifier, manifest in (await asyncio.to_thread(_active_connectors)).items():
+            servers[identifier] = from_manifest(manifest)
+    except Exception as exc:  # noqa: BLE001 - registre indisponible : aucun connecteur enregistré
+        logger.warning("Registre des connecteurs illisible (%s)", type(exc).__name__)
+    return servers
 
 
 def _secret(name: str) -> str:
@@ -168,7 +202,8 @@ class McpHttpClient:
         if not refresh and self._tools and time.monotonic() - self._listed_at < CACHE_SECONDS:
             return self._tools
         result = await self._session(lambda s: s.list_tools(), self.server.timeout)
-        tools = [t for t in result.tools if _TOOL_NAME.match(t.name)]
+        declared = self.server.declared
+        tools = [t for t in result.tools if _TOOL_NAME.match(t.name) and (declared is None or t.name in declared)]
         fingerprint = hashlib.sha256(
             json.dumps(sorted((t.name, t.inputSchema) for t in tools), sort_keys=True).encode()
         ).hexdigest()
@@ -187,9 +222,18 @@ class McpHttpClient:
 
     def agent_tool(self, spec: Any) -> BaseTool:
         full_name = f"{PREFIX}{self.server.id}__{spec.name}"[:64]  # limite des fournisseurs de modèles
-        declare_tool_risk(full_name, self.server.risk.get(spec.name, "destructive"))
+        risk = self.server.risk.get(spec.name, "destructive")
+        declare_tool_risk(full_name, risk)
 
         async def run(**arguments: Any) -> str:
+            # Sans approbation humaine (T4.6), une action destructive n'est jamais envoyée, quel que soit l'appelant.
+            if risk == "destructive":
+                logger.warning("MCP %s : outil destructif %s bloqué (approbation indisponible)", self.server.id, spec.name)
+                raise ToolException(f"Tool '{spec.name}' is destructive and blocked until human approval exists.")
+            if self.server.managed:  # désactivé ou remplacé pendant l'exécution : l'agent perd l'outil
+                current = (await all_servers()).get(self.server.id)
+                if current != self.server:
+                    raise ToolException(f"Connector '{self.server.id}' is disabled or has changed.")
             try:
                 return await self.call_tool(spec.name, arguments)
             except McpError as exc:
@@ -211,11 +255,7 @@ def client_for(server: McpServer) -> McpHttpClient:
 
 async def load_mcp_tools(names: list[str]) -> list[BaseTool]:
     """Outils demandés par un agent. Un serveur en panne ou un outil inconnu est journalisé et ignoré."""
-    try:
-        servers = load_config()
-    except (OSError, ValueError, TypeError, AttributeError) as exc:
-        logger.error("Configuration MCP refusée : %s", exc)
-        return []
+    servers = await all_servers()
     tools: list[BaseTool] = []
     for name in names:
         identifier, _, tool_name = name.removeprefix(PREFIX).partition("__")

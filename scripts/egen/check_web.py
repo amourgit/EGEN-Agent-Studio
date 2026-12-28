@@ -125,6 +125,7 @@ def main() -> int:
                 relayed = get("/api/projects?x=jeton-canari").text
                 check(f"{name} : /api relayé avec ses paramètres", relayed.startswith(f"{name}|/api/projects?x=jeton-canari|"), relayed)
                 check(f"{name} : en-tête Host public conservé", relayed.endswith(f"127.0.0.1:{WEB_PORT}"), relayed)
+                check(f"{name} : /v1 relayé", get("/v1/connectors").text.startswith(f"{name}|/v1/connectors|"))
                 check(f"{name} : /health/ relayé", get("/health/").text.startswith(f"{name}|/health/"))
                 index = get("/workflows/12")
                 check(f"{name} : route de l'interface servie", index.status_code == 200 and '<div id="root">' in index.text)

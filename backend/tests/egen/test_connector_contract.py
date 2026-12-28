@@ -15,8 +15,9 @@ import jsonschema
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3] / "docs/egen/connecteurs"
-MANIFEST = json.loads((ROOT / "schemas/manifeste-v1.schema.json").read_text(encoding="utf-8"))
-RESPONSE = json.loads((ROOT / "schemas/reponse-v1.schema.json").read_text(encoding="utf-8"))
+SCHEMAS = Path(__file__).resolve().parents[2] / "egen/connectors/schemas"
+MANIFEST = json.loads((SCHEMAS / "manifeste-v1.schema.json").read_text(encoding="utf-8"))
+RESPONSE = json.loads((SCHEMAS / "reponse-v1.schema.json").read_text(encoding="utf-8"))
 EXAMPLES = sorted((ROOT / "exemples").glob("*.json"))
 
 

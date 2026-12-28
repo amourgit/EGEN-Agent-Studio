@@ -108,7 +108,7 @@ def test_upstream_installation_is_adopted_without_data_loss(database):
     url, engine = database
     assert _migrate(url).returncode == 0
     with engine.begin() as connection:
-        connection.execute(text("DROP TABLE alembic_version_egen, egen_api_tokens, egen_audit_log"))
+        connection.execute(text("DROP TABLE alembic_version_egen, egen_api_tokens, egen_audit_log, egen_connectors"))
         connection.execute(text("INSERT INTO projects (name) VALUES ('conservé')"))
     assert _state(engine) is SchemaState.OUTDATED
     result = _migrate(url)

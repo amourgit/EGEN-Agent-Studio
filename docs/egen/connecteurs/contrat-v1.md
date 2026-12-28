@@ -5,7 +5,7 @@ Un **connecteur** est un service qui expose des actions d'une application (annua
 > **État :** contrat spécifié. Le registre (T6.2), l'enveloppe (T6.3), la résilience (T6.4), la simulation (T6.5) et la vérification de conformité (T6.6) restent à construire. **Revue par le responsable : en attente.**
 
 ## 1. Manifeste
-Schéma : [manifeste-v1.schema.json](schemas/manifeste-v1.schema.json). Exemple : [annuaire.json](exemples/annuaire.json).
+Schéma : [manifeste-v1.schema.json](../../../backend/egen/connectors/schemas/manifeste-v1.schema.json). Exemple : [annuaire.json](exemples/annuaire.json).
 
 - Nom vu par le modèle : `mcp__<id>__<nom>` (64 caractères au plus ; l'enregistrement refuse un dépassement).
 - `secret_ref` nomme un secret `MCP_SECRET_*` ; sa valeur n'apparaît jamais dans le manifeste.
@@ -24,7 +24,7 @@ Schéma : [manifeste-v1.schema.json](schemas/manifeste-v1.schema.json). Exemple 
 | `X-Egen-Deadline` | date et heure limite (RFC 3339, UTC) | abandonner après |
 
 ## 3. Ce que le connecteur répond
-Le résultat MCP contient **un seul bloc texte** : un objet JSON conforme à [reponse-v1.schema.json](schemas/reponse-v1.schema.json).
+Le résultat MCP contient **un seul bloc texte** : un objet JSON conforme à [reponse-v1.schema.json](../../../backend/egen/connectors/schemas/reponse-v1.schema.json).
 ```json
 {"status": "ok", "data": {"personnes": []}, "next_cursor": null}
 {"status": "error", "error": {"code": "not_found", "message": "Fiche absente", "category": "client", "retryable": false}}

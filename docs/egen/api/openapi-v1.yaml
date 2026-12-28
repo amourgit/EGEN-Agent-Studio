@@ -611,6 +611,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
+        '200':
+          description: Déjà enregistré à l'identique
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
       x-required-scope: connectors:write
       requestBody:
         required: true
@@ -997,6 +1003,46 @@ paths:
               schema:
                 type: string
       security: []
+  /v1/connectors/{id}:
+    patch:
+      operationId: updateConnector
+      summary: Activer, désactiver ou changer de version
+      parameters:
+      - $ref: '#/components/parameters/Traceparent'
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Succès
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-required-scope: connectors:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorUpdate'
 components:
   securitySchemes:
     bearer:
@@ -1298,11 +1344,6 @@ components:
         manifest:
           type: object
           additionalProperties: true
-        secret_refs:
-          type: object
-          additionalProperties:
-            type: string
-          description: Noms de secrets (jamais leur valeur).
         enabled:
           type: boolean
           default: false
@@ -1592,6 +1633,16 @@ components:
       required:
       - items
       - next_cursor
+    ConnectorUpdate:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        version:
+          type: string
+      required:
+      - enabled
+      additionalProperties: false
   parameters:
     Cursor:
       name: cursor

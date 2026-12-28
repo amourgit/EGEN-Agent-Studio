@@ -24,7 +24,7 @@ Vérification : `scripts/egen/check_image.sh egen-backend` (aussi exécutée par
 
 | Variable (au démarrage) | Défaut | Rôle |
 |---|---|---|
-| `EGEN_API_UPSTREAM` | **obligatoire** | adresse du backend, `http(s)://hôte[:port]`, relayée pour `/api` et `/health` |
+| `EGEN_API_UPSTREAM` | **obligatoire** | adresse du backend, `http(s)://hôte[:port]`, relayée pour `/api`, `/v1` et `/health` |
 | `PORT` | `8080` | port d'écoute |
 | `EGEN_WEB_MAX_BODY` | `100m` | taille maximale d'un envoi |
 | `EGEN_WEB_TRUSTED_PROXY` | — | adresse IPv4 du proxy placé devant : lui seul fixe l'adresse et le protocole du client |

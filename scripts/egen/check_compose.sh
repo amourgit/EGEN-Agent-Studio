@@ -48,6 +48,12 @@ curl -fsS -H "Authorization: Bearer $TOKEN_R" "$web/api/projects/" >/dev/null ||
 [ "$("${FAKE[@]}" exec -T postgres psql -U langconfig -d langconfig -Atc "SELECT count(*) FROM egen_audit_log WHERE subject='service:lecteur' AND NOT allowed")" = 1 ] \
   || fail "refus absent du journal d'audit"
 ok "portées : lecture permise, écriture refusée et journalisée"
+manifest="{\"manifest\": $(cat "$ROOT/docs/egen/connecteurs/exemples/annuaire.json")}"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$web/v1/connectors")" = 401 ] || fail "/v1 répond sans authentification"
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' -d "$manifest" "$web/v1/connectors")" = 201 ] \
+  || fail "enregistrement d'un connecteur"
+curl -fsS -H "Authorization: Bearer $TOKEN_A" "$web/v1/connectors" | grep -q annuaire || fail "connecteur absent de la liste"
+ok "connecteur enregistré et listé à travers l'interface"
 "${FAKE[@]}" exec -T -e SMOKE_TOKEN="$TOKEN_A" -e SMOKE_BASE=http://frontend:8080 -e PYTHONPATH=/app/backend api \
   python /x/scripts/egen/baseline/smoke_baseline.py || fail "test de fumée (agent, flux, workflow) via l'interface"
 ok "agent, flux d'événements et workflow exécutés à travers l'interface"

@@ -43,7 +43,7 @@ http {
             return 200 "ok\n";
         }
 
-        location ~ ^/(api|health)(/|$) {
+        location ~ ^/(api|v1|health)(/|$) {
             # Une variable force la résolution DNS à chaque expiration : le backend peut être recréé.
             @@RESOLVER@@
             set $egen_upstream "@@UPSTREAM@@";
