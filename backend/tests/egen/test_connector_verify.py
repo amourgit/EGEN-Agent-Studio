@@ -157,3 +157,11 @@ def test_stopping_a_connector_is_detected_within_the_period(start, monkeypatch):
 def test_missing_tool_means_degraded(start):
     manifest, _ = start("tools")
     assert asyncio.run(health.check(manifest))[0] == "degraded"
+
+
+def test_unreachable_connector_shows_no_rule_as_passed(start):
+    manifest, process = start()
+    process.kill()
+    process.wait()
+    report = asyncio.run(verify(manifest, SAMPLES))
+    assert all(report[rule] for rule in RULES if rule != "manifest"), report

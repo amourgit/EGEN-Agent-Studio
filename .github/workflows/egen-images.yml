@@ -6,7 +6,7 @@ name: EGEN images
 on:
   push:
     branches: [main, 'egen/**']
-    paths: ['backend/**', 'src/**', 'public/**', 'index.html', 'package.json', 'package-lock.json', 'vite.config.ts', 'deploy/**', 'security/**', 'docs/egen/api/**', 'scripts/check-python-advisories.py', 'scripts/egen/**', '.github/workflows/egen-images.yml']
+    paths: ['backend/**', 'src/**', 'public/**', 'index.html', 'package.json', 'package-lock.json', 'vite.config.ts', 'deploy/**', 'security/**', 'examples/**', 'backend/egen/connectors/**', 'docs/egen/api/**', 'scripts/check-python-advisories.py', 'scripts/egen/**', '.github/workflows/egen-images.yml']
   pull_request:
   workflow_dispatch:
 
@@ -112,3 +112,37 @@ jobs:
           DATABASE_URL=postgresql://postgres:ci-only@127.0.0.1:5432/postgres \
             python scripts/egen/check_secrets.py --image egen-agent-studio:local 2>&1 | tee secrets.log \
             || { echo "::error title=secrets::$(tail -c 1100 secrets.log | tr '\n' ' ')"; exit 1; }
+
+  connector-java:
+    name: Connecteur Java / Quarkus (conformité)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compiler
+        run: |
+          mvn -B -q -f examples/connector-quarkus/pom.xml package 2>&1 | tee mvn.log \
+            || { echo "::error title=maven::$(grep -E 'ERROR' mvn.log | head -8 | cut -c1-200 | tr '\n' ' ')"; exit 1; }
+      - name: Vérifier la conformité au contrat
+        env:
+          REFERENCE_TOKEN: ci-connector-token
+          MCP_SECRET_REFERENCE: ci-connector-token
+          EGEN_EGRESS_ALLOW: 127.0.0.1:9000
+          ENVIRONMENT: development
+        run: |
+          pins=$(grep -oE '^(httpx|httpcore|mcp|langchain-core|jsonschema|fastapi|pydantic|pydantic-settings|python-dotenv|sqlalchemy|cryptography|pyjwt)==[^ ;\\]+' backend/requirements.lock.txt | sort -u)
+          python -m pip install -q $pins
+          java -jar examples/connector-quarkus/target/quarkus-app/quarkus-run.jar > quarkus.log 2>&1 &
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:9000/health >/dev/null && break; sleep 1; done
+          (cd backend && python -m egen.connectors verify ../examples/connector-reference/manifest.json \
+             --samples ../examples/connector-reference/verify.json) 2>&1 | tee verify.log \
+            || { echo "::error title=conformité::$(grep -v '^OK' verify.log | tail -12 | tr '\n' ' ' | cut -c1-900)"
+                 echo "::error title=quarkus::$(grep -E 'ERROR|WARN' quarkus.log | head -5 | cut -c1-200 | tr '\n' ' ')"; exit 1; }
+

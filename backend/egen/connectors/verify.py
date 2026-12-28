@@ -56,6 +56,8 @@ async def verify(manifest: dict, samples: dict[str, dict[str, Any]]) -> dict[str
         validate_manifest(manifest)
     except ConnectorError as exc:
         report["manifest"].append(str(exc))
+        for rule in RULES[1:]:
+            report[rule].append("non vérifiée : manifeste refusé")
         return report
 
     info = manifest["connector"]
@@ -77,6 +79,8 @@ async def verify(manifest: dict, samples: dict[str, dict[str, Any]]) -> dict[str
         served = {t.name: t for t in await client.list_tools(refresh=True)}
     except McpError as exc:
         report["tools"].append(str(exc))
+        for rule in ("response", "pagination", "idempotency", "dry_run", "deadline"):
+            report[rule].append("non vérifiée : la liste des outils est inaccessible")
         return report
 
     for tool in manifest["tools"]:
