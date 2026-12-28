@@ -1,6 +1,6 @@
 # Écrire un connecteur
 
-> **État :** guide et exemple **Python** disponibles. L'exemple **Java / Quarkus** exigé par le plan (T6.8) reste à écrire.
+Deux exemples conformes, vérifiés à chaque changement : [Python](../../../examples/connector-reference/) et [Java / Quarkus](../../../examples/connector-quarkus/).
 
 ## 1. Qui fait quoi
 ```

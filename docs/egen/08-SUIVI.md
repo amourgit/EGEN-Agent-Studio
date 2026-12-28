@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T6.8 — Guide du développeur de connecteurs**
+**T8.1 — Journaux structurés**
 
 ## Avancement par phase
 
@@ -124,7 +124,7 @@
 - [x] **T6.5** — Mode simulation (dry-run)
 - [x] **T6.6** — Connecteur de référence et kit de conformité
 - [x] **T6.7** — Santé et découverte
-- [~] **T6.8** — Guide du développeur de connecteurs
+- [x] **T6.8** — Guide du développeur de connecteurs
 
 ### PHASE P7 — Moteur agentique : consolidation et définitions en code
 
@@ -239,3 +239,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T6.6 | Connecteur de référence (`examples/connector-reference/`) et `python -m egen.connectors verify` : 9 règles ; la référence passe, un connecteur défectueux échoue sur chaque règle violée | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T6.7 | Surveillance périodique dans le rôle `scheduler` : santé et outils servis, états `healthy`/`degraded`/`unhealthy`, événement `connector.health_changed` journalisé, dépréciations signalées. **Métriques : avec T8.1.** Pas d'envoi externe (webhooks différés) | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T6.8 | **En cours** : guide et exemple Python. Reste l'exemple Java/Quarkus, qui doit passer la vérification | — |
+| 2026-12-26 | T6.8 | Exemple Java/Quarkus compilé et conforme aux 9 règles en CI (`EGEN images`, travail « Connecteur Java »). **Fin du chemin court** | `3b73abf` |
