@@ -1357,6 +1357,7 @@ components:
           type: string
           enum:
           - healthy
+          - degraded
           - unhealthy
           - unknown
         checked_at:

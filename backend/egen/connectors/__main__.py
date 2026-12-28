@@ -18,6 +18,25 @@ import sys
 from pathlib import Path
 
 
+def _verify(manifest: Path, samples: Path | None) -> int:
+    import asyncio
+
+    from egen.connectors.verify import verify
+
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        arguments = json.loads(samples.read_text(encoding="utf-8")) if samples else {}
+    except (OSError, ValueError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 2
+    report = asyncio.run(verify(data, arguments))
+    for rule, gaps in report.items():
+        print(f"{'OK    ' if not gaps else 'ÉCHEC '} {rule}")
+        for gap in gaps:
+            print(f"         - {gap}")
+    return 1 if any(report.values()) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m egen.connectors", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -25,6 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     register.add_argument("manifest", type=Path)
     register.add_argument("--enable", action="store_true")
     commands.add_parser("list")
+    check = commands.add_parser("verify", help="conformité au contrat (environnement d'essai : écrit réellement)")
+    check.add_argument("manifest", type=Path)
+    check.add_argument("--samples", type=Path, help="JSON {outil: arguments}")
     enable = commands.add_parser("enable")
     enable.add_argument("id")
     enable.add_argument("version", nargs="?")
@@ -32,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     import config  # noqa: F401 - charge `.env` et les secrets avant DATABASE_URL
+
+    if args.command == "verify":
+        return _verify(args.manifest, args.samples)
     from sqlalchemy import create_engine
     from sqlalchemy.exc import SQLAlchemyError
     from sqlalchemy.pool import NullPool

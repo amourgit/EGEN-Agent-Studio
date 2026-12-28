@@ -181,7 +181,7 @@ async def test_scheduler_lifespan_has_no_task_workers_or_chat_sessions():
     journal = []
     await _run(Role.SCHEDULER, _recording_steps(journal))
     started = [e.split(":")[1] for e in journal if e.startswith("start:")]
-    assert started == ["database", "task_handlers", "scheduler", "file_watcher"]
+    assert started == ["database", "task_handlers", "scheduler", "connector-health", "file_watcher"]
 
 
 @pytest.mark.asyncio

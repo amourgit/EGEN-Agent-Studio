@@ -138,6 +138,7 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 | `EGEN_TOOLS_CONFINE` | bool | — | — | non | Confiner la lecture de fichiers à l'espace de travail (défaut : hors développement ou avec authentification). |
 | `EGEN_TOOLS_ALLOWED_PATHS` | str | — | — | non | Dossiers absolus supplémentaires lisibles par les outils. |
 | `EGEN_MCP_ALLOWED_COMMANDS` | str | — | — | non | Exécutables admis pour les serveurs MCP (défaut `npx,node,uvx,python,python3`). |
+| `EGEN_CONNECTOR_HEALTH_SECONDS` | int | — | — | non | Période de surveillance des connecteurs, en secondes (défaut 30). |
 | `EGEN_DRY_RUN_UNSUPPORTED` | choice (block, simulate) | — | — | non | En simulation, outil sans simulation : `block` (défaut) ou `simulate` (réponse factice, rien n'est envoyé). |
 | `EGEN_MCP_HTTP_CONFIG` | str | — | — | non | Fichier JSON des serveurs MCP distants (voir `operations/mcp-distant.md`). |
 | `EGEN_EGRESS_ALLOW` | str | — | — | non | Destinations internes autorisées aux outils : `hôte[:port]`, `*.domaine`, plages CIDR, séparées par des virgules. |
@@ -151,4 +152,4 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 | `EGEN_SECRETS_FROM_FILE` | str | — | — | non | Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir. |
 | `EGEN_STRICT_STARTUP` | bool | — | — | non | Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon. |
 
-Total : 80 variables.
+Total : 81 variables.

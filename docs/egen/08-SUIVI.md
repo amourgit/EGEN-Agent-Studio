@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T6.6 — Connecteur de référence et kit de conformité**
+**T6.8 — Guide du développeur de connecteurs**
 
 ## Avancement par phase
 
@@ -122,9 +122,9 @@
 - [x] **T6.3** — Enveloppe d'appel standard
 - [x] **T6.4** — Résilience par connecteur
 - [x] **T6.5** — Mode simulation (dry-run)
-- [ ] **T6.6** — Connecteur de référence et kit de conformité
-- [ ] **T6.7** — Santé et découverte
-- [ ] **T6.8** — Guide du développeur de connecteurs
+- [x] **T6.6** — Connecteur de référence et kit de conformité
+- [x] **T6.7** — Santé et découverte
+- [~] **T6.8** — Guide du développeur de connecteurs
 
 ### PHASE P7 — Moteur agentique : consolidation et définitions en code
 
@@ -236,3 +236,6 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T6.3 | Enveloppe (trace, clé d'idempotence, exécution, acteur, portée, simulation, échéance), réponses vérifiées et erreurs explicites ; connecteur de test recevant tous les en-têtes. La clé reste la même si le moteur rejoue le même appel d'outil | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T6.4 | Relances réservées aux outils idempotents (attente dispersée), disjoncteur avec reprise, limite de débit par outil, concurrence par connecteur. En mémoire, par processus | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T6.5 | `X-Egen-Dry-Run` de la requête jusqu'au connecteur ; lectures exécutées ; outils sans simulation bloqués (ou factices) ; outils ordinaires d'écriture bloqués. Démontré sans effet sur le connecteur de référence. Pas encore dans l'interface ni pour les exécutions planifiées | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T6.6 | Connecteur de référence (`examples/connector-reference/`) et `python -m egen.connectors verify` : 9 règles ; la référence passe, un connecteur défectueux échoue sur chaque règle violée | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T6.7 | Surveillance périodique dans le rôle `scheduler` : santé et outils servis, états `healthy`/`degraded`/`unhealthy`, événement `connector.health_changed` journalisé, dépréciations signalées. **Métriques : avec T8.1.** Pas d'envoi externe (webhooks différés) | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T6.8 | **En cours** : guide et exemple Python. Reste l'exemple Java/Quarkus, qui doit passer la vérification | — |

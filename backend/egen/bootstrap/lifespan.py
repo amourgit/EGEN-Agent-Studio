@@ -110,6 +110,18 @@ async def _stop_task_workers() -> None:
     await task_queue.shutdown(timeout=30)
 
 
+async def _start_connector_health() -> None:
+    from egen.connectors import health
+
+    await health.start()
+
+
+async def _stop_connector_health() -> None:
+    from egen.connectors import health
+
+    await health.stop()
+
+
 async def _start_scheduler() -> None:
     from services.scheduler_service import start_scheduler
 
@@ -149,6 +161,7 @@ STEPS: tuple[Step, ...] = (
     Step("chat_sessions", Feature.CHAT_SESSIONS, _start_chat_sessions, _stop_chat_sessions),
     Step("task_workers", Feature.TASK_WORKERS, _start_task_workers, _stop_task_workers),
     Step("scheduler", Feature.SCHEDULER, _start_scheduler, _stop_scheduler),
+    Step("connector-health", Feature.SCHEDULER, _start_connector_health, _stop_connector_health),
     Step("file_watcher", Feature.FILE_WATCHER, _start_file_watcher, _stop_file_watcher, optional_import=True),
     Step("codex_harness", Feature.CODEX_HARNESS, None, _stop_codex),
 )
