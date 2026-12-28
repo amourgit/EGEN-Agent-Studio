@@ -94,3 +94,9 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | Fichier | Modification | Raison |
 |---|---|---|
 | `backend/main.py` | Route `/v1/connectors` | Registre |
+
+## T6.3 à T6.5 — Appels aux connecteurs
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/main.py` | Intergiciel de contexte d'exécution | Simulation et trace |

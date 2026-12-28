@@ -1,0 +1,74 @@
+{
+  "contract": "egen.connector/v1",
+  "connector": {
+    "id": "reference",
+    "version": "1.0.0",
+    "description": "Connecteur de référence : un carnet de fiches",
+    "endpoint": "http://127.0.0.1:9000/mcp",
+    "health": "http://127.0.0.1:9000/health",
+    "auth": {
+      "mode": "bearer",
+      "secret_ref": "MCP_SECRET_REFERENCE"
+    }
+  },
+  "tools": [
+    {
+      "name": "list_items",
+      "description": "Liste les fiches, par pages",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "risk": "read",
+      "idempotent": true,
+      "supports_dry_run": false,
+      "timeout_seconds": 10
+    },
+    {
+      "name": "create_item",
+      "description": "Crée une fiche dans le carnet",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "risk": "write",
+      "idempotent": true,
+      "supports_dry_run": true,
+      "timeout_seconds": 10
+    },
+    {
+      "name": "delete_item",
+      "description": "Supprime une fiche du carnet",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "risk": "destructive",
+      "idempotent": true,
+      "supports_dry_run": true,
+      "timeout_seconds": 10
+    }
+  ]
+}

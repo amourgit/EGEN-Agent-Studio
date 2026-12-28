@@ -101,17 +101,17 @@ def test_disabled_connector_is_withdrawn_from_agents(registry, monkeypatch):
 
     calls = []
 
-    async def fake_call(self, name, arguments):
+    async def fake_send(self, name, arguments, headers, deadline):
         calls.append(name)
-        return "ok"
+        return '{"status": "ok", "data": "fait"}'
 
-    monkeypatch.setattr(mcp_http.McpHttpClient, "call_tool", fake_call)
+    monkeypatch.setattr(mcp_http.McpHttpClient, "send", fake_send)
 
     async def main():
         server = (await mcp_http.all_servers())["annuaire"]
         assert server.declared == {"rechercher_personne", "creer_fiche"} and server.managed
         tool = mcp_http.McpHttpClient(server).agent_tool(Spec())
-        assert await tool.ainvoke({}) == "ok"
+        assert await tool.ainvoke({}) == '{"data": "fait"}'
         registry.set_enabled("annuaire", False)
         assert "disabled" in await tool.ainvoke({})  # agent déjà chargé
         assert "annuaire" not in await mcp_http.all_servers()

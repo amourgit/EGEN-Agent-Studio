@@ -20,3 +20,18 @@ python -m egen.connectors disable annuaire
 - Seuls les outils du manifeste sont exposés ; les outils `destructive` sont bloqués (T4.6).
 
 Secret : définir `MCP_SECRET_*` (ou `_FILE`) pour le processus `api` et `worker`. Hôte interne : l'ajouter à `EGEN_EGRESS_ALLOW`.
+
+## Appels : enveloppe, pannes, simulation (T6.3 à T6.5)
+Chaque appel à un connecteur enregistré porte les en-têtes du [contrat §2](../connecteurs/contrat-v1.md) et sa réponse est vérifiée.
+
+| Situation | Comportement |
+|---|---|
+| outil **non** idempotent | jamais relancé ; après un délai dépassé, l'agent est averti que l'effet est inconnu |
+| outil idempotent, erreur relançable | 3 essais, attente croissante et aléatoire, même clé |
+| 5 pannes consécutives d'un connecteur | disjoncteur ouvert 30 s (rien n'est envoyé), puis un essai de reprise |
+| `rate_limit` atteint | refus local |
+| concurrence | limitée par connecteur (`concurrency`) |
+
+**Simulation :** ajouter l'en-tête `X-Egen-Dry-Run: true` à la requête de lancement (`POST /api/orchestration/execute`). Les lectures sont exécutées ; les écritures sont envoyées en simulation aux outils qui la déclarent, bloquées sinon (`EGEN_DRY_RUN_UNSUPPORTED=simulate` : réponse factice). Les outils ordinaires qui écrivent sont bloqués. L'interface web n'a pas encore de case « simulation ».
+
+**Limites :** disjoncteur et compteurs sont en mémoire, propres à chaque processus. Les exécutions planifiées ou mises en file ne reçoivent pas la simulation.

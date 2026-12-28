@@ -16,7 +16,7 @@
 
 ## Prochaine tâche
 
-**T6.3 — Enveloppe d'appel standard**
+**T6.6 — Connecteur de référence et kit de conformité**
 
 ## Avancement par phase
 
@@ -119,9 +119,9 @@
 
 - [x] **T6.1** — Spécification du contrat de connecteur
 - [x] **T6.2** — Registre de connecteurs
-- [ ] **T6.3** — Enveloppe d'appel standard
-- [ ] **T6.4** — Résilience par connecteur
-- [ ] **T6.5** — Mode simulation (dry-run)
+- [x] **T6.3** — Enveloppe d'appel standard
+- [x] **T6.4** — Résilience par connecteur
+- [x] **T6.5** — Mode simulation (dry-run)
 - [ ] **T6.6** — Connecteur de référence et kit de conformité
 - [ ] **T6.7** — Santé et découverte
 - [ ] **T6.8** — Guide du développeur de connecteurs
@@ -233,3 +233,6 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T5.12, T5.13, T5.14, T5.15, T5.16 | **Différées** (« chemin court ») : import OpenAPI, SDK/CLI et autres interfaces de P5 | — |
 | 2026-12-26 | T6.1 | `docs/egen/connecteurs/contrat-v1.md`, schémas du manifeste et de la réponse, exemple ; testés (abus refusés). Choix : noms d'outils sans point (contrainte des modèles), secrets `MCP_SECRET_*`, outils `destructive` **bloqués** tant que T4.6 manque. **Revue par le responsable : en attente** | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T6.2 | Registre (`egen_connectors`), versions immuables et compatibilité SemVer, activation unique garantie par la base, routes `/v1/connectors` (problem+json, portées), commande `python -m egen.connectors`, retrait immédiat des outils d'un connecteur désactivé. Relais `/v1` par l'interface. Spécification : ajout de `PATCH /v1/connectors/{id}`, retrait de `secret_refs`. Outils destructifs désormais bloqués (contrat §5). `operations/connecteurs.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T6.3 | Enveloppe (trace, clé d'idempotence, exécution, acteur, portée, simulation, échéance), réponses vérifiées et erreurs explicites ; connecteur de test recevant tous les en-têtes. La clé reste la même si le moteur rejoue le même appel d'outil | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T6.4 | Relances réservées aux outils idempotents (attente dispersée), disjoncteur avec reprise, limite de débit par outil, concurrence par connecteur. En mémoire, par processus | branche `egen/p0-cadrage-socle` |
+| 2026-12-26 | T6.5 | `X-Egen-Dry-Run` de la requête jusqu'au connecteur ; lectures exécutées ; outils sans simulation bloqués (ou factices) ; outils ordinaires d'écriture bloqués. Démontré sans effet sur le connecteur de référence. Pas encore dans l'interface ni pour les exécutions planifiées | branche `egen/p0-cadrage-socle` |

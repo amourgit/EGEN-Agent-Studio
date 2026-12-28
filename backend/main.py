@@ -247,7 +247,9 @@ logger.info("Performance monitoring and rate limiting enabled")
 from egen.identity.http import AuthenticationMiddleware, authenticator  # noqa: E402
 from egen.identity.session import build_router as build_session_router  # noqa: E402
 from egen.connectors.api import router as connectors_router  # noqa: E402
+from egen.connectors.context import RunContextMiddleware  # noqa: E402
 
+app.add_middleware(RunContextMiddleware)  # simulation et trace (T6.3, T6.5)
 app.add_middleware(AuthenticationMiddleware, authenticator=authenticator)
 app.include_router(build_session_router())
 app.include_router(connectors_router)  # /v1/connectors (T6.2)

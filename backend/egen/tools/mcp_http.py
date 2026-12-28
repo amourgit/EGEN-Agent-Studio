@@ -21,16 +21,20 @@ import logging
 import os
 import re
 import time
+import uuid
 from collections.abc import Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 import anyio
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool, StructuredTool, ToolException
 
 from egen.authorization.policy import declare_tool_risk
+from egen.connectors.invocation import CallFailed, ToolPolicy, invoke
 from egen.egress.client import egress_client
 from egen.sandbox.profile import hardened
 from egen.secrets import FileSecretProvider
@@ -67,6 +71,7 @@ class McpServer:
     risk: Mapping[str, str] = field(default_factory=dict)  # outil -> read | write | destructive
     declared: frozenset[str] | None = None  # connecteur enregistré : seuls ces outils sont exposés
     managed: bool = False  # issu du registre : son activation est revérifiée à chaque appel
+    policies: Mapping[str, ToolPolicy] = field(default_factory=dict)
 
 
 def parse_config(data: Any) -> dict[str, McpServer]:
@@ -115,6 +120,8 @@ def from_manifest(manifest: dict) -> McpServer:
     return McpServer(
         info["id"], info["endpoint"], headers, max(float(t.get("timeout_seconds", 30)) for t in tools),
         info.get("concurrency", 8), {t["name"]: t["risk"] for t in tools}, frozenset(t["name"] for t in tools), True,
+        {t["name"]: ToolPolicy(t["idempotent"], t["supports_dry_run"], float(t.get("timeout_seconds", 30)),
+                               t.get("rate_limit", {}).get("per_minute"), t["risk"] == "read") for t in tools},
     )
 
 
@@ -171,7 +178,7 @@ class McpHttpClient:
         loop = asyncio.get_running_loop()
         return self._slots.setdefault(loop, asyncio.Semaphore(self.server.concurrency))
 
-    async def _session(self, operation, deadline: float):
+    async def _session(self, operation, deadline: float, extra: Mapping[str, str] | None = None):
         from mcp import ClientSession
         from mcp.client.streamable_http import streamablehttp_client
 
@@ -179,7 +186,7 @@ class McpHttpClient:
             # Pas de redirection : les en-têtes d'authentification ne doivent pas suivre vers un autre hôte.
             return egress_client(timeout or deadline, headers=headers, auth=auth, follow_redirects=False)
 
-        headers = self._headers()
+        headers = {**(extra or {}), **self._headers()}  # l'authentification ne peut pas être écrasée
         try:
             async with self._slot():
                 with anyio.fail_after(deadline):
@@ -212,6 +219,17 @@ class McpHttpClient:
         self._tools, self._listed_at, self._fingerprint = tools, time.monotonic(), fingerprint
         return tools
 
+    async def send(self, name: str, arguments: dict[str, Any], headers: Mapping[str, str], deadline: float) -> str:
+        """Un envoi avec enveloppe ; pannes de transport traduites pour la couche de résilience."""
+        try:
+            result = await self._session(lambda s: s.call_tool(name, arguments), deadline, headers)
+        except McpTimeout as exc:
+            raise TimeoutError(str(exc)) from None
+        except McpUnavailable as exc:
+            raise ConnectionError(str(exc)) from None
+        logger.info("MCP %s : outil %s appelé", self.server.id, name)
+        return _render(result)
+
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> str:
         """Un seul envoi. En cas d'échec, l'action a pu avoir lieu : l'appelant ne doit pas la rejouer à l'aveugle."""
         result = await self._session(lambda s: s.call_tool(name, arguments), self.server.timeout)
@@ -225,24 +243,48 @@ class McpHttpClient:
         risk = self.server.risk.get(spec.name, "destructive")
         declare_tool_risk(full_name, risk)
 
-        async def run(**arguments: Any) -> str:
+        async def run(config: RunnableConfig, **arguments: Any) -> str:
             # Sans approbation humaine (T4.6), une action destructive n'est jamais envoyée, quel que soit l'appelant.
             if risk == "destructive":
                 logger.warning("MCP %s : outil destructif %s bloqué (approbation indisponible)", self.server.id, spec.name)
                 raise ToolException(f"Tool '{spec.name}' is destructive and blocked until human approval exists.")
-            if self.server.managed:  # désactivé ou remplacé pendant l'exécution : l'agent perd l'outil
-                current = (await all_servers()).get(self.server.id)
-                if current != self.server:
-                    raise ToolException(f"Connector '{self.server.id}' is disabled or has changed.")
             try:
-                return await self.call_tool(spec.name, arguments)
-            except McpError as exc:
+                if not self.server.managed:
+                    return await self.call_tool(spec.name, arguments)
+                # Désactivé ou remplacé pendant l'exécution : l'agent perd l'outil.
+                if (await all_servers()).get(self.server.id) != self.server:
+                    raise ToolException(f"Connector '{self.server.id}' is disabled or has changed.")
+                configurable = (config or {}).get("configurable", {})
+                metadata = (config or {}).get("metadata", {})
+                project = configurable.get("project_id") or metadata.get("project_id")
+                return await invoke(
+                    self.server.id, spec.name, self.server.policies[spec.name], arguments,
+                    lambda headers, deadline: self.send(spec.name, arguments, headers, deadline),
+                    run_id=str(configurable.get("thread_id") or uuid.uuid4()),
+                    scope=f"project:{project}" if project else "global",
+                    call_id=_call_id.get(),
+                )
+            except (McpError, CallFailed) as exc:
                 raise ToolException(str(exc)) from None
 
-        return StructuredTool(
+        return _RemoteTool(
             name=full_name, description=spec.description or spec.name, args_schema=spec.inputSchema,
             coroutine=run, handle_tool_error=True,
         )
+
+
+_call_id: ContextVar[str | None] = ContextVar("egen_tool_call_id", default=None)
+
+
+class _RemoteTool(StructuredTool):
+    """Retient l'identifiant d'appel du modèle : il rend la clé d'idempotence stable."""
+
+    async def arun(self, tool_input: Any, *args: Any, tool_call_id: str | None = None, **kwargs: Any) -> Any:
+        token = _call_id.set(tool_call_id)
+        try:
+            return await super().arun(tool_input, *args, tool_call_id=tool_call_id, **kwargs)
+        finally:
+            _call_id.reset(token)
 
 
 _clients: dict[tuple[str, str], McpHttpClient] = {}

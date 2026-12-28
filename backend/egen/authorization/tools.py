@@ -50,3 +50,8 @@ def act_as(principal: Principal):
 
 def release(token) -> None:
     _current.reset(token)
+
+
+def current_principal() -> Principal | None:
+    handler = _current.get()
+    return handler.principal if handler else None
