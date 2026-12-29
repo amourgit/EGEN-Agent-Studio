@@ -302,6 +302,8 @@ Généré par `python -m egen.authorization.table` : ne pas modifier à la main.
 | `/health/metrics` | GET | `read` |
 | `/openapi.json` | GET | `read` |
 | `/redoc` | GET | `read` |
+| `/v1/approvals` | GET | `approvals:read` |
+| `/v1/approvals/{approval_id}` | POST | `approvals:resolve` |
 | `/v1/connectors` | GET | `connectors:read` |
 | `/v1/connectors` | POST | `connectors:write` |
 | `/v1/connectors/{connector_id}` | PATCH | `connectors:write` |

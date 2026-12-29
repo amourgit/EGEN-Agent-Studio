@@ -45,7 +45,7 @@ def build_router(auth: Authenticator = authenticator) -> APIRouter:
             return JSONResponse({"message": "Jeton refusé."}, status_code=status)
         response = Response(status_code=204)
         response.set_cookie(
-            COOKIE, token, max_age=MAX_AGE, path="/api", httponly=True, samesite="strict",
+            COOKIE, token, max_age=MAX_AGE, path="/", httponly=True, samesite="strict",
             secure=request.url.scheme == "https",
         )
         return response
@@ -53,7 +53,7 @@ def build_router(auth: Authenticator = authenticator) -> APIRouter:
     @router.delete("", status_code=204)
     async def close_session():
         response = Response(status_code=204)
-        response.delete_cookie(COOKIE, path="/api")
+        response.delete_cookie(COOKIE, path="/")
         return response
 
     return router

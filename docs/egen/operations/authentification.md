@@ -36,7 +36,7 @@ Les portées sont lues dans `scope` ou `scp`.
 L'installation Compose utilise `tokens` par défaut.
 
 ## Routes protégées (T4.3)
-Programmes : `Authorization: Bearer <jeton>`. Navigateur : écran de connexion, qui pose un cookie `egen_session` (`HttpOnly`, `SameSite=Strict`, 8 h ; `Secure` en HTTPS). Une requête modifiante par cookie doit venir de la même origine.
+Programmes : `Authorization: Bearer <jeton>`. Navigateur : écran de connexion, qui pose un cookie `egen_session` (tout le site, `HttpOnly`, `SameSite=Strict`, 8 h ; `Secure` en HTTPS). Une requête modifiante par cookie doit venir de la même origine.
 
 | Route publique | Protection propre |
 |---|---|

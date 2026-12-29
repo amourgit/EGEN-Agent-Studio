@@ -17,7 +17,7 @@ python -m egen.connectors disable annuaire
 - Une version enregistrée ne change jamais ; la nouvelle doit être plus haute. Retirer un outil, rendre un paramètre obligatoire ou élever un risque impose une version majeure.
 - Une seule version active par connecteur. Un connecteur est **inactif** à l'enregistrement, sauf demande.
 - Désactivé ou remplacé : les agents perdent ses outils, y compris ceux déjà chargés.
-- Seuls les outils du manifeste sont exposés ; les outils `destructive` sont bloqués (T4.6).
+- Seuls les outils du manifeste sont exposés ; les outils `destructive` exigent une [approbation](approbations.md).
 
 Secret : définir `MCP_SECRET_*` (ou `_FILE`) pour le processus `api` et `worker`. Hôte interne : l'ajouter à `EGEN_EGRESS_ALLOW`.
 

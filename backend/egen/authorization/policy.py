@@ -64,6 +64,8 @@ EXCEPTIONS: tuple[tuple[set[str], re.Pattern[str], str], ...] = tuple(
         ({"GET"}, r"^/api/settings/(api-keys|browse-directories|local-models)/?$", "admin"),
         ({"GET"}, r"^/(docs|redoc)(/.*)?$|^/openapi\.json$|^/$", "read"),
         ({"GET"}, r"^/health/(detailed|metrics)$", "read"),
+        ({"GET"}, r"^/v1/approvals(/.*)?$", "approvals:read"),
+        ({"POST"}, r"^/v1/approvals/[^/]+$", "approvals:resolve"),
         ({"GET"}, r"^/v1/connectors(/.*)?$", "connectors:read"),
         ({"POST", "PATCH"}, r"^/v1/connectors(/.*)?$", "connectors:write"),
     )
@@ -114,6 +116,12 @@ def tool_scope(name: str, inputs: Mapping[str, Any] | None) -> str | None:
         method = str((inputs or {}).get("method", "GET")).upper()
         return "read" if method in ("GET", "HEAD") else "write" if method in ("POST", "PUT", "PATCH") else "admin"
     return _DECLARED.get(name, "admin")
+
+
+def tool_risk(name: str, inputs: Mapping[str, Any] | None) -> str | None:
+    """Classe de risque d'un outil ; ``None`` : sans effet. Non classé : ``destructive``."""
+    scope = tool_scope(name, inputs)
+    return None if scope is None else {"read": "read", "write": "write"}.get(scope, "destructive")
 
 
 class ScopePolicy:

@@ -89,7 +89,7 @@ def test_browser_session_cookie_and_cross_site_protection():
     assert client.post("/api/auth/session", headers={"Authorization": "Bearer faux"}).status_code == 401
     opened = client.post("/api/auth/session", headers={"Authorization": f"Bearer {GOOD}", "Origin": "http://testserver"})
     cookie = opened.headers["set-cookie"].lower()
-    assert opened.status_code == 204 and "httponly" in cookie and "samesite=strict" in cookie and "path=/api" in cookie
+    assert opened.status_code == 204 and "httponly" in cookie and "samesite=strict" in cookie and "path=/;" in cookie
     assert client.get("/api/auth/session").json()["subject"] == "service:test"
     assert client.get("/api/stream").text == "data: 1\n\n"  # EventSource : cookie seul
     assert client.post("/api/thing", headers={"Origin": "http://testserver"}).status_code == 200
@@ -142,3 +142,10 @@ def test_oauth_callback_never_echoes_input():
     for params in ({"code": "c", "error": payload}, {"code": "c", "error": payload, "state": new_state()}):
         response = client.get("/api/auth/google/callback", params=params)
         assert response.status_code == 200 and "alert(1)" not in response.text
+
+
+def test_session_cookie_also_opens_the_v1_api():
+    """Le cookie limité à `/api` n'était pas envoyé à `/v1` : l'écran d'approbation restait vide."""
+    client, _ = _app()
+    client.post("/api/auth/session", headers={"Authorization": f"Bearer {GOOD}", "Origin": "http://testserver"})
+    assert client.get("/v1/route-quelconque").status_code == 404  # authentifié : on atteint le routage

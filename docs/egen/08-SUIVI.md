@@ -86,7 +86,7 @@
 - [x] **T4.3** — Authentification de toutes les routes
 - [x] **T4.4** — Portées techniques et `AuthorizationPort`
 - [-] **T4.5** — Contexte d'acteur et `scope_ref`
-- [-] **T4.6** — Classes de risque et approbations configurables
+- [x] **T4.6** — Classes de risque et approbations configurables
 - [x] **T4.7** — Contrôle de sortie réseau
 - [x] **T4.8** — Durcissement des outils fichiers et processus
 - [-] **T4.9** — Secrets : rotation et non-fuite
@@ -240,3 +240,4 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T6.7 | Surveillance périodique dans le rôle `scheduler` : santé et outils servis, états `healthy`/`degraded`/`unhealthy`, événement `connector.health_changed` journalisé, dépréciations signalées. **Métriques : avec T8.1.** Pas d'envoi externe (webhooks différés) | branche `egen/p0-cadrage-socle` |
 | 2026-12-26 | T6.8 | **En cours** : guide et exemple Python. Reste l'exemple Java/Quarkus, qui doit passer la vérification | — |
 | 2026-12-26 | T6.8 | Exemple Java/Quarkus compilé et conforme aux 9 règles en CI (`EGEN images`, travail « Connecteur Java »). **Fin du chemin court** | `3b73abf` |
+| 2026-12-26 | T4.6 | **Reprise des tâches différées** (demande du responsable : tout terminer avant les essais en production). Approbation durable avant tout outil, `destructive` et non classé non dispensables, une approbation = une exécution, délai = refus ; `/v1/approvals`, commande et panneau dans l'interface (essayé dans un navigateur). Corrigé au passage : cookie de session limité à `/api`. `operations/approbations.md` | branche `egen/p0-cadrage-socle` |

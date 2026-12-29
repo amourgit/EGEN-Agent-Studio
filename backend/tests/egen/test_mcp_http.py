@@ -200,16 +200,3 @@ def test_agents_receive_remote_tools(running):
         return await by_name["mcp__crm__echo"].ainvoke({"text": "agent"})
 
     assert asyncio.run(main()) == "echo:agent"
-
-
-@pytest.mark.parametrize("risk", [{}, {"echo": "destructive"}])
-def test_destructive_or_undeclared_tools_are_blocked_even_for_admin(running, risk):
-    server, _ = running
-
-    async def main():
-        client = _client(server.port, risk=risk)
-        spec = next(t for t in await client.list_tools() if t.name == "echo")
-        return await client.agent_tool(spec).ainvoke({"text": "a"})
-
-    result = asyncio.run(main())
-    assert "blocked" in result and "echo:a" not in result

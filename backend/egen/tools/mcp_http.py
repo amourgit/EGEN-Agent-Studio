@@ -244,10 +244,6 @@ class McpHttpClient:
         declare_tool_risk(full_name, risk)
 
         async def run(config: RunnableConfig, **arguments: Any) -> str:
-            # Sans approbation humaine (T4.6), une action destructive n'est jamais envoyée, quel que soit l'appelant.
-            if risk == "destructive":
-                logger.warning("MCP %s : outil destructif %s bloqué (approbation indisponible)", self.server.id, spec.name)
-                raise ToolException(f"Tool '{spec.name}' is destructive and blocked until human approval exists.")
             try:
                 if not self.server.managed:
                     return await self.call_tool(spec.name, arguments)

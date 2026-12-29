@@ -40,6 +40,7 @@ web="http://127.0.0.1:$EGEN_WEB_PORT"
 [ "$(curl -s -o /dev/null -w '%{http_code}' -c "$WORK/jar" -H "Authorization: Bearer $TOKEN_A" -H "Origin: $web" -X POST "$web/api/auth/session")" = 204 ] \
   || fail "connexion du navigateur"
 curl -fsS -b "$WORK/jar" "$web/api/projects/" >/dev/null || fail "le cookie de session n'ouvre pas l'API"
+curl -fsS -b "$WORK/jar" "$web/v1/approvals?state=pending" >/dev/null || fail "le cookie de session n'ouvre pas /v1"
 ok "sans jeton : refus ; connexion par cookie à travers l'interface"
 TOKEN_R="$("${FAKE[@]}" exec -T api python -m egen.identity create --name lecteur --scopes read 2>/dev/null | tail -1)"
 curl -fsS -H "Authorization: Bearer $TOKEN_R" "$web/api/projects/" >/dev/null || fail "lecture refusée au jeton de lecture"

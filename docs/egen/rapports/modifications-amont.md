@@ -100,3 +100,11 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | Fichier | Modification | Raison |
 |---|---|---|
 | `backend/main.py` | Intergiciel de contexte d'exécution | Simulation et trace |
+
+## T4.6 — Approbations
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/main.py` | Contrôle avant tout outil et route `/v1/approvals` | Approbation humaine |
+| `src/main.tsx` | Panneau des demandes en attente | Décider depuis l'interface |
+| `vite.config.ts` | Relais `/v1` en développement | Le panneau ne joignait pas l'API |

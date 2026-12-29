@@ -41,7 +41,7 @@ Le résultat MCP contient **un seul bloc texte** : un objet JSON conforme à [re
 |---|---|---|
 | `read` | `read` | exécuté |
 | `write` | `write` | exécuté |
-| `destructive` | `admin` | **bloqué** tant que l'approbation humaine (T4.6) n'existe pas |
+| `destructive` | `admin` | exécuté **seulement après approbation humaine** |
 
 Relance automatique **uniquement** si l'outil est `idempotent: true` **et** l'erreur `retryable: true`. Un délai dépassé sur un outil non idempotent est rapporté comme « effet inconnu ». En simulation, un outil sans `supports_dry_run` n'est pas appelé. Échéance, disjoncteur et concurrence : T6.4.
 

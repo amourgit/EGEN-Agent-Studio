@@ -34,5 +34,5 @@ La plateforme interroge `/health` et la liste des outils toutes les 30 s (`EGEN_
 | `unavailable` | hôte absent de `EGEN_EGRESS_ALLOW`, secret faux, service arrêté |
 | `invalid_response` | réponse hors schéma |
 | `dry_run_unsupported` | outil d'écriture sans simulation |
-| outil bloqué | risque `destructive` (approbation humaine non disponible) |
+| outil en attente | risque `destructive` : une personne doit approuver |
 | `major_version_required` | rupture de compatibilité sans version majeure |

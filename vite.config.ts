@@ -57,6 +57,11 @@ export default defineConfig(({ mode }) => {
         changeOrigin: true,
         secure: false,
       },
+      '/v1': {
+        target: 'http://127.0.0.1:8780',
+        changeOrigin: true,
+        secure: false,
+      },
     },
   },
   build: {
