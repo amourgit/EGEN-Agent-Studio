@@ -200,7 +200,7 @@ async def create_trigger(
         except Exception as e:
             logger.warning(f"Could not start file watcher: {e}")
 
-    return _trigger_to_response(db_trigger, request)
+    return _trigger_to_response(db_trigger, request, reveal=True)  # montré une seule fois
 
 
 @router.get("/workflow/{workflow_id}", response_model=TriggerListResponse)
@@ -515,7 +515,7 @@ async def validate_watch_path(path: str):
 # Helper Functions
 # =============================================================================
 
-def _trigger_to_response(trigger, request: Request = None) -> TriggerResponse:
+def _trigger_to_response(trigger, request: Request = None, reveal: bool = False) -> TriggerResponse:
     """Convert WorkflowTrigger model to response schema."""
     from models.workflow_trigger import TriggerType
 
@@ -532,7 +532,7 @@ def _trigger_to_response(trigger, request: Request = None) -> TriggerResponse:
         name=trigger.name,
         enabled=trigger.enabled,
         config=trigger.config or {},
-        webhook_secret=trigger.webhook_secret if trigger.trigger_type == TriggerType.WEBHOOK.value else None,
+        webhook_secret=trigger.webhook_secret if reveal and trigger.trigger_type == TriggerType.WEBHOOK.value else None,  # T4.12
         webhook_url=webhook_url,
         last_triggered_at=trigger.last_triggered_at.isoformat() if trigger.last_triggered_at else None,
         trigger_count=trigger.trigger_count or 0,

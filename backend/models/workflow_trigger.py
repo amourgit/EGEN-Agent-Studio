@@ -19,6 +19,7 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, Foreign
 from sqlalchemy.orm import relationship
 from db.database import Base
 from db.types import JSONBType
+from egen.crypto.column import EncryptedText
 
 
 class TriggerType(str, enum.Enum):
@@ -111,7 +112,7 @@ class WorkflowTrigger(Base):
     """
 
     # Webhook-specific fields
-    webhook_secret = Column(String(64), nullable=True)
+    webhook_secret = Column(EncryptedText, nullable=True)  # T4.12 : chiffré
 
     # State tracking
     last_triggered_at = Column(DateTime(timezone=True), nullable=True)

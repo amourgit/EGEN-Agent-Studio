@@ -116,3 +116,12 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | `backend/services/encryption.py` | Sel par installation, plusieurs clés, clé publique refusée hors développement déclaré, plus de texte chiffré renvoyé en cas d'échec | Constats d'audit |
 | `backend/services/event_bus.py` | Événements masqués | Non-fuite |
 | `backend/conftest.py` | `ENVIRONMENT=development` pour les tests | Exigé par la règle ci-dessus |
+
+## T4.12, T4.13 — Webhooks et limites
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/api/webhooks/routes.py` | Signature et horodatage obligatoires, anti-rejeu, taille, adresse non falsifiable | Déclenchements non authentifiés ou rejouables |
+| `backend/models/workflow_trigger.py`, `backend/api/triggers/routes.py` | Secret chiffré, montré une seule fois | Secret lisible en base et par l'API |
+| `src/features/workflows/canvas/dialogs/TriggerDialog.tsx` | Secret affiché après régénération seulement | Suite de la ligne précédente |
+| `backend/main.py` | Intergiciel de taille et d'en-têtes | T4.13 |

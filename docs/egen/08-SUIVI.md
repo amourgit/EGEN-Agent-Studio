@@ -92,8 +92,8 @@
 - [x] **T4.9** — Secrets : rotation et non-fuite
 - [-] **T4.10** — Journal d'audit renforcé
 - [-] **T4.11** — Défense contre l'injection de consignes par le contenu des outils
-- [-] **T4.12** — Webhooks entrants durcis
-- [-] **T4.13** — En-têtes, transport, tailles
+- [x] **T4.12** — Webhooks entrants durcis
+- [x] **T4.13** — En-têtes, transport, tailles
 - [-] **T4.14** — Modèle de menaces final et tests de sécurité automatisés
 
 ### PHASE P5 — Interfaces externes
@@ -242,3 +242,5 @@ Le travail se fait sur le fork, dans la branche `egen/p0-cadrage-socle` (phase P
 | 2026-12-26 | T6.8 | Exemple Java/Quarkus compilé et conforme aux 9 règles en CI (`EGEN images`, travail « Connecteur Java »). **Fin du chemin court** | `3b73abf` |
 | 2026-12-26 | T4.6 | **Reprise des tâches différées** (demande du responsable : tout terminer avant les essais en production). Approbation durable avant tout outil, `destructive` et non classé non dispensables, une approbation = une exécution, délai = refus ; `/v1/approvals`, commande et panneau dans l'interface (essayé dans un navigateur). Corrigé au passage : cookie de session limité à `/api`. `operations/approbations.md` | branche `egen/p0-cadrage-socle` |
 | 2026-12-27 | T4.9 | Sel propre à l'installation (`egen_0006`), `APP_ENCRYPTION_KEYS_OLD` et `python -m egen.crypto rotate` (testé sur une vraie base : aucune perte, tout ou rien), clé publique refusée sauf développement déclaré, masquage des journaux, traces, événements et résultats MCP, invite contenant un secret bloquée. `operations/secrets.md` | branche `egen/p0-cadrage-socle` |
+| 2026-12-27 | T4.12 | Signature et horodatage obligatoires, anti-rejeu en base, limite de taille, secret chiffré et montré une fois, réponse uniforme pour un appelant anonyme | branche `egen/p0-cadrage-socle` |
+| 2026-12-27 | T4.13 | Taille des requêtes (y compris sans `Content-Length`), en-têtes de sécurité API et interface, HSTS au proxy, guide. **Reste :** contrôle du type des fichiers envoyés | branche `egen/p0-cadrage-socle` |

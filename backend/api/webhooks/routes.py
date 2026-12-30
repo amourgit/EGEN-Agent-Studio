@@ -30,6 +30,7 @@ from db.database import get_db
 logger = logging.getLogger(__name__)
 
 from egen.identity.http import authenticator
+from egen.webhooks.security import max_bytes, refuse, remember, verify
 
 router = APIRouter(prefix="/api/webhooks", tags=["webhooks"])
 
@@ -120,52 +121,40 @@ async def receive_webhook(
         WorkflowTrigger.trigger_type == TriggerType.WEBHOOK.value
     ).first()
 
+    # T4.3, T4.12 : sans identité, rien ne distingue un déclencheur absent d'une mauvaise signature.
+    principal = request.scope.get("state", {}).get("principal")
+    anonymous = authenticator.enforced and principal is None
     if not trigger:
         logger.warning(f"Webhook received for unknown trigger: {trigger_id}")
+        if anonymous:
+            raise refuse()
         raise HTTPException(status_code=404, detail="Trigger not found")
 
-    if not trigger.enabled:
-        logger.info(f"Webhook received for disabled trigger: {trigger_id}")
-        raise HTTPException(status_code=403, detail="Trigger is disabled")
-
     config = trigger.config or {}
-
-    # Get client IP
+    # Adresse de la connexion (ou d'un proxy de confiance) : jamais un en-tête choisi par l'appelant.
     client_ip = request.client.host if request.client else "unknown"
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
-        client_ip = forwarded_for.split(",")[0].strip()
-
-    # Check IP whitelist
     allowed_ips = config.get("allowed_ips", [])
     if allowed_ips and not check_ip_whitelist(client_ip, allowed_ips):
         logger.warning(f"Webhook rejected: IP {client_ip} not in whitelist for trigger {trigger_id}")
         raise HTTPException(status_code=403, detail="IP not allowed")
 
-    # Get raw body for signature verification
+    if int(request.headers.get("content-length") or 0) > max_bytes():
+        raise refuse("Payload too large", 413)
     body = await request.body()
+    if len(body) > max_bytes():
+        raise refuse("Payload too large", 413)
 
-    # T4.3 : un appelant non authentifié doit toujours prouver qu'il connaît le secret du déclencheur.
-    anonymous = authenticator.enforced and request.scope.get("state", {}).get("principal") is None
-    if anonymous and not trigger.webhook_secret:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    # Signature obligatoire ; seule une identité authentifiée peut en être dispensée par la configuration.
+    digest = None
+    if anonymous or config.get("require_signature", True) is not False:
+        digest = verify(request.headers, body, trigger.webhook_secret, config.get("signature_scheme", "egen"))
 
-    # Verify signature if required
-    if anonymous or (config.get("require_signature", False) and trigger.webhook_secret):
-        signature = (
-            request.headers.get("X-Webhook-Signature") or
-            request.headers.get("X-Hub-Signature-256") or  # GitHub
-            request.headers.get("X-Signature-256") or
-            request.headers.get("Stripe-Signature")  # Stripe (partial support)
-        )
+    if not trigger.enabled:
+        logger.info(f"Webhook received for disabled trigger: {trigger_id}")
+        raise HTTPException(status_code=403, detail="Trigger is disabled")
 
-        if not signature:
-            logger.warning(f"Webhook rejected: Missing signature for trigger {trigger_id}")
-            raise HTTPException(status_code=401, detail="Missing signature")
-
-        if not verify_signature(body, trigger.webhook_secret, signature):
-            logger.warning(f"Webhook rejected: Invalid signature for trigger {trigger_id}")
-            raise HTTPException(status_code=401, detail="Invalid signature")
+    if digest:
+        remember(db, trigger.id, digest)
 
     # Parse payload
     try:
@@ -325,7 +314,7 @@ async def test_webhook_endpoint(
         "trigger_id": trigger.id,
         "workflow_id": trigger.workflow_id,
         "enabled": trigger.enabled,
-        "requires_signature": config.get("require_signature", False),
+        "requires_signature": config.get("require_signature", True) is not False,
         "has_ip_whitelist": bool(config.get("allowed_ips")),
         "trigger_count": trigger.trigger_count,
         "last_triggered_at": trigger.last_triggered_at.isoformat() if trigger.last_triggered_at else None

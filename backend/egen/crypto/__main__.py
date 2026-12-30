@@ -16,6 +16,7 @@ import sys
 def rotate(session, fernet, apply: bool) -> tuple[int, list[str]]:
     """``(valeurs rechiffrées, emplacements illisibles)``."""
     from cryptography.fernet import InvalidToken
+    from sqlalchemy import text
     from sqlalchemy.orm.attributes import flag_modified
 
     from models.local_model import LocalModel
@@ -50,6 +51,12 @@ def rotate(session, fernet, apply: bool) -> tuple[int, list[str]]:
     for token in session.query(OAuthToken).all():
         token.access_token = turn(token.access_token, f"oauth.{token.id}.access")
         token.refresh_token = turn(token.refresh_token, f"oauth.{token.id}.refresh")
+    # Secrets de webhook : lus en brut ; une ancienne valeur en clair est chiffrée au passage.
+    for row in session.execute(text("SELECT id, webhook_secret FROM workflow_triggers WHERE webhook_secret IS NOT NULL")).all():
+        raw = row.webhook_secret
+        new = turn(raw, f"trigger.{row.id}") if raw.startswith("gAAAAA") else fernet.encrypt(raw.encode()).decode()
+        count += 0 if raw.startswith("gAAAAA") else 1
+        session.execute(text("UPDATE workflow_triggers SET webhook_secret = :v WHERE id = :i"), {"v": new, "i": row.id})
     if apply and not unreadable:
         session.commit()
     else:

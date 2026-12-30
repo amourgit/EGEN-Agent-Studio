@@ -139,6 +139,9 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 | `EGEN_TOOLS_ALLOWED_PATHS` | str | — | — | non | Dossiers absolus supplémentaires lisibles par les outils. |
 | `EGEN_MCP_ALLOWED_COMMANDS` | str | — | — | non | Exécutables admis pour les serveurs MCP (défaut `npx,node,uvx,python,python3`). |
 | `APP_ENCRYPTION_KEYS_OLD` | str | — | — | oui | Anciennes clés de chiffrement, séparées par des virgules, pendant une rotation. |
+| `EGEN_WEBHOOK_MAX_BYTES` | int | — | — | non | Taille maximale d'un webhook entrant (défaut 262144). |
+| `EGEN_MAX_BODY_MB` | int | — | — | non | Taille maximale d'une requête hors envoi de fichier, en Mo (défaut 10). |
+| `EGEN_MAX_UPLOAD_MB` | int | — | — | non | Taille maximale d'un envoi de fichier, en Mo (défaut 100). |
 | `EGEN_APPROVALS` | bool | — | — | non | `true` : approbation aussi sans authentification (toujours active en production et pour les connecteurs). |
 | `EGEN_APPROVAL_CLASSES` | str | — | — | non | `write` : exiger aussi une approbation pour les écritures (les actions destructives l'exigent toujours). |
 | `EGEN_APPROVAL_TOOLS` | str | — | — | non | Noms d'outils exigeant en plus une approbation. |
@@ -157,4 +160,4 @@ Toute variable marquée « Secret » (hors variables du conteneur PostgreSQL) ac
 | `EGEN_SECRETS_FROM_FILE` | str | — | — | non | Interne : écrite par la plateforme (noms des secrets lus depuis `*_FILE`). Ne pas la définir. |
 | `EGEN_STRICT_STARTUP` | bool | — | — | non | Refuse de démarrer si la base, les points de sauvegarde, les travailleurs ou le planificateur n'initialisent pas. Défaut : vrai en staging et production, faux sinon. |
 
-Total : 86 variables.
+Total : 89 variables.

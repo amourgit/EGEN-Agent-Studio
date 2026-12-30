@@ -248,9 +248,11 @@ from egen.identity.http import AuthenticationMiddleware, authenticator  # noqa: 
 from egen.identity.session import build_router as build_session_router  # noqa: E402
 from egen.connectors.api import router as connectors_router  # noqa: E402
 from egen.connectors.context import RunContextMiddleware  # noqa: E402
+from egen.http.hardening import HardeningMiddleware  # noqa: E402
 from egen.approvals import gate as _approval_gate  # noqa: E402, F401 - contrôle avant tout outil
 from egen.approvals.api import router as approvals_router  # noqa: E402
 
+app.add_middleware(HardeningMiddleware)  # taille des requêtes et en-têtes (T4.13)
 app.add_middleware(RunContextMiddleware)  # simulation et trace (T6.3, T6.5)
 app.add_middleware(AuthenticationMiddleware, authenticator=authenticator)
 app.include_router(build_session_router())

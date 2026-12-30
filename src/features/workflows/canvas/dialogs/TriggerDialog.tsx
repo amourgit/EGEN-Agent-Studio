@@ -8,7 +8,7 @@
 import { memo, useState, useEffect, useCallback } from 'react';
 import {
   X, Webhook, FolderSearch, Check, AlertCircle, Loader2,
-  Play, History, Trash2, Copy, RefreshCw, Eye, EyeOff
+  Play, History, Trash2, Copy, RefreshCw, EyeOff
 } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import type { WorkflowTrigger, TriggerType, TriggerLog } from '@/types/workflow';
@@ -60,7 +60,7 @@ const TriggerDialog = memo(function TriggerDialog({
   // Webhook config
   const [requireSignature, setRequireSignature] = useState(false);
   const [allowedIps, setAllowedIps] = useState('');
-  const [showSecret, setShowSecret] = useState(false);
+  const [newSecret, setNewSecret] = useState<string | null>(null);
 
   // File watch config
   const [watchPath, setWatchPath] = useState('');
@@ -259,7 +259,9 @@ const TriggerDialog = memo(function TriggerDialog({
     if (!window.confirm('Regenerate webhook secret? External services will need to be updated.')) return;
 
     try {
-      await apiClient.regenerateWebhookSecret(existingTrigger.id);
+      // T4.12 : le secret n'est renvoyé qu'ici et à la création.
+      const result: any = await apiClient.regenerateWebhookSecret(existingTrigger.id);
+      setNewSecret(result?.new_secret ?? null);
       onSaved();
     } catch (err: any) {
       setError(err?.response?.data?.detail || 'Failed to regenerate secret');
@@ -397,16 +399,17 @@ const TriggerDialog = memo(function TriggerDialog({
                 </div>
               )}
 
-              {/* Webhook Secret (read-only for existing) */}
-              {isEditing && existingTrigger?.webhook_secret && (
+              {/* Webhook secret: shown once, when it is (re)generated */}
+              {isEditing && existingTrigger?.trigger_type === 'webhook' && (
                 <div>
                   <label className="text-sm font-medium block mb-1" style={{ color: 'var(--color-text-primary)' }}>
                     Webhook Secret
                   </label>
                   <div className="flex gap-2">
                     <input
-                      type={showSecret ? 'text' : 'password'}
-                      value={existingTrigger.webhook_secret}
+                      type="text"
+                      value={newSecret ?? ''}
+                      placeholder="Hidden. Regenerate to get a new secret."
                       readOnly
                       className="flex-1 px-3 py-2 rounded-lg text-sm font-mono"
                       style={{
@@ -415,26 +418,16 @@ const TriggerDialog = memo(function TriggerDialog({
                         color: 'var(--color-text-secondary)',
                       }}
                     />
-                    <button
-                      onClick={() => setShowSecret(!showSecret)}
-                      className="px-3 py-2 rounded-lg hover:bg-white/10"
-                      style={{ border: '1px solid var(--color-border-dark)' }}
-                      title={showSecret ? 'Hide' : 'Show'}
-                    >
-                      {showSecret ? (
-                        <EyeOff size={16} style={{ color: 'var(--color-text-muted)' }} />
-                      ) : (
-                        <Eye size={16} style={{ color: 'var(--color-text-muted)' }} />
-                      )}
-                    </button>
-                    <button
-                      onClick={() => copyToClipboard(existingTrigger.webhook_secret!)}
-                      className="px-3 py-2 rounded-lg hover:bg-white/10"
-                      style={{ border: '1px solid var(--color-border-dark)' }}
-                      title="Copy Secret"
-                    >
-                      <Copy size={16} style={{ color: 'var(--color-text-muted)' }} />
-                    </button>
+                    {newSecret && (
+                      <button
+                        onClick={() => copyToClipboard(newSecret)}
+                        className="px-3 py-2 rounded-lg hover:bg-white/10"
+                        style={{ border: '1px solid var(--color-border-dark)' }}
+                        title="Copy Secret"
+                      >
+                        <Copy size={16} style={{ color: 'var(--color-text-muted)' }} />
+                      </button>
+                    )}
                     <button
                       onClick={handleRegenerateSecret}
                       className="px-3 py-2 rounded-lg hover:bg-white/10"
