@@ -9,3 +9,7 @@ Tout ce qui est ajouté par le fork au backend vit ici, isolé du code issu de L
 bootstrap, config, identity, authorization, egress, events, delivery, gateway, tools,
 definitions, connectors.
 """
+
+from egen.crypto.redaction import install_log_redaction
+
+install_log_redaction()  # avant tout journal (T4.9)

@@ -35,6 +35,7 @@ from langchain_core.tools import BaseTool, StructuredTool, ToolException
 
 from egen.authorization.policy import declare_tool_risk
 from egen.connectors.invocation import CallFailed, ToolPolicy, invoke
+from egen.crypto.redaction import redact
 from egen.egress.client import egress_client
 from egen.sandbox.profile import hardened
 from egen.secrets import FileSecretProvider
@@ -159,7 +160,7 @@ def _render(result: Any) -> str:
         texts.append(f"[{len(result.content) - len(texts)} non-text block(s) omitted]")
     if not texts and result.structuredContent is not None:
         texts = [json.dumps(result.structuredContent, ensure_ascii=False)]
-    text = "\n".join(texts)
+    text = redact("\n".join(texts))  # un serveur tiers ne renvoie pas nos secrets au modèle
     return text if len(text) <= MAX_RESULT else text[:MAX_RESULT] + "\n[truncated]"
 
 

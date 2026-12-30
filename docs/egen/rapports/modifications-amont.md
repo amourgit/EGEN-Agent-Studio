@@ -108,3 +108,11 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | `backend/main.py` | Contrôle avant tout outil et route `/v1/approvals` | Approbation humaine |
 | `src/main.tsx` | Panneau des demandes en attente | Décider depuis l'interface |
 | `vite.config.ts` | Relais `/v1` en développement | Le panneau ne joignait pas l'API |
+
+## T4.9 — Secrets
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/services/encryption.py` | Sel par installation, plusieurs clés, clé publique refusée hors développement déclaré, plus de texte chiffré renvoyé en cas d'échec | Constats d'audit |
+| `backend/services/event_bus.py` | Événements masqués | Non-fuite |
+| `backend/conftest.py` | `ENVIRONMENT=development` pour les tests | Exigé par la règle ci-dessus |

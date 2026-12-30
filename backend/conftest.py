@@ -17,6 +17,9 @@ import sys
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
+# T4.9 : la clé de chiffrement publique n'est admise qu'en développement déclaré (comme dans `.env.example`).
+os.environ.setdefault("ENVIRONMENT", "development")
+
 from db.database import Base
 import models  # noqa: F401 - register all application models with Base
 from tests.database_safety import is_disposable_test_database

@@ -38,13 +38,23 @@ Un secret est lu au démarrage : après tout changement, redémarrer **tous** le
 |---|---|
 | Clé d'un fournisseur ou d'une intégration | Créer la nouvelle clé chez le fournisseur, remplacer le fichier, redémarrer, vérifier, puis révoquer l'ancienne. |
 | Mot de passe PostgreSQL | 1. `\password langconfig` dans `psql` (saisie masquée). 2. Remplacer `postgres_password` et `database_url` (mot de passe encodé pour une URL). 3. Redémarrer. Les connexions déjà ouvertes restent valides jusqu'au redémarrage. |
-| `APP_ENCRYPTION_KEY` | **Ne pas remplacer seul** : les valeurs chiffrées en base deviendraient illisibles. Tant que T4.9 (re-chiffrement versionné) n'est pas faite : sauvegarder la base et l'ancienne clé, remplacer la clé, redémarrer, puis **ressaisir** chaque secret enregistré dans l'application (clés de fournisseurs, modèles locaux). |
+| `APP_ENCRYPTION_KEY` | Rotation sans perte, voir §3 bis. |
 | Fuite avérée | Révoquer chez le fournisseur d'abord, puis appliquer la ligne correspondante. |
+
+## 3 bis. Changer la clé de chiffrement
+1. Sauvegarder la base et l'ancienne clé.
+2. Mettre l'ancienne clé dans `APP_ENCRYPTION_KEYS_OLD` (ou `_FILE` ; Compose : un fichier dans `secrets/providers/`), la nouvelle dans `APP_ENCRYPTION_KEY`. Redémarrer.
+3. `python -m egen.crypto rotate` (tout ou rien).
+4. Retirer l'ancienne clé, redémarrer. Vérifier : `python -m egen.crypto rotate --check`.
+
+Les sauvegardes faites avant la rotation gardent besoin de l'ancienne clé.
+
+La clé publique par défaut n'est admise que si `ENVIRONMENT=development` est **écrit**. Chaque installation migrée a son propre sel ; les valeurs chiffrées avant restent lisibles.
 
 ## 4. Limites connues
 - Les secrets sont dans la mémoire et l'environnement du processus ; les sous-processus (serveurs MCP, outils en ligne de commande) en héritent jusqu'à T4.8.
 - Les clés saisies dans l'interface restent chiffrées en base (mécanisme de l'amont).
-- Le masquage général des secrets dans les journaux et les événements relève de T4.9.
+- Journaux et événements : les secrets connus et les formes courantes (`sk-…`, `egen_…`, `Bearer …`, mot de passe dans une adresse) sont masqués ; un appel à un modèle contenant un secret de la plateforme est bloqué. Une forme inconnue écrite par une bibliothèque sans passer par `logging` peut échapper.
 
 ## 5. Vérifier
 ```

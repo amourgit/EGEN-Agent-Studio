@@ -114,6 +114,7 @@ VARIABLES: tuple[Variable, ...] = (
     Variable("EGEN_TOOLS_CONFINE", G_EGEN, "bool", "Confiner la lecture de fichiers à l'espace de travail (défaut : hors développement ou avec authentification).", owner="egen"),
     Variable("EGEN_TOOLS_ALLOWED_PATHS", G_EGEN, "str", "Dossiers absolus supplémentaires lisibles par les outils.", owner="egen"),
     Variable("EGEN_MCP_ALLOWED_COMMANDS", G_EGEN, "str", "Exécutables admis pour les serveurs MCP (défaut `npx,node,uvx,python,python3`).", owner="egen"),
+    Variable("APP_ENCRYPTION_KEYS_OLD", G_EGEN, "str", "Anciennes clés de chiffrement, séparées par des virgules, pendant une rotation.", secret=True, owner="egen"),
     Variable("EGEN_APPROVALS", G_EGEN, "bool", "`true` : approbation aussi sans authentification (toujours active en production et pour les connecteurs).", owner="egen"),
     Variable("EGEN_APPROVAL_CLASSES", G_EGEN, "str", "`write` : exiger aussi une approbation pour les écritures (les actions destructives l'exigent toujours).", owner="egen"),
     Variable("EGEN_APPROVAL_TOOLS", G_EGEN, "str", "Noms d'outils exigeant en plus une approbation.", owner="egen"),

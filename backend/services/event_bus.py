@@ -32,6 +32,8 @@ from typing import Dict, List, Any, Optional
 from collections import defaultdict
 from datetime import datetime
 
+from egen.crypto.redaction import redact_object
+
 logger = logging.getLogger(__name__)
 
 
@@ -109,6 +111,7 @@ class EventBus:
                 "data": {"node_id": "analyze", "status": "running"}
             })
         """
+        event = redact_object(event)  # T4.9 : aucun secret dans les flux d'événements
         # Get copy of subscribers list (avoid holding lock during iteration)
         async with self._lock:
             subscribers = list(self._subscribers.get(channel, []))
