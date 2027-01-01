@@ -36,7 +36,7 @@ tiktoken>=0.5.0
 langchain-text-splitters  # Advanced text splitting capabilities
 
 # Google ADK (alternative agent runtime: core/runtimes/adk_runtime.py)
-google-adk>=1.22,<2
+google-adk>=2.5.0,<3  # >=2.5.0 : CVE-2026-18236
 
 # LlamaIndex + Vector Stores
 llama-index
@@ -108,3 +108,5 @@ pytest-cov>=4.1.0
 pytest-mock>=3.11.0
 asyncpg
 PyJWT[crypto]>=2.15.1  # jetons OIDC (egen.identity)
+
+mcp>=1.30,<2  # client MCP HTTP (egen.tools.mcp_http) : était seulement une dépendance indirecte

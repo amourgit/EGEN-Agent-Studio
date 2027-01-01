@@ -58,6 +58,7 @@ from core.runtimes.base import (
     RuntimeSessionRef,
     make_json_safe,
 )
+from egen.tools.guarded import guarded
 from models.deep_agent import DeepAgentConfig
 
 logger = logging.getLogger(__name__)
@@ -361,7 +362,7 @@ class GoogleADKRuntime(AgentRuntime):
         for tool in tools:
             tool_name = getattr(tool, "name", repr(tool))
             try:
-                wrapped.append(LangchainTool(tool))
+                wrapped.append(LangchainTool(guarded(tool)))  # T4.4, T4.6 : contrôles appliqués
             except Exception as e:
                 logger.warning(
                     "Skipping tool '%s' for Google ADK runtime "

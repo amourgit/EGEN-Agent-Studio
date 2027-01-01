@@ -61,3 +61,12 @@ Voir le journal du suivi. En résumé : environnement reconstruit **uniquement**
 | `pillow` | 13.0.0 (inchangé) | CVE-2026-137940 sans correctif : exception jusqu'au 23 janvier 2027 |
 
 Cause de la découverte tardive : `ci.yml` n'audite que `main`. Le workflow `EGEN images` audite désormais les branches `egen/**`.
+
+## 8. Avis du 31 décembre 2026
+| Paquet | Avant → après | Raison |
+|---|---|---|
+| `google-adk` | 1.40.0 → 2.17.1 | CVE-2026-18236 (falsification d'une confirmation d'outil), corrigée à partir de 2.5.0 |
+| `watchdog` | 6.0.0 → 7.1.1 | suite de la ligne précédente |
+| `mcp` | déclaré (`>=1.30,<2`) | n'arrivait que par `google-adk` 1.x alors que la plateforme en dépend |
+
+Une quarantaine de paquets Google devenus inutiles disparaissent. **Non vérifié :** la relecture de conversations ADK enregistrées par la version 1 ; en cas d'incompatibilité, le runtime se replie sur une mémoire non durable et le journalise.

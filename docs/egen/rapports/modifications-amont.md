@@ -125,3 +125,10 @@ Fichiers **ajoutés** par le fork (non issus de l'amont) à la racine ou hors do
 | `backend/models/workflow_trigger.py`, `backend/api/triggers/routes.py` | Secret chiffré, montré une seule fois | Secret lisible en base et par l'API |
 | `src/features/workflows/canvas/dialogs/TriggerDialog.tsx` | Secret affiché après régénération seulement | Suite de la ligne précédente |
 | `backend/main.py` | Intergiciel de taille et d'en-têtes | T4.13 |
+
+## Avis `google-adk` et contrôle des outils sous ADK
+
+| Fichier | Modification | Raison |
+|---|---|---|
+| `backend/requirements.txt` | `google-adk` 2.x ; `mcp` déclaré | CVE-2026-18236 |
+| `backend/core/runtimes/adk_runtime.py` | Outils enveloppés (`egen.tools.guarded`) | **Droits, approbation et simulation étaient contournés** |
